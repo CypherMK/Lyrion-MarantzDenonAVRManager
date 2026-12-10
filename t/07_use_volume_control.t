@@ -105,7 +105,7 @@ BEGIN {
     package Mock::Prefs;
     sub init {
         my ($self, $defs) = @_;
-        return unless ($self->{ns} || '') eq 'plugin.marantzhttp';
+        return unless ($self->{ns} || '') eq 'plugin.marantzdenonavrmanager';
         for my $k (keys %$defs) {
             $main::MOCK_PREFS{$k} = $defs->{$k} unless exists $main::MOCK_PREFS{$k};
         }
@@ -259,10 +259,10 @@ package main;
 # Pre-register LMS core status handler before Plugin.pm initPlugin
 $DISPATCH_TABLE{'status'} = [1, 1, 1, \&Slim::Control::Queries::statusQuery];
 
-require "$plugin_root/MarantzHTTP/Plugin.pm";
-$INC{'Plugins/MarantzHTTP/Plugin.pm'} = "$plugin_root/MarantzHTTP/Plugin.pm";
-require "$plugin_root/MarantzHTTP/Settings.pm";
-$INC{'Plugins/MarantzHTTP/Settings.pm'} = "$plugin_root/MarantzHTTP/Settings.pm";
+require "$plugin_root/MarantzDenonAVRManager/Plugin.pm";
+$INC{'Plugins/MarantzDenonAVRManager/Plugin.pm'} = "$plugin_root/MarantzDenonAVRManager/Plugin.pm";
+require "$plugin_root/MarantzDenonAVRManager/Settings.pm";
+$INC{'Plugins/MarantzDenonAVRManager/Settings.pm'} = "$plugin_root/MarantzDenonAVRManager/Settings.pm";
 
 sub run_status_query {
     my $client = shift;
@@ -302,7 +302,7 @@ sub run_status_query {
         r2_mac_z1               => 'aa:bb:cc:dd:ee:04',
     );
 
-    Plugins::MarantzHTTP::Plugin->initPlugin();
+    Plugins::MarantzDenonAVRManager::Plugin->initPlugin();
 
     my $r_bf = run_status_query($bound_fixed);
     is($r_bf->getResult('use_volume_control'), 1,
@@ -343,7 +343,7 @@ sub run_status_query {
 
     # Restore and verify shutdownPlugin restores original status dispatch
     $MOCK_PREFS{force_volume_control} = 1;
-    Plugins::MarantzHTTP::Plugin::shutdownPlugin();
+    Plugins::MarantzDenonAVRManager::Plugin::shutdownPlugin();
     is($DISPATCH_TABLE{'status'}[3], \&Slim::Control::Queries::statusQuery,
         'shutdownPlugin restores original Slim::Control::Queries::statusQuery dispatch');
     my $r_after_shut = run_status_query($bound_fixed);
@@ -377,10 +377,10 @@ sub run_status_query {
         max_volume_z2         => 98,
     );
 
-    Plugins::MarantzHTTP::Plugin->initPlugin();
+    Plugins::MarantzDenonAVRManager::Plugin->initPlugin();
 
     # Seed AVR reported volume state at 44 via XML status handler
-    Plugins::MarantzHTTP::Plugin::_handleMarantzXmlResponse(
+    Plugins::MarantzDenonAVRManager::Plugin::_handleMarantzXmlResponse(
         1, '<item><ZonePower><value>ON</value></ZonePower><MasterVolume><value>-36.0</value></MasterVolume><Mute><value>off</value></Mute></item>', 'MV', $fixed_p
     );
 
@@ -392,7 +392,7 @@ sub run_status_query {
         cmd    => ['mixer', 'volume'],
         params => { _newvalue => '100' },
     );
-    Plugins::MarantzHTTP::Plugin::volumeCallback($spike_req);
+    Plugins::MarantzDenonAVRManager::Plugin::volumeCallback($spike_req);
 
     is(scalar(@HTTP_REQUESTS), 0,
         'volumeCallback suppresses spurious 100% spike from Fixed-100% player (zero AVR HTTP commands sent)');
@@ -416,7 +416,7 @@ sub run_status_query {
         client => $fixed_p,
         cmd    => ['client', 'reconnect'],
     );
-    Plugins::MarantzHTTP::Plugin::clientLifecycleCallback($reconn_req);
+    Plugins::MarantzDenonAVRManager::Plugin::clientLifecycleCallback($reconn_req);
     is(scalar(@HTTP_REQUESTS), 0,
         'clientLifecycleCallback reconnect arms guard without sending MV98 to AVR');
     is($fixed_p->volume(), 44,
@@ -440,7 +440,7 @@ sub run_status_query {
         cmd    => ['mixer', 'volume'],
         params => { _newvalue => '52' },
     );
-    Plugins::MarantzHTTP::Plugin::volumeCallback($user_req);
+    Plugins::MarantzDenonAVRManager::Plugin::volumeCallback($user_req);
     ok(scalar(@HTTP_REQUESTS) == 1 && $HTTP_REQUESTS[0] =~ /MV52/,
         'Normal user volume adjustment (52) on Fixed-100% player still sends MV52 to AVR');
 
@@ -452,56 +452,56 @@ sub run_status_query {
         cmd    => ['mixer', 'volume'],
         params => { _newvalue => '100' },
     );
-    Plugins::MarantzHTTP::Plugin::volumeCallback($var_req);
+    Plugins::MarantzDenonAVRManager::Plugin::volumeCallback($var_req);
     ok(scalar(@HTTP_REQUESTS) == 1 && $HTTP_REQUESTS[0] =~ /Z298/,
         'Variable-volume player is unaffected by fixed-output 100% guard');
 
-    Plugins::MarantzHTTP::Plugin::shutdownPlugin();
+    Plugins::MarantzDenonAVRManager::Plugin::shutdownPlugin();
 }
 
 # ==========================================================================
 # 3. Settings, Backup/Restore, UI Template, and Strings checks
 # ==========================================================================
 {
-    my %pnames = map { $_ => 1 } Plugins::MarantzHTTP::Settings::_buildPrefNames();
+    my %pnames = map { $_ => 1 } Plugins::MarantzDenonAVRManager::Settings::_buildPrefNames();
     ok($pnames{force_volume_control},      'Settings::_buildPrefNames includes force_volume_control');
     ok($pnames{r2_force_volume_control},   'Settings::_buildPrefNames includes r2_force_volume_control');
     ok($pnames{power_off_on_standby_z1},   'Settings::_buildPrefNames includes power_off_on_standby_z1');
     ok($pnames{r2_power_off_on_standby_z2},'Settings::_buildPrefNames includes r2_power_off_on_standby_z2');
-    ok(Plugins::MarantzHTTP::Settings::_isBoolPrefKey('force_volume_control'),
+    ok(Plugins::MarantzDenonAVRManager::Settings::_isBoolPrefKey('force_volume_control'),
         'Settings::_isBoolPrefKey recognizes force_volume_control');
-    ok(Plugins::MarantzHTTP::Settings::_isBoolPrefKey('r2_force_volume_control'),
+    ok(Plugins::MarantzDenonAVRManager::Settings::_isBoolPrefKey('r2_force_volume_control'),
         'Settings::_isBoolPrefKey recognizes r2_force_volume_control');
-    ok(Plugins::MarantzHTTP::Settings::_isBoolPrefKey('power_off_on_standby_z1'),
+    ok(Plugins::MarantzDenonAVRManager::Settings::_isBoolPrefKey('power_off_on_standby_z1'),
         'Settings::_isBoolPrefKey recognizes power_off_on_standby_z1');
-    ok(Plugins::MarantzHTTP::Settings::_isBoolPrefKey('r2_power_off_on_standby_z2'),
+    ok(Plugins::MarantzDenonAVRManager::Settings::_isBoolPrefKey('r2_power_off_on_standby_z2'),
         'Settings::_isBoolPrefKey recognizes r2_power_off_on_standby_z2');
 
     # Unchecked checkbox submitted via Settings::handler normalizes missing pref to '0' (not undef)
     my $save_params = { saveSettings => 1, pref_ip => '192.168.1.93' };
-    Plugins::MarantzHTTP::Settings->handler(undef, $save_params, sub {});
+    Plugins::MarantzDenonAVRManager::Settings->handler(undef, $save_params, sub {});
     is($save_params->{pref_force_volume_control}, '0',
         'Settings::handler normalizes unchecked pref_force_volume_control to 0 on saveSettings');
     is($save_params->{pref_r2_force_volume_control}, '0',
         'Settings::handler normalizes unchecked pref_r2_force_volume_control to 0 on saveSettings');
 
-    open(my $fh_html, '<', "$plugin_root/MarantzHTTP/HTML/EN/plugins/MarantzHTTP/settings/basic.html")
+    open(my $fh_html, '<', "$plugin_root/MarantzDenonAVRManager/HTML/EN/plugins/MarantzDenonAVRManager/settings/basic.html")
         or die "Cannot open basic.html: $!";
     my $html = do { local $/; <$fh_html> };
     close($fh_html);
-    ok($html =~ /force_volume_control/ && $html =~ /PLUGIN_MARANTZHTTP_FORCE_VOLUME_CONTROL/,
+    ok($html =~ /force_volume_control/ && $html =~ /PLUGIN_MARANTZDENONAVRMANAGER_FORCE_VOLUME_CONTROL/,
         'basic.html renders force_volume_control checkbox and label');
-    ok($html =~ /power_off_on_standby/ && $html =~ /PLUGIN_MARANTZHTTP_POWER_OFF_ON_STANDBY_LABEL/,
+    ok($html =~ /power_off_on_standby/ && $html =~ /PLUGIN_MARANTZDENONAVRMANAGER_POWER_OFF_ON_STANDBY_LABEL/,
         'basic.html renders power_off_on_standby checkbox and label');
 
-    open(my $fh_str, '<', "$plugin_root/MarantzHTTP/strings.txt")
+    open(my $fh_str, '<', "$plugin_root/MarantzDenonAVRManager/strings.txt")
         or die "Cannot open strings.txt: $!";
     my $strings = do { local $/; <$fh_str> };
     close($fh_str);
-    ok($strings =~ /PLUGIN_MARANTZHTTP_FORCE_VOLUME_CONTROL\b/ && $strings =~ /PLUGIN_MARANTZHTTP_FORCE_VOLUME_CONTROL_DESC\b/,
-        'strings.txt defines PLUGIN_MARANTZHTTP_FORCE_VOLUME_CONTROL and DESC');
-    ok($strings =~ /PLUGIN_MARANTZHTTP_POWER_OFF_ON_STANDBY_LABEL\b/ && $strings =~ /PLUGIN_MARANTZHTTP_POWER_OFF_ON_STANDBY_DESC\b/,
-        'strings.txt defines PLUGIN_MARANTZHTTP_POWER_OFF_ON_STANDBY_LABEL and DESC');
+    ok($strings =~ /PLUGIN_MARANTZDENONAVRMANAGER_FORCE_VOLUME_CONTROL\b/ && $strings =~ /PLUGIN_MARANTZDENONAVRMANAGER_FORCE_VOLUME_CONTROL_DESC\b/,
+        'strings.txt defines PLUGIN_MARANTZDENONAVRMANAGER_FORCE_VOLUME_CONTROL and DESC');
+    ok($strings =~ /PLUGIN_MARANTZDENONAVRMANAGER_POWER_OFF_ON_STANDBY_LABEL\b/ && $strings =~ /PLUGIN_MARANTZDENONAVRMANAGER_POWER_OFF_ON_STANDBY_DESC\b/,
+        'strings.txt defines PLUGIN_MARANTZDENONAVRMANAGER_POWER_OFF_ON_STANDBY_LABEL and DESC');
 }
 
 print "1..$test_num\n";

@@ -130,7 +130,7 @@ BEGIN {
 
 package main;
 
-require "$plugin_root/MarantzHTTP/Settings.pm";
+require "$plugin_root/MarantzDenonAVRManager/Settings.pm";
 
 my $params = {
     pref_ip                   => '  http://192.168.1.50/goform  ',
@@ -162,7 +162,7 @@ my $params = {
     pref_r2_hidden_sources    => '   PHONO  ',
 };
 
-Plugins::MarantzHTTP::Settings::_sanitizeSubmittedParams($params);
+Plugins::MarantzDenonAVRManager::Settings::_sanitizeSubmittedParams($params);
 
 is($params->{pref_ip},                    '192.168.1.50',    'Sanitizes receiver IP');
 is($params->{pref_port},                  '8081',            'Sanitizes receiver HTTP port');
@@ -182,12 +182,12 @@ is($params->{pref_max_volume_z1},          '98',              'Clamps max_volume
 is($params->{pref_max_volume_z2},          '98',              'Defaults empty max_volume_z2 to 98');
 is($params->{pref_r2_max_volume_z1},       '70',              'Sanitizes r2_max_volume_z1 digits to 70');
 is($params->{pref_r2_max_volume_z2},       '0',               'Preserves valid max_volume 0');
-is(Plugins::MarantzHTTP::Settings::formatVolumeWithDb(0),  '0 (-80 dB)',  'Formats 0 as 0 (-80 dB)');
-is(Plugins::MarantzHTTP::Settings::formatVolumeWithDb(40), '40 (-40 dB)', 'Formats 40 as 40 (-40 dB)');
-is(Plugins::MarantzHTTP::Settings::formatVolumeWithDb(70), '70 (-10 dB)', 'Formats 70 as 70 (-10 dB)');
-is(Plugins::MarantzHTTP::Settings::formatVolumeWithDb(80), '80 (0 dB)',   'Formats 80 as 80 (0 dB)');
-is(Plugins::MarantzHTTP::Settings::formatVolumeWithDb(98), '98 (+18 dB)', 'Formats 98 as 98 (+18 dB)');
-my $vol_opts = Plugins::MarantzHTTP::Settings::getVolumeOptions();
+is(Plugins::MarantzDenonAVRManager::Settings::formatVolumeWithDb(0),  '0 (-80 dB)',  'Formats 0 as 0 (-80 dB)');
+is(Plugins::MarantzDenonAVRManager::Settings::formatVolumeWithDb(40), '40 (-40 dB)', 'Formats 40 as 40 (-40 dB)');
+is(Plugins::MarantzDenonAVRManager::Settings::formatVolumeWithDb(70), '70 (-10 dB)', 'Formats 70 as 70 (-10 dB)');
+is(Plugins::MarantzDenonAVRManager::Settings::formatVolumeWithDb(80), '80 (0 dB)',   'Formats 80 as 80 (0 dB)');
+is(Plugins::MarantzDenonAVRManager::Settings::formatVolumeWithDb(98), '98 (+18 dB)', 'Formats 98 as 98 (+18 dB)');
+my $vol_opts = Plugins::MarantzDenonAVRManager::Settings::getVolumeOptions();
 is(scalar(@$vol_opts), 99, 'getVolumeOptions returns 99 entries (0..98)');
 is($vol_opts->[0]{value},  '98',          'First volume option is 98');
 is($vol_opts->[0]{label},  '98 (+18 dB)', 'First volume option label is 98 (+18 dB)');
@@ -204,8 +204,8 @@ is($params->{pref_startup_delay_z2},     '15',       '_sanitize clamps startup_d
 is($params->{pref_r2_startup_delay_z1},  '0',        '_sanitize preserves 0 startup_delay');
 is($params->{pref_r2_startup_delay_z2},  '1.2',      '_sanitize defaults empty startup_delay to 1.2');
 
-my $qs_z1 = Plugins::MarantzHTTP::Settings::getDefaultQuickSelectsZ1();
-my $qs_z2 = Plugins::MarantzHTTP::Settings::getDefaultQuickSelectsZ2();
+my $qs_z1 = Plugins::MarantzDenonAVRManager::Settings::getDefaultQuickSelectsZ1();
+my $qs_z2 = Plugins::MarantzDenonAVRManager::Settings::getDefaultQuickSelectsZ2();
 is(scalar(@$qs_z1), 9,          'getDefaultQuickSelectsZ1 has 9 presets (4 Marantz + 5 Denon)');
 is($qs_z1->[0]{value}, 'MSSMART1', 'First Z1 option is MSSMART1');
 is($qs_z1->[-1]{value}, 'MSQUICK5','Last Z1 option is MSQUICK5');
@@ -213,7 +213,7 @@ is(scalar(@$qs_z2), 9,          'getDefaultQuickSelectsZ2 has 9 presets (4 Maran
 is($qs_z2->[0]{value}, 'Z2SMART1', 'First Z2 option is Z2SMART1');
 is($qs_z2->[-1]{value}, 'Z2QUICK5','Last Z2 option is Z2QUICK5');
 
-my %pnames = map { $_ => 1 } Plugins::MarantzHTTP::Settings::_buildPrefNames();
+my %pnames = map { $_ => 1 } Plugins::MarantzDenonAVRManager::Settings::_buildPrefNames();
 for my $k (qw(
     quick_select_z1 quick_select_z2 r2_quick_select_z1 r2_quick_select_z2
     startup_delay_z1 startup_delay_z2 r2_startup_delay_z1 r2_startup_delay_z2
@@ -225,12 +225,12 @@ is($params->{pref_hidden_sources}, 'DVD ; AUX1', '_sanitize trims hidden_sources
 is($params->{pref_r2_hidden_sources}, 'PHONO', '_sanitize trims r2_hidden_sources');
 
 # fetchCustomNamesAjax tests (missing IP, AppCommand.xml primary, MainZoneXml.xml fallback)
-require "$plugin_root/MarantzHTTP/Plugin.pm";
-$INC{'Plugins/MarantzHTTP/Plugin.pm'} = "$plugin_root/MarantzHTTP/Plugin.pm";
+require "$plugin_root/MarantzDenonAVRManager/Plugin.pm";
+$INC{'Plugins/MarantzDenonAVRManager/Plugin.pm'} = "$plugin_root/MarantzDenonAVRManager/Plugin.pm";
 
 {
     my $out_missing;
-    Plugins::MarantzHTTP::Settings::fetchCustomNamesAjax(undef, { rec => 1, ip => '' }, sub { $out_missing = ${ $_[2] }; });
+    Plugins::MarantzDenonAVRManager::Settings::fetchCustomNamesAjax(undef, { rec => 1, ip => '' }, sub { $out_missing = ${ $_[2] }; });
     is(($out_missing =~ /"success":0/ && $out_missing =~ /not configured/) ? 1 : 0, 1,
         'fetchCustomNamesAjax rejects missing IP cleanly');
 
@@ -241,7 +241,7 @@ $INC{'Plugins/MarantzHTTP/Plugin.pm'} = "$plugin_root/MarantzHTTP/Plugin.pm";
         },
     );
     my $out_app;
-    Plugins::MarantzHTTP::Settings::fetchCustomNamesAjax(undef, { rec => 1, ip => '192.168.1.100', port => '8080' }, sub { $out_app = ${ $_[2] }; });
+    Plugins::MarantzDenonAVRManager::Settings::fetchCustomNamesAjax(undef, { rec => 1, ip => '192.168.1.100', port => '8080' }, sub { $out_app = ${ $_[2] }; });
     is(($out_app =~ /"success":1/ && $out_app =~ /"method":"AppCommand\.xml"/ && $out_app =~ /CBL(?:\\)?\/SAT=Ziggo; GAME=PS5/) ? 1 : 0, 1,
         'fetchCustomNamesAjax uses AppCommand.xml when available');
 
@@ -253,7 +253,7 @@ $INC{'Plugins/MarantzHTTP/Plugin.pm'} = "$plugin_root/MarantzHTTP/Plugin.pm";
         },
     );
     my $out_mz;
-    Plugins::MarantzHTTP::Settings::fetchCustomNamesAjax(undef, { rec => 1, ip => '192.168.1.100', port => '8080' }, sub { $out_mz = ${ $_[2] }; });
+    Plugins::MarantzDenonAVRManager::Settings::fetchCustomNamesAjax(undef, { rec => 1, ip => '192.168.1.100', port => '8080' }, sub { $out_mz = ${ $_[2] }; });
     is(($out_mz =~ /"success":1/ && $out_mz =~ /"method":"MainZoneXml\.xml"/ && $out_mz =~ /TV=OLED TV/ && $out_mz =~ /"renamed_count":1/) ? 1 : 0, 1,
         'fetchCustomNamesAjax falls back to formMainZone_MainZoneXml.xml when AppCommand.xml fails');
 }
@@ -262,7 +262,7 @@ $INC{'Plugins/MarantzHTTP/Plugin.pm'} = "$plugin_root/MarantzHTTP/Plugin.pm";
 {
     no warnings "once";
     my $captured_opts;
-    local $Plugins::MarantzHTTP::Plugin::SSDP_TEST_DISCOVERY_FN = sub {
+    local $Plugins::MarantzDenonAVRManager::Plugin::SSDP_TEST_DISCOVERY_FN = sub {
         my ($cb, $opts) = @_;
         $captured_opts = $opts;
         $cb->([
@@ -270,7 +270,7 @@ $INC{'Plugins/MarantzHTTP/Plugin.pm'} = "$plugin_root/MarantzHTTP/Plugin.pm";
         ], { method => 'subnet', scanned_ips => 508, scanned_subnets => ['192.168.20'], raw_packets => 0 });
     };
     my $out_disc;
-    Plugins::MarantzHTTP::Settings::discoverReceiversAjax(undef, { rec => 2, ip => 'http://192.168.20.93:8080' }, sub { $out_disc = ${ $_[2] }; });
+    Plugins::MarantzDenonAVRManager::Settings::discoverReceiversAjax(undef, { rec => 2, ip => 'http://192.168.20.93:8080' }, sub { $out_disc = ${ $_[2] }; });
     is($captured_opts->{ip_hint}, '192.168.20.93', 'discoverReceiversAjax forwards sanitized ip_hint to discovery engine');
     is(($out_disc =~ /"success":1/ && $out_disc =~ /"count":1/ && $out_disc =~ /192\.168\.20\.93/ && $out_disc =~ /"receiver":2/ && $out_disc =~ /"method":"subnet"/) ? 1 : 0, 1,
         'discoverReceiversAjax returns JSON list and discovery method metadata');
@@ -285,7 +285,7 @@ $INC{'Plugins/MarantzHTTP/Plugin.pm'} = "$plugin_root/MarantzHTTP/Plugin.pm";
         },
     );
     my $out_del;
-    Plugins::MarantzHTTP::Settings::fetchCustomNamesAjax(undef, { rec => 1, ip => '192.168.1.100', port => '8080' }, sub { $out_del = ${ $_[2] }; });
+    Plugins::MarantzDenonAVRManager::Settings::fetchCustomNamesAjax(undef, { rec => 1, ip => '192.168.1.100', port => '8080' }, sub { $out_del = ${ $_[2] }; });
     is(($out_del =~ /"success":1/ && $out_del =~ /"deleted_count":1/ && $out_del =~ /"deleted_formatted":"DVD"/) ? 1 : 0, 1,
         'fetchCustomNamesAjax returns deleted_count and deleted_formatted from GetDeletedSource');
 
@@ -297,10 +297,10 @@ $INC{'Plugins/MarantzHTTP/Plugin.pm'} = "$plugin_root/MarantzHTTP/Plugin.pm";
         },
     );
     my $out_mz_del;
-    Plugins::MarantzHTTP::Settings::fetchCustomNamesAjax(undef, { rec => 1, ip => '192.168.1.100', port => '8080' }, sub { $out_mz_del = ${ $_[2] }; });
+    Plugins::MarantzDenonAVRManager::Settings::fetchCustomNamesAjax(undef, { rec => 1, ip => '192.168.1.100', port => '8080' }, sub { $out_mz_del = ${ $_[2] }; });
     is(($out_mz_del =~ /"success":1/ && $out_mz_del =~ /"deleted_count":1/ && $out_mz_del =~ /"deleted_formatted":"AUX1"/) ? 1 : 0, 1,
         'fetchCustomNamesAjax MainZoneXml fallback extracts SourceDelete DEL entries');
-    is(Slim::Utils::Prefs::preferences('plugin.marantzhttp')->get('hidden_sources'), 'AUX1',
+    is(Slim::Utils::Prefs::preferences('plugin.marantzdenonavrmanager')->get('hidden_sources'), 'AUX1',
         'fetchCustomNamesAjax immediately persists hidden_sources pref');
 }
 

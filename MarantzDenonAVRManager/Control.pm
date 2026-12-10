@@ -40,15 +40,15 @@ sub register {
     eval {
         require Slim::Control::Request;
         Slim::Control::Request::addDispatch(
-            ['marantzhttp', 'status'],
+            ['marantzdenonavrmanager', 'status'],
             [0, 1, 1, \&cliStatus]
         );
         Slim::Control::Request::addDispatch(
-            ['marantzhttp', 'cmd', '_action', '_value'],
+            ['marantzdenonavrmanager', 'cmd', '_action', '_value'],
             [0, 0, 1, \&cliCmd]
         );
         Slim::Control::Request::addDispatch(
-            ['marantzhttp', 'menu', '_index', '_quantity'],
+            ['marantzdenonavrmanager', 'menu', '_index', '_quantity'],
             [0, 1, 1, \&jiveMenu]
         );
     };
@@ -59,12 +59,12 @@ sub register {
         if (Slim::Control::Jive->can('registerPluginMenu')) {
             Slim::Control::Jive::registerPluginMenu([{
                 text    => _str('PLUGIN_MARANTZDENONAVRMANAGER_CONTROL_MENU', 'Marantz Receiver Control'),
-                id      => 'marantzhttpControlMenu',
+                id      => 'marantzdenonavrmanagerControlMenu',
                 node    => 'extras',
                 weight  => 85,
                 actions => {
                     go => {
-                        cmd    => ['marantzhttp', 'menu'],
+                        cmd    => ['marantzdenonavrmanager', 'menu'],
                         params => { menu => 1 },
                     },
                 },
@@ -214,7 +214,7 @@ sub controlAjax {
 }
 
 # --------------------------------------------------------------------------
-# LMS CLI / JSON-RPC Handlers: marantzhttp status | marantzhttp cmd
+# LMS CLI / JSON-RPC Handlers: marantzdenonavrmanager status | marantzdenonavrmanager cmd
 # --------------------------------------------------------------------------
 sub cliStatus {
     my $request = shift;
@@ -280,7 +280,7 @@ sub cliCmd {
 }
 
 # --------------------------------------------------------------------------
-# Native Jive / SqueezePlay / Material Skin Menu: marantzhttp menu
+# Native Jive / SqueezePlay / Material Skin Menu: marantzdenonavrmanager menu
 # --------------------------------------------------------------------------
 sub jiveMenu {
     my $request = shift;
@@ -305,7 +305,7 @@ sub jiveMenu {
             actions    => {
                 do => {
                     player => 0,
-                    cmd    => ['marantzhttp', 'cmd', $action, $value],
+                    cmd    => ['marantzdenonavrmanager', 'cmd', $action, $value],
                     params => { rec => $rec, zone => $zone },
                 },
             },
@@ -319,7 +319,7 @@ sub jiveMenu {
             actions => {
                 go => {
                     player => 0,
-                    cmd    => ['marantzhttp', 'menu'],
+                    cmd    => ['marantzdenonavrmanager', 'menu'],
                     params => {
                         menu  => 1,
                         rec   => $rec,

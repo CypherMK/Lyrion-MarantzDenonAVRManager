@@ -250,23 +250,23 @@ sub header       { my ($self, $k, $v) = @_; $self->{headers}{$k} = $v if defined
 
 package main;
 
-require MarantzHTTP::Plugin;
-require MarantzHTTP::Settings;
-require MarantzHTTP::Control;
-$INC{'Plugins/MarantzHTTP/Plugin.pm'}   = "$plugin_root/MarantzHTTP/Plugin.pm";
-$INC{'Plugins/MarantzHTTP/Settings.pm'} = "$plugin_root/MarantzHTTP/Settings.pm";
-$INC{'Plugins/MarantzHTTP/Control.pm'}  = "$plugin_root/MarantzHTTP/Control.pm";
+require MarantzDenonAVRManager::Plugin;
+require MarantzDenonAVRManager::Settings;
+require MarantzDenonAVRManager::Control;
+$INC{'Plugins/MarantzDenonAVRManager/Plugin.pm'}   = "$plugin_root/MarantzDenonAVRManager/Plugin.pm";
+$INC{'Plugins/MarantzDenonAVRManager/Settings.pm'} = "$plugin_root/MarantzDenonAVRManager/Settings.pm";
+$INC{'Plugins/MarantzDenonAVRManager/Control.pm'}  = "$plugin_root/MarantzDenonAVRManager/Control.pm";
 
 # --------------------------------------------------------------------------
 # 1. Registration & Target Resolution
 # --------------------------------------------------------------------------
 {
-    Plugins::MarantzHTTP::Control::register();
-    ok(scalar(grep { $_->{path} eq 'plugins/MarantzHTTP/control.html' } @WEB_PAGES) == 1, 'register() adds plugins/MarantzHTTP/control.html');
-    ok(scalar(grep { $_->{path} eq 'plugins/MarantzHTTP/control.json' } @WEB_PAGES) == 1, 'register() adds plugins/MarantzHTTP/control.json');
-    ok(scalar(grep { $_->{cmd}[1] eq 'status' } @CLI_DISPATCHES) == 1, 'register() dispatches marantzhttp status');
-    ok(scalar(grep { $_->{cmd}[1] eq 'cmd' } @CLI_DISPATCHES) == 1,    'register() dispatches marantzhttp cmd');
-    ok(scalar(grep { $_->{cmd}[1] eq 'menu' } @CLI_DISPATCHES) == 1,   'register() dispatches marantzhttp menu');
+    Plugins::MarantzDenonAVRManager::Control::register();
+    ok(scalar(grep { $_->{path} eq 'plugins/MarantzDenonAVRManager/control.html' } @WEB_PAGES) == 1, 'register() adds plugins/MarantzDenonAVRManager/control.html');
+    ok(scalar(grep { $_->{path} eq 'plugins/MarantzDenonAVRManager/control.json' } @WEB_PAGES) == 1, 'register() adds plugins/MarantzDenonAVRManager/control.json');
+    ok(scalar(grep { $_->{cmd}[0] eq 'marantzdenonavrmanager' && $_->{cmd}[1] eq 'status' } @CLI_DISPATCHES) == 1, 'register() dispatches marantzdenonavrmanager status');
+    ok(scalar(grep { $_->{cmd}[0] eq 'marantzdenonavrmanager' && $_->{cmd}[1] eq 'cmd' } @CLI_DISPATCHES) == 1,    'register() dispatches marantzdenonavrmanager cmd');
+    ok(scalar(grep { $_->{cmd}[0] eq 'marantzdenonavrmanager' && $_->{cmd}[1] eq 'menu' } @CLI_DISPATCHES) == 1,   'register() dispatches marantzdenonavrmanager menu');
     ok(scalar(@JIVE_MENUS) == 1 && $JIVE_MENUS[0]{node} eq 'extras',   'register() adds Jive extras menu');
 
     %MOCK_PREFS = (
@@ -286,15 +286,15 @@ $INC{'Plugins/MarantzHTTP/Control.pm'}  = "$plugin_root/MarantzHTTP/Control.pm";
     my $c2 = Mock::Client->new(id => 'aa:bb:cc:dd:ee:02', name => 'KitchenZ2',  vol => 25);
     @MOCK_CLIENTS = ($c1, $c2);
 
-    my ($rec, $zone) = Plugins::MarantzHTTP::Control::_resolveTargetRecZone($c2, undef, undef);
+    my ($rec, $zone) = Plugins::MarantzDenonAVRManager::Control::_resolveTargetRecZone($c2, undef, undef);
     is($rec,  1,    '_resolveTargetRecZone resolves R1 from Z2 client');
     is($zone, 'Z2', '_resolveTargetRecZone resolves Z2 from Z2 client');
 
-    ($rec, $zone) = Plugins::MarantzHTTP::Control::_resolveTargetRecZone($c1, 2, 'MV');
+    ($rec, $zone) = Plugins::MarantzDenonAVRManager::Control::_resolveTargetRecZone($c1, 2, 'MV');
     is($rec, 1, '_resolveTargetRecZone falls back to R1 when r2_enabled=0');
 
     $MOCK_PREFS{r2_enabled} = 1;
-    ($rec, $zone) = Plugins::MarantzHTTP::Control::_resolveTargetRecZone($c1, 2, 'Z2');
+    ($rec, $zone) = Plugins::MarantzDenonAVRManager::Control::_resolveTargetRecZone($c1, 2, 'Z2');
     is($rec,  2,    '_resolveTargetRecZone allows rec=2 when r2_enabled=1');
     is($zone, 'Z2', '_resolveTargetRecZone honors explicit zone=Z2');
 }
@@ -307,7 +307,7 @@ $INC{'Plugins/MarantzHTTP/Control.pm'}  = "$plugin_root/MarantzHTTP/Control.pm";
 
     # Power ON sets grace & sends ZMON
     @HTTP_REQUESTS = ();
-    my $res = Plugins::MarantzHTTP::Plugin::dispatchControlCommand(1, 'MV', 'power', 'on');
+    my $res = Plugins::MarantzDenonAVRManager::Plugin::dispatchControlCommand(1, 'MV', 'power', 'on');
     is($res->{ok},      1,      'power on succeeds');
     is($res->{command}, 'ZMON', 'power on generates ZMON');
     is($res->{snapshot}{power}, 'ON', 'snapshot reflects ON');
@@ -315,65 +315,65 @@ $INC{'Plugins/MarantzHTTP/Control.pm'}  = "$plugin_root/MarantzHTTP/Control.pm";
 
     # Standby all
     @HTTP_REQUESTS = ();
-    $res = Plugins::MarantzHTTP::Plugin::dispatchControlCommand(1, 'MV', 'power', 'standby_all');
+    $res = Plugins::MarantzDenonAVRManager::Plugin::dispatchControlCommand(1, 'MV', 'power', 'standby_all');
     is($res->{command}, 'PWSTANDBY', 'standby_all sends PWSTANDBY');
     is($res->{snapshot}{power}, 'STANDBY', 'MV marked STANDBY after PWSTANDBY');
 
     # Volume absolute & max_volume clamp + relative delta
     @HTTP_REQUESTS = ();
-    $res = Plugins::MarantzHTTP::Plugin::dispatchControlCommand(1, 'MV', 'volume', 85);
+    $res = Plugins::MarantzDenonAVRManager::Plugin::dispatchControlCommand(1, 'MV', 'volume', 85);
     is($res->{ok}, 1, 'volume 85 succeeds');
     is($res->{command}, 'MV70', 'volume 85 clamped to max_volume_z1=70');
     is($c1->volume(), 70, 'LMS client volume synced to clamped 70');
 
-    $res = Plugins::MarantzHTTP::Plugin::dispatchControlCommand(1, 'MV', 'volume', '-5');
+    $res = Plugins::MarantzDenonAVRManager::Plugin::dispatchControlCommand(1, 'MV', 'volume', '-5');
     is($res->{command}, 'MV65', 'relative volume -5 calculates MV65');
 
     # Mute & volume while muted must NOT unmute LMS slider
-    $res = Plugins::MarantzHTTP::Plugin::dispatchControlCommand(1, 'MV', 'mute', 'on');
+    $res = Plugins::MarantzDenonAVRManager::Plugin::dispatchControlCommand(1, 'MV', 'mute', 'on');
     is($res->{command}, 'MUON', 'mute on sends MUON');
     is($MOCK_CLIENT_PREFS{$c1->id}{mute}, 1, 'LMS mute state synced to 1');
 
     $c1->volume(-65);
-    $res = Plugins::MarantzHTTP::Plugin::dispatchControlCommand(1, 'MV', 'volume', 42);
+    $res = Plugins::MarantzDenonAVRManager::Plugin::dispatchControlCommand(1, 'MV', 'volume', 42);
     is($res->{command}, 'MV42', 'volume command still sent to AVR while muted');
     is($c1->volume(), -65, 'Muted LMS client volume not clobbered while muted');
 
-    $res = Plugins::MarantzHTTP::Plugin::dispatchControlCommand(1, 'MV', 'mute', 'toggle');
+    $res = Plugins::MarantzDenonAVRManager::Plugin::dispatchControlCommand(1, 'MV', 'mute', 'toggle');
     is($res->{command}, 'MUOFF', 'mute toggle unmutes when muted');
 
     # Source, SoundMode, RoomPreset, QuickSelect, Sleep, Dimmer, Eco, Raw
-    $res = Plugins::MarantzHTTP::Plugin::dispatchControlCommand(1, 'MV', 'source', 'TV');
+    $res = Plugins::MarantzDenonAVRManager::Plugin::dispatchControlCommand(1, 'MV', 'source', 'TV');
     is($res->{command}, 'SITV', 'source TV prefixes SI');
-    $res = Plugins::MarantzHTTP::Plugin::dispatchControlCommand(1, 'Z2', 'source', 'NET');
+    $res = Plugins::MarantzDenonAVRManager::Plugin::dispatchControlCommand(1, 'Z2', 'source', 'NET');
     is($res->{command}, 'Z2NET', 'Z2 source NET prefixes Z2');
 
-    $res = Plugins::MarantzHTTP::Plugin::dispatchControlCommand(1, 'Z2', 'soundmode', 'STEREO');
+    $res = Plugins::MarantzDenonAVRManager::Plugin::dispatchControlCommand(1, 'Z2', 'soundmode', 'STEREO');
     is($res->{ok}, 0, 'soundmode rejected on Zone 2');
-    $res = Plugins::MarantzHTTP::Plugin::dispatchControlCommand(1, 'MV', 'soundmode', 'PURE DIRECT');
+    $res = Plugins::MarantzDenonAVRManager::Plugin::dispatchControlCommand(1, 'MV', 'soundmode', 'PURE DIRECT');
     is($res->{command}, 'MSPURE DIRECT', 'soundmode formats MSPURE DIRECT');
 
-    $res = Plugins::MarantzHTTP::Plugin::dispatchControlCommand(1, 'MV', 'roompreset', 'PSDIRAC 2');
+    $res = Plugins::MarantzDenonAVRManager::Plugin::dispatchControlCommand(1, 'MV', 'roompreset', 'PSDIRAC 2');
     is($res->{command}, 'PSDIRAC 2', 'roompreset accepts PSDIRAC 2');
-    $res = Plugins::MarantzHTTP::Plugin::dispatchControlCommand(1, 'MV', 'roompreset', 'BADCMD');
+    $res = Plugins::MarantzDenonAVRManager::Plugin::dispatchControlCommand(1, 'MV', 'roompreset', 'BADCMD');
     is($res->{ok}, 0, 'roompreset rejects invalid command');
 
-    $res = Plugins::MarantzHTTP::Plugin::dispatchControlCommand(1, 'Z2', 'quickselect', 'SMART2');
+    $res = Plugins::MarantzDenonAVRManager::Plugin::dispatchControlCommand(1, 'Z2', 'quickselect', 'SMART2');
     is($res->{command}, 'Z2SMART2', 'Z2 quickselect prefixes Z2');
 
-    $res = Plugins::MarantzHTTP::Plugin::dispatchControlCommand(1, 'MV', 'sleep', '180');
+    $res = Plugins::MarantzDenonAVRManager::Plugin::dispatchControlCommand(1, 'MV', 'sleep', '180');
     is($res->{command}, 'SLP120', 'sleep timer clamped to 120');
-    $res = Plugins::MarantzHTTP::Plugin::dispatchControlCommand(1, 'Z2', 'sleep', 'off');
+    $res = Plugins::MarantzDenonAVRManager::Plugin::dispatchControlCommand(1, 'Z2', 'sleep', 'off');
     is($res->{command}, 'Z2SLPOFF', 'Z2 sleep off sends Z2SLPOFF');
 
-    $res = Plugins::MarantzHTTP::Plugin::dispatchControlCommand(1, 'MV', 'dimmer', 'DAR');
+    $res = Plugins::MarantzDenonAVRManager::Plugin::dispatchControlCommand(1, 'MV', 'dimmer', 'DAR');
     is($res->{command}, 'DIM DAR', 'dimmer DAR formats DIM DAR');
-    $res = Plugins::MarantzHTTP::Plugin::dispatchControlCommand(1, 'MV', 'eco', 'AUTO');
+    $res = Plugins::MarantzDenonAVRManager::Plugin::dispatchControlCommand(1, 'MV', 'eco', 'AUTO');
     is($res->{command}, 'ECOAUTO', 'eco AUTO formats ECOAUTO');
 
-    $res = Plugins::MarantzHTTP::Plugin::dispatchControlCommand(1, 'MV', 'raw', "ZMON\r\nPWSTANDBY");
+    $res = Plugins::MarantzDenonAVRManager::Plugin::dispatchControlCommand(1, 'MV', 'raw', "ZMON\r\nPWSTANDBY");
     is($res->{ok}, 0, 'raw rejects newline injection');
-    $res = Plugins::MarantzHTTP::Plugin::dispatchControlCommand(1, 'MV', 'raw', 'CVSW 52');
+    $res = Plugins::MarantzDenonAVRManager::Plugin::dispatchControlCommand(1, 'MV', 'raw', 'CVSW 52');
     is($res->{ok}, 1, 'raw accepts valid serial command');
 }
 
@@ -384,31 +384,31 @@ $INC{'Plugins/MarantzHTTP/Control.pm'}  = "$plugin_root/MarantzHTTP/Control.pm";
     my $c1 = $MOCK_CLIENTS[0];
 
     my $req_status = Mock::CliRequest->new(client => $c1);
-    Plugins::MarantzHTTP::Control::cliStatus($req_status);
+    Plugins::MarantzDenonAVRManager::Control::cliStatus($req_status);
     ok($req_status->is_done(), 'cliStatus marks request done');
     is($req_status->result('receiver'), 1, 'cliStatus returns receiver 1');
     is($req_status->result('zone'), 'MV', 'cliStatus returns zone MV');
     is(scalar(@{ $req_status->loop_items('receivers_loop') }), 4, 'cliStatus returns 4 zone snapshots when R2 enabled');
 
     my $req_cmd = Mock::CliRequest->new(client => $c1, params => { _action => 'volume', _value => '48' });
-    Plugins::MarantzHTTP::Control::cliCmd($req_cmd);
+    Plugins::MarantzDenonAVRManager::Control::cliCmd($req_cmd);
     ok($req_cmd->is_done(), 'cliCmd marks request done');
     is($req_cmd->result('ok'), 1, 'cliCmd reports ok=1');
     is($req_cmd->result('command'), 'MV48', 'cliCmd executes MV48');
 
     my $req_menu = Mock::CliRequest->new(client => $c1, params => { level => 'sources' });
-    Plugins::MarantzHTTP::Control::jiveMenu($req_menu);
+    Plugins::MarantzDenonAVRManager::Control::jiveMenu($req_menu);
     ok($req_menu->is_done(), 'jiveMenu marks request done');
     my $menu_items = $req_menu->loop_items('item_loop');
     ok(scalar(@$menu_items) > 10, 'jiveMenu sources returns source items');
     ok(scalar(grep { $_->{text} eq 'Lyrion' } @$menu_items) == 1, 'jiveMenu uses custom_names label Lyrion');
 
-    my $html = Plugins::MarantzHTTP::Control::controlPage($c1, {});
-    is($html, 'RENDERED:plugins/MarantzHTTP/control.html', 'controlPage renders control.html template');
+    my $html = Plugins::MarantzDenonAVRManager::Control::controlPage($c1, {});
+    is($html, 'RENDERED:plugins/MarantzDenonAVRManager/control.html', 'controlPage renders control.html template');
 
     my $resp = Mock::HttpResponse->new();
     my $json_body;
-    Plugins::MarantzHTTP::Control::controlAjax(
+    Plugins::MarantzDenonAVRManager::Control::controlAjax(
         $c1,
         { rec => 1, zone => 'MV', action => 'eco', value => 'ON' },
         sub { $json_body = ${ $_[2] }; },
@@ -423,9 +423,9 @@ $INC{'Plugins/MarantzHTTP/Control.pm'}  = "$plugin_root/MarantzHTTP/Control.pm";
 }
 
 {
-    Plugins::MarantzHTTP::Plugin->initPlugin();
-    ok(scalar(grep { $_->{path} eq 'plugins/MarantzHTTP/customnames.json' } @WEB_PAGES) >= 1, 'initPlugin() registers plugins/MarantzHTTP/customnames.json');
-    ok(scalar(grep { $_->{path} eq 'plugins/MarantzHTTP/discover.json' } @WEB_PAGES) >= 1, 'initPlugin() registers plugins/MarantzHTTP/discover.json');
+    Plugins::MarantzDenonAVRManager::Plugin->initPlugin();
+    ok(scalar(grep { $_->{path} eq 'plugins/MarantzDenonAVRManager/customnames.json' } @WEB_PAGES) >= 1, 'initPlugin() registers plugins/MarantzDenonAVRManager/customnames.json');
+    ok(scalar(grep { $_->{path} eq 'plugins/MarantzDenonAVRManager/discover.json' } @WEB_PAGES) >= 1, 'initPlugin() registers plugins/MarantzDenonAVRManager/discover.json');
 }
 
 # --------------------------------------------------------------------------
@@ -433,21 +433,21 @@ $INC{'Plugins/MarantzHTTP/Control.pm'}  = "$plugin_root/MarantzHTTP/Control.pm";
 # --------------------------------------------------------------------------
 {
     local $MOCK_PREFS{hidden_sources} = 'DVD; AUX1';
-    my $sources_filtered = Plugins::MarantzHTTP::Control::getSourcesForZone(1, 'MV');
+    my $sources_filtered = Plugins::MarantzDenonAVRManager::Control::getSourcesForZone(1, 'MV');
     ok(!grep({ $_->{value} eq 'SIDVD' || $_->{value} eq 'SIAUX1' } @$sources_filtered),
         'Control::getSourcesForZone excludes hidden_sources DVD and AUX1');
     ok(grep({ $_->{value} eq 'SITV' } @$sources_filtered),
         'Control::getSourcesForZone retains visible SITV source');
 
     my $req_menu_filtered = Mock::CliRequest->new(client => $MOCK_CLIENTS[0], params => { level => 'sources' });
-    Plugins::MarantzHTTP::Control::jiveMenu($req_menu_filtered);
+    Plugins::MarantzDenonAVRManager::Control::jiveMenu($req_menu_filtered);
     my $items_filtered = $req_menu_filtered->loop_items('item_loop');
     ok(!grep({ $_->{text} =~ /^DVD\b/ } @$items_filtered),
         'jiveMenu excludes hidden DVD source from player extras menu');
 
     my $resp2 = Mock::HttpResponse->new();
     my $json_qs;
-    Plugins::MarantzHTTP::Control::controlAjax(
+    Plugins::MarantzDenonAVRManager::Control::controlAjax(
         $MOCK_CLIENTS[0],
         { rec => 1, zone => 'MV', action => 'quickselect', value => 'MSSMART2' },
         sub { $json_qs = ${ $_[2] }; },
@@ -456,13 +456,13 @@ $INC{'Plugins/MarantzHTTP/Control.pm'}  = "$plugin_root/MarantzHTTP/Control.pm";
     );
     ok(defined($json_qs) && $json_qs =~ /"quick_select"\s*:\s*"MSSMART2"/ && $json_qs =~ /"source_label"\s*:\s*"/,
         'controlAjax returns active quick_select and source_label in snapshot JSON');
-    open my $cfh, '<', "$plugin_root/MarantzHTTP/HTML/EN/plugins/MarantzHTTP/control.html"
+    open my $cfh, '<', "$plugin_root/MarantzDenonAVRManager/HTML/EN/plugins/MarantzDenonAVRManager/control.html"
         or die "Cannot read control.html: $!";
     local $/;
     my $chtml = <$cfh>;
     close $cfh;
-    ok($chtml =~ m{plugins/MarantzHTTP/settings/basic\.html} && $chtml !~ m{settings/plugins/MarantzHTTP/basic\.html},
-        'control.html Instellingen button links to valid plugins/MarantzHTTP/settings/basic.html route');
+    ok($chtml =~ m{plugins/MarantzDenonAVRManager/settings/basic\.html} && $chtml !~ m{settings/plugins/MarantzDenonAVRManager/basic\.html},
+        'control.html Instellingen button links to valid plugins/MarantzDenonAVRManager/settings/basic.html route');
 }
 
 print "1..$test_num\n";

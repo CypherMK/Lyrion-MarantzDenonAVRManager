@@ -222,17 +222,17 @@ sub header {
 
 package main;
 
-require "$plugin_root/MarantzHTTP/Plugin.pm";
-$INC{'Plugins/MarantzHTTP/Plugin.pm'} = "$plugin_root/MarantzHTTP/Plugin.pm";
-require "$plugin_root/MarantzHTTP/Settings.pm";
-$INC{'Plugins/MarantzHTTP/Settings.pm'} = "$plugin_root/MarantzHTTP/Settings.pm";
+require "$plugin_root/MarantzDenonAVRManager/Plugin.pm";
+$INC{'Plugins/MarantzDenonAVRManager/Plugin.pm'} = "$plugin_root/MarantzDenonAVRManager/Plugin.pm";
+require "$plugin_root/MarantzDenonAVRManager/Settings.pm";
+$INC{'Plugins/MarantzDenonAVRManager/Settings.pm'} = "$plugin_root/MarantzDenonAVRManager/Settings.pm";
 
-Plugins::MarantzHTTP::Plugin->initPlugin();
+Plugins::MarantzDenonAVRManager::Plugin->initPlugin();
 
-ok(defined $REGISTERED_PAGES{'plugins/MarantzHTTP/backup.json'}, 'initPlugin registers plugins/MarantzHTTP/backup.json');
-ok(defined $REGISTERED_PAGES{'plugins/MarantzHTTP/restore.json'}, 'initPlugin registers plugins/MarantzHTTP/restore.json');
-ok(defined $REGISTERED_PAGES{'settings/plugins/MarantzHTTP/backup.json'}, 'initPlugin registers settings/plugins/MarantzHTTP/backup.json');
-ok(defined $REGISTERED_PAGES{'settings/plugins/MarantzHTTP/restore.json'}, 'initPlugin registers settings/plugins/MarantzHTTP/restore.json');
+ok(defined $REGISTERED_PAGES{'plugins/MarantzDenonAVRManager/backup.json'}, 'initPlugin registers plugins/MarantzDenonAVRManager/backup.json');
+ok(defined $REGISTERED_PAGES{'plugins/MarantzDenonAVRManager/restore.json'}, 'initPlugin registers plugins/MarantzDenonAVRManager/restore.json');
+ok(defined $REGISTERED_PAGES{'settings/plugins/MarantzDenonAVRManager/backup.json'}, 'initPlugin registers settings/plugins/MarantzDenonAVRManager/backup.json');
+ok(defined $REGISTERED_PAGES{'settings/plugins/MarantzDenonAVRManager/restore.json'}, 'initPlugin registers settings/plugins/MarantzDenonAVRManager/restore.json');
 
 # Test exportBackupAjax
 {
@@ -240,17 +240,17 @@ ok(defined $REGISTERED_PAGES{'settings/plugins/MarantzHTTP/restore.json'}, 'init
     $LAST_CONTENT_TYPE = '';
     my $resp = Mock::HttpResponse->new();
     my $json_out = '';
-    Plugins::MarantzHTTP::Settings::exportBackupAjax(undef, { download => 1 }, sub {
+    Plugins::MarantzDenonAVRManager::Settings::exportBackupAjax(undef, { download => 1 }, sub {
         $json_out = ${ $_[2] };
     }, undef, $resp);
 
     ok($LAST_CONTENT_TYPE =~ m{application/json}i, 'exportBackupAjax sets application/json content-type');
-    ok(($LAST_HEADERS{'Content-Disposition'} || '') =~ /marantzhttp-backup\.json/, 'exportBackupAjax sets download Content-Disposition header');
+    ok(($LAST_HEADERS{'Content-Disposition'} || '') =~ /marantzdenonavrmanager-backup\.json/, 'exportBackupAjax sets download Content-Disposition header');
 
-    my $decoded = Plugins::MarantzHTTP::Settings::_decodeJsonText($json_out);
+    my $decoded = Plugins::MarantzDenonAVRManager::Settings::_decodeJsonText($json_out);
     is(ref($decoded), 'HASH', 'exportBackupAjax returns valid JSON object');
     is($decoded->{success}, 1, 'exportBackupAjax reports success=1');
-    is($decoded->{plugin}, 'MarantzHTTP', 'exportBackupAjax includes plugin=MarantzHTTP');
+    is($decoded->{plugin}, 'MarantzDenonAVRManager', 'exportBackupAjax includes plugin=MarantzDenonAVRManager');
     is($decoded->{prefs}{ip}, '192.168.1.93', 'exportBackupAjax includes saved ip');
     is($decoded->{prefs}{power_volume_z1}, '42', 'exportBackupAjax includes saved power_volume_z1');
     is($decoded->{prefs}{sync_volume}, 1, 'exportBackupAjax normalizes bool sync_volume=1');
@@ -259,34 +259,34 @@ ok(defined $REGISTERED_PAGES{'settings/plugins/MarantzHTTP/restore.json'}, 'init
 # Test restoreBackupAjax validation errors
 {
     my $out_empty = '';
-    Plugins::MarantzHTTP::Settings::restoreBackupAjax(undef, { backup_json => '   ' }, sub { $out_empty = ${ $_[2] }; });
-    my $d_empty = Plugins::MarantzHTTP::Settings::_decodeJsonText($out_empty);
+    Plugins::MarantzDenonAVRManager::Settings::restoreBackupAjax(undef, { backup_json => '   ' }, sub { $out_empty = ${ $_[2] }; });
+    my $d_empty = Plugins::MarantzDenonAVRManager::Settings::_decodeJsonText($out_empty);
     is($d_empty->{success}, 0, 'restoreBackupAjax rejects empty backup_json');
 
     my $out_bad_json = '';
-    Plugins::MarantzHTTP::Settings::restoreBackupAjax(undef, { backup_json => '{bad json' }, sub { $out_bad_json = ${ $_[2] }; });
-    my $d_bad = Plugins::MarantzHTTP::Settings::_decodeJsonText($out_bad_json);
+    Plugins::MarantzDenonAVRManager::Settings::restoreBackupAjax(undef, { backup_json => '{bad json' }, sub { $out_bad_json = ${ $_[2] }; });
+    my $d_bad = Plugins::MarantzDenonAVRManager::Settings::_decodeJsonText($out_bad_json);
     is($d_bad->{success}, 0, 'restoreBackupAjax rejects malformed JSON');
 
     my $out_wrong_plugin = '';
-    Plugins::MarantzHTTP::Settings::restoreBackupAjax(undef, { backup_json => '{"plugin":"OtherPlugin","prefs":{"ip":"10.0.0.1"}}' }, sub { $out_wrong_plugin = ${ $_[2] }; });
-    my $d_wrong = Plugins::MarantzHTTP::Settings::_decodeJsonText($out_wrong_plugin);
+    Plugins::MarantzDenonAVRManager::Settings::restoreBackupAjax(undef, { backup_json => '{"plugin":"OtherPlugin","prefs":{"ip":"10.0.0.1"}}' }, sub { $out_wrong_plugin = ${ $_[2] }; });
+    my $d_wrong = Plugins::MarantzDenonAVRManager::Settings::_decodeJsonText($out_wrong_plugin);
     is($d_wrong->{success}, 0, 'restoreBackupAjax rejects backup from incompatible plugin');
 
     my $out_no_keys = '';
-    Plugins::MarantzHTTP::Settings::restoreBackupAjax(undef, { backup_json => '{"plugin":"MarantzHTTP","prefs":{"foo_bar":"123"}}' }, sub { $out_no_keys = ${ $_[2] }; });
-    my $d_nokeys = Plugins::MarantzHTTP::Settings::_decodeJsonText($out_no_keys);
+    Plugins::MarantzDenonAVRManager::Settings::restoreBackupAjax(undef, { backup_json => '{"plugin":"MarantzDenonAVRManager","prefs":{"foo_bar":"123"}}' }, sub { $out_no_keys = ${ $_[2] }; });
+    my $d_nokeys = Plugins::MarantzDenonAVRManager::Settings::_decodeJsonText($out_no_keys);
     is($d_nokeys->{success}, 0, 'restoreBackupAjax rejects backup with zero recognized preference keys');
 }
 
 # Test restoreBackupAjax valid restore + sanitization + whitelist
 {
-    my $payload = '{"plugin":"MarantzHTTP","version":"2.6.2","prefs":{"ip":"http://10.0.0.55:8080/goform","port":"abc80","sync_volume":0,"mac_z1":"11:22:33:44:55:66","power_volume_z1":"150","startup_delay_z1":"2,5","quick_select_z1":"mssmart3","r2_enabled":1,"r2_ip":"10.0.0.56","unknown_evil_key":"hack"}}';
+    my $payload = '{"plugin":"MarantzDenonAVRManager","version":"2.6.2","prefs":{"ip":"http://10.0.0.55:8080/goform","port":"abc80","sync_volume":0,"mac_z1":"11:22:33:44:55:66","power_volume_z1":"150","startup_delay_z1":"2,5","quick_select_z1":"mssmart3","r2_enabled":1,"r2_ip":"10.0.0.56","unknown_evil_key":"hack"}}';
     my $out_ok = '';
-    Plugins::MarantzHTTP::Settings::restoreBackupAjax(undef, { backup_json => $payload }, sub { $out_ok = ${ $_[2] }; });
-    my $d_ok = Plugins::MarantzHTTP::Settings::_decodeJsonText($out_ok);
+    Plugins::MarantzDenonAVRManager::Settings::restoreBackupAjax(undef, { backup_json => $payload }, sub { $out_ok = ${ $_[2] }; });
+    my $d_ok = Plugins::MarantzDenonAVRManager::Settings::_decodeJsonText($out_ok);
 
-    is($d_ok->{success}, 1, 'restoreBackupAjax succeeds for valid MarantzHTTP backup');
+    is($d_ok->{success}, 1, 'restoreBackupAjax succeeds for valid MarantzDenonAVRManager backup');
     is($d_ok->{restored_count}, 9, 'restoreBackupAjax restores exact count of whitelisted keys (9)');
     is($d_ok->{skipped_count}, 1, 'restoreBackupAjax skips unknown_evil_key');
     is($Mock::BackupPrefs::STORE{ip}, '10.0.0.55', 'restoreBackupAjax sanitizes and persists ip');
@@ -298,11 +298,20 @@ ok(defined $REGISTERED_PAGES{'settings/plugins/MarantzHTTP/restore.json'}, 'init
     is($Mock::BackupPrefs::STORE{r2_enabled}, 1, 'restoreBackupAjax persists r2_enabled=1');
     is($Mock::BackupPrefs::STORE{r2_ip}, '10.0.0.56', 'restoreBackupAjax persists r2_ip');
     ok(!exists $Mock::BackupPrefs::STORE{unknown_evil_key}, 'restoreBackupAjax never writes unwhitelisted pref keys');
+
+    # Legacy MarantzHTTP backups must also be accepted for seamless migration
+    %Mock::BackupPrefs::STORE = ();
+    my $legacy_payload = '{"plugin":"MarantzHTTP","version":"2.6.2","prefs":{"ip":"10.0.0.77","port":"8080"}}';
+    my $out_legacy = '';
+    Plugins::MarantzDenonAVRManager::Settings::restoreBackupAjax(undef, { backup_json => $legacy_payload }, sub { $out_legacy = ${ $_[2] }; });
+    my $d_legacy = Plugins::MarantzDenonAVRManager::Settings::_decodeJsonText($out_legacy);
+    is($d_legacy->{success}, 1, 'restoreBackupAjax accepts legacy MarantzHTTP backup');
+    is($Mock::BackupPrefs::STORE{ip}, '10.0.0.77', 'restoreBackupAjax restores legacy MarantzHTTP ip');
 }
 
 # Verify basic.html template structure preserves existing tabs/button and adds Backup & Restore tab
 {
-    my $html_path = "$plugin_root/MarantzHTTP/HTML/EN/plugins/MarantzHTTP/settings/basic.html";
+    my $html_path = "$plugin_root/MarantzDenonAVRManager/HTML/EN/plugins/MarantzDenonAVRManager/settings/basic.html";
     open(my $fh, '<', $html_path) or die "Cannot read $html_path: $!";
     my $html = do { local $/; <$fh> };
     close($fh);
@@ -311,9 +320,9 @@ ok(defined $REGISTERED_PAGES{'settings/plugins/MarantzHTTP/restore.json'}, 'init
     ok($html =~ /id="tab_btn_r2"/, 'basic.html preserves tab_btn_r2');
     ok($html =~ /id="tab_btn_backup"/, 'basic.html adds tab_btn_backup');
     ok($html =~ /id="tab_panel_backup"/, 'basic.html adds tab_panel_backup');
-    ok($html =~ /plugins\/MarantzHTTP\/control\.html/, 'basic.html preserves Open Receiver Bedieningsmenu link');
-    ok($html =~ /plugins\/MarantzHTTP\/backup\.json/, 'basic.html wires backup.json endpoint');
-    ok($html =~ /plugins\/MarantzHTTP\/restore\.json/, 'basic.html wires restore.json endpoint');
+    ok($html =~ /plugins\/MarantzDenonAVRManager\/control\.html/, 'basic.html preserves Open Receiver Bedieningsmenu link');
+    ok($html =~ /plugins\/MarantzDenonAVRManager\/backup\.json/, 'basic.html wires backup.json endpoint');
+    ok($html =~ /plugins\/MarantzDenonAVRManager\/restore\.json/, 'basic.html wires restore.json endpoint');
 }
 
 print "1..$test_num\n";

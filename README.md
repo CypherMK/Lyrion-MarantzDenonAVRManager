@@ -154,7 +154,6 @@ perl -I MarantzDenonAVRManager t/05_stability_leaks.t
 perl -I MarantzDenonAVRManager t/06_backup_restore.t
 perl -I MarantzDenonAVRManager t/07_use_volume_control.t
 ```
-```
 
 ---
 

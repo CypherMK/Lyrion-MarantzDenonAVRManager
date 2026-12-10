@@ -73,7 +73,7 @@ $script_dir     =~ s{/[^/]+$}{};
 my $plugin_root = abs_path("$script_dir/..");
 unshift @INC, $plugin_root;
 
-# Lightweight LMS stubs to load and test Plugins::MarantzHTTP::Plugin directly
+# Lightweight LMS stubs to load and test Plugins::MarantzDenonAVRManager::Plugin directly
 our %MOCK_PREFS;
 our %MOCK_CLIENT_PREFS;
 our @MOCK_CLIENTS;
@@ -194,8 +194,8 @@ BEGIN {
     sub content { $_[0]->{body} }
     sub result  { $_[0]->{body} }
 
-    $INC{'Plugins/MarantzHTTP/Settings.pm'} = __FILE__;
-    package Plugins::MarantzHTTP::Settings;
+    $INC{'Plugins/MarantzDenonAVRManager/Settings.pm'} = __FILE__;
+    package Plugins::MarantzDenonAVRManager::Settings;
     sub getAvailableDynamicPlaylists { return []; }
 }
 
@@ -289,13 +289,13 @@ sub execute {
 
 package main;
 
-require "$plugin_root/MarantzHTTP/Plugin.pm";
+require "$plugin_root/MarantzDenonAVRManager/Plugin.pm";
 
 # --------------------------------------------------------------------------
 # 1. Version & Metadata Consistency
 # --------------------------------------------------------------------------
-ok(defined $Plugins::MarantzHTTP::Plugin::VERSION && $Plugins::MarantzHTTP::Plugin::VERSION =~ /^\d+\.\d+\.\d+$/,
-    "Plugin VERSION is valid semver ($Plugins::MarantzHTTP::Plugin::VERSION)");
+ok(defined $Plugins::MarantzDenonAVRManager::Plugin::VERSION && $Plugins::MarantzDenonAVRManager::Plugin::VERSION =~ /^\d+\.\d+\.\d+$/,
+    "Plugin VERSION is valid semver ($Plugins::MarantzDenonAVRManager::Plugin::VERSION)");
 
 # --------------------------------------------------------------------------
 # 2. Client Binding & Offline MAC Safety
@@ -310,17 +310,17 @@ ok(defined $Plugins::MarantzHTTP::Plugin::VERSION && $Plugins::MarantzHTTP::Plug
     $MOCK_PREFS{r2_enabled} = 1;
     $MOCK_PREFS{r2_mac_z1}  = '00:11:22:33:44:03';
 
-    my $got = Plugins::MarantzHTTP::Plugin::_getClientForReceiverZone(1, 'MV');
+    my $got = Plugins::MarantzDenonAVRManager::Plugin::_getClientForReceiverZone(1, 'MV');
     is($got, undef, 'Offline configured mac_z1 returns undef instead of hijacking another zone/receiver');
 
     my $living = Mock::Client->new(id => '00:11:22:33:44:01', name => 'Living');
     @MOCK_CLIENTS = ($z2_client, $r2_client, $living);
-    $got = Plugins::MarantzHTTP::Plugin::_getClientForReceiverZone(1, 'MV');
+    $got = Plugins::MarantzDenonAVRManager::Plugin::_getClientForReceiverZone(1, 'MV');
     is($got ? $got->name : undef, 'Living', 'Online configured mac_z1 returns matching client');
 
     $MOCK_PREFS{mac_z1} = '';
     @MOCK_CLIENTS = ($z2_client, $r2_client);
-    $got = Plugins::MarantzHTTP::Plugin::_getClientForReceiverZone(1, 'MV');
+    $got = Plugins::MarantzDenonAVRManager::Plugin::_getClientForReceiverZone(1, 'MV');
     is($got, undef, 'Empty mac_z1 does not hijack mac_z2 or r2_mac_z1');
 }
 
@@ -347,7 +347,7 @@ ok(defined $Plugins::MarantzHTTP::Plugin::VERSION && $Plugins::MarantzHTTP::Plug
         },
     );
 
-    Plugins::MarantzHTTP::Plugin::_loadAndPlayDynamicPlaylist($client, 'MyHits', 0);
+    Plugins::MarantzDenonAVRManager::Plugin::_loadAndPlayDynamicPlaylist($client, 'MyHits', 0);
     ok((grep { $_ eq 'dplccustom_myhits' } @tried_cmds), 'Candidate loop skips failing candidate when queue non-empty');
     is($client->song_at(0)->url, 'file:///new_dynamic_hit.flac', 'Dynamic playlist replaces existing queue');
 }
@@ -358,11 +358,11 @@ ok(defined $Plugins::MarantzHTTP::Plugin::VERSION && $Plugins::MarantzHTTP::Plug
 {
     @TIMERS_SCHEDULED = ();
     @TIMERS_KILLED    = ();
-    Plugins::MarantzHTTP::Plugin::_cancelZoneTimers('1:MV');
+    Plugins::MarantzDenonAVRManager::Plugin::_cancelZoneTimers('1:MV');
 
     my $cb = sub { 1 };
-    Plugins::MarantzHTTP::Plugin::_scheduleZoneTimer('1:MV', time() + 5, $cb);
-    Plugins::MarantzHTTP::Plugin::_cancelZoneTimers('1:MV');
+    Plugins::MarantzDenonAVRManager::Plugin::_scheduleZoneTimer('1:MV', time() + 5, $cb);
+    Plugins::MarantzDenonAVRManager::Plugin::_cancelZoneTimers('1:MV');
     is(scalar(@TIMERS_KILLED), 1, '_scheduleZoneTimer tracks callbacks without pre-init and _cancelZoneTimers kills them');
 }
 
@@ -371,8 +371,8 @@ ok(defined $Plugins::MarantzHTTP::Plugin::VERSION && $Plugins::MarantzHTTP::Plug
     @TIMERS_KILLED    = ();
     my $client = Mock::Client->new(id => '00:11:22:33:44:99', name => 'SyncTest');
 
-    Plugins::MarantzHTTP::Plugin::_applyLmsVolumeSync($client, 40, time() + 1.5, 'sync 1');
-    Plugins::MarantzHTTP::Plugin::_applyLmsVolumeSync($client, 42, time() + 1.5, 'sync 2');
+    Plugins::MarantzDenonAVRManager::Plugin::_applyLmsVolumeSync($client, 40, time() + 1.5, 'sync 1');
+    Plugins::MarantzDenonAVRManager::Plugin::_applyLmsVolumeSync($client, 42, time() + 1.5, 'sync 2');
 
     is(scalar(@TIMERS_KILLED), 1, 'Rapid second volume sync kills previous unlock timer');
     my @active = grep { $_->{active} } @TIMERS_SCHEDULED;
@@ -385,7 +385,7 @@ ok(defined $Plugins::MarantzHTTP::Plugin::VERSION && $Plugins::MarantzHTTP::Plug
 # 5. Preference Watchlist
 # --------------------------------------------------------------------------
 {
-    my %keys = map { $_ => 1 } Plugins::MarantzHTTP::Plugin::_allChangePrefKeys();
+    my %keys = map { $_ => 1 } Plugins::MarantzDenonAVRManager::Plugin::_allChangePrefKeys();
     for my $expected (qw(
         pause_on_off_or_source_z1 resume_on_source_z1 set_volume_on_power_z1 power_volume_z1
         r2_pause_on_off_or_source_z2 r2_resume_on_source_z2 r2_set_volume_on_power_z2 r2_power_volume_z2
@@ -397,42 +397,42 @@ ok(defined $Plugins::MarantzHTTP::Plugin::VERSION && $Plugins::MarantzHTTP::Plug
 # --------------------------------------------------------------------------
 # 6. Telnet Line Parser (Marantz & Denon)
 # --------------------------------------------------------------------------
-is_deeply_hash(Plugins::MarantzHTTP::Plugin::parseTelnetLine('PWSTANDBY'), { zone => 'ALL', power => 'STANDBY' }, 'PWSTANDBY sets ALL to STANDBY');
-is(Plugins::MarantzHTTP::Plugin::parseTelnetLine('PWON'), undef, 'PWON ignored in favor of ZMON/Z2ON');
-is_deeply_hash(Plugins::MarantzHTTP::Plugin::parseTelnetLine('ZMON'),  { zone => 'MV', power => 'ON' },      'ZMON parses Main Zone ON');
-is_deeply_hash(Plugins::MarantzHTTP::Plugin::parseTelnetLine('ZMOFF'), { zone => 'MV', power => 'STANDBY' }, 'ZMOFF parses Main Zone STANDBY');
-is(Plugins::MarantzHTTP::Plugin::parseTelnetLine('MVMAX 80'), undef, 'MVMAX limit line ignored');
-is_deeply_hash(Plugins::MarantzHTTP::Plugin::parseTelnetLine('MV50'),  { zone => 'MV', volume => 50 }, 'MV50 parses as 50');
-is_deeply_hash(Plugins::MarantzHTTP::Plugin::parseTelnetLine('MV455'), { zone => 'MV', volume => 46 }, 'MV455 half-dB rounds to 46');
-is_deeply_hash(Plugins::MarantzHTTP::Plugin::parseTelnetLine('MV99'),  { zone => 'MV', volume => 0 },  'MV99 maps to 0');
-is_deeply_hash(Plugins::MarantzHTTP::Plugin::parseTelnetLine('SISAT/CBL'), { zone => 'MV', input => 'SAT/CBL' }, 'SISAT/CBL parses Main Zone input');
-is_deeply_hash(Plugins::MarantzHTTP::Plugin::parseTelnetLine('MSSTEREO'),  { zone => 'MV', surround => 'STEREO' }, 'MSSTEREO parses surround mode');
-is_deeply_hash(Plugins::MarantzHTTP::Plugin::parseTelnetLine('Z2ON'),  { zone => 'Z2', power => 'ON' },      'Z2ON parses Zone 2 ON');
-is_deeply_hash(Plugins::MarantzHTTP::Plugin::parseTelnetLine('Z2OFF'), { zone => 'Z2', power => 'STANDBY' }, 'Z2OFF parses Zone 2 STANDBY');
-is_deeply_hash(Plugins::MarantzHTTP::Plugin::parseTelnetLine('Z2NET'), { zone => 'Z2', input => 'NET' },     'Z2NET parses Zone 2 input');
-is(Plugins::MarantzHTTP::Plugin::parseTelnetLine('Z2SMART1'), undef, 'Z2SMART1 ignored (not misclassified as input)');
-is(Plugins::MarantzHTTP::Plugin::parseTelnetLine('Z2QUICK2'), undef, 'Z2QUICK2 ignored (not misclassified as input)');
+is_deeply_hash(Plugins::MarantzDenonAVRManager::Plugin::parseTelnetLine('PWSTANDBY'), { zone => 'ALL', power => 'STANDBY' }, 'PWSTANDBY sets ALL to STANDBY');
+is(Plugins::MarantzDenonAVRManager::Plugin::parseTelnetLine('PWON'), undef, 'PWON ignored in favor of ZMON/Z2ON');
+is_deeply_hash(Plugins::MarantzDenonAVRManager::Plugin::parseTelnetLine('ZMON'),  { zone => 'MV', power => 'ON' },      'ZMON parses Main Zone ON');
+is_deeply_hash(Plugins::MarantzDenonAVRManager::Plugin::parseTelnetLine('ZMOFF'), { zone => 'MV', power => 'STANDBY' }, 'ZMOFF parses Main Zone STANDBY');
+is(Plugins::MarantzDenonAVRManager::Plugin::parseTelnetLine('MVMAX 80'), undef, 'MVMAX limit line ignored');
+is_deeply_hash(Plugins::MarantzDenonAVRManager::Plugin::parseTelnetLine('MV50'),  { zone => 'MV', volume => 50 }, 'MV50 parses as 50');
+is_deeply_hash(Plugins::MarantzDenonAVRManager::Plugin::parseTelnetLine('MV455'), { zone => 'MV', volume => 46 }, 'MV455 half-dB rounds to 46');
+is_deeply_hash(Plugins::MarantzDenonAVRManager::Plugin::parseTelnetLine('MV99'),  { zone => 'MV', volume => 0 },  'MV99 maps to 0');
+is_deeply_hash(Plugins::MarantzDenonAVRManager::Plugin::parseTelnetLine('SISAT/CBL'), { zone => 'MV', input => 'SAT/CBL' }, 'SISAT/CBL parses Main Zone input');
+is_deeply_hash(Plugins::MarantzDenonAVRManager::Plugin::parseTelnetLine('MSSTEREO'),  { zone => 'MV', surround => 'STEREO' }, 'MSSTEREO parses surround mode');
+is_deeply_hash(Plugins::MarantzDenonAVRManager::Plugin::parseTelnetLine('Z2ON'),  { zone => 'Z2', power => 'ON' },      'Z2ON parses Zone 2 ON');
+is_deeply_hash(Plugins::MarantzDenonAVRManager::Plugin::parseTelnetLine('Z2OFF'), { zone => 'Z2', power => 'STANDBY' }, 'Z2OFF parses Zone 2 STANDBY');
+is_deeply_hash(Plugins::MarantzDenonAVRManager::Plugin::parseTelnetLine('Z2NET'), { zone => 'Z2', input => 'NET' },     'Z2NET parses Zone 2 input');
+is(Plugins::MarantzDenonAVRManager::Plugin::parseTelnetLine('Z2SMART1'), undef, 'Z2SMART1 ignored (not misclassified as input)');
+is(Plugins::MarantzDenonAVRManager::Plugin::parseTelnetLine('Z2QUICK2'), undef, 'Z2QUICK2 ignored (not misclassified as input)');
 
 # --------------------------------------------------------------------------
 # 7. XML Volume Parser (Relative dB, Absolute, --, Zone 2)
 # --------------------------------------------------------------------------
-is(Plugins::MarantzHTTP::Plugin::_extractVolumeFromXml('<item><MasterVolume><value>-40.0</value></MasterVolume></item>', 'MV'), 40, 'XML relative -40.0 dB -> 40');
-is(Plugins::MarantzHTTP::Plugin::_extractVolumeFromXml('<item><MasterVolume><value>-39.5</value></MasterVolume></item>', 'MV'), 41, 'XML relative -39.5 dB -> 41');
-is(Plugins::MarantzHTTP::Plugin::_extractVolumeFromXml('<item><VolumeDisplay><value>Relative</value></VolumeDisplay><MasterVolume><value>0.0</value></MasterVolume></item>', 'MV'), 80, 'XML relative 0.0 dB -> 80');
-is(Plugins::MarantzHTTP::Plugin::_extractVolumeFromXml('<item><MasterVolume><value>+5.0</value></MasterVolume></item>', 'MV'), 85, 'XML relative +5.0 dB -> 85');
-is(Plugins::MarantzHTTP::Plugin::_extractVolumeFromXml('<item><VolumeDisplay><value>Absolute</value></VolumeDisplay><MasterVolume><value>45.5</value></MasterVolume></item>', 'MV'), 46, 'XML absolute 45.5 -> 46');
-is(Plugins::MarantzHTTP::Plugin::_extractVolumeFromXml('<item><MasterVolume><value>--</value></MasterVolume></item>', 'MV'), 0, 'XML -- -> 0');
-is(Plugins::MarantzHTTP::Plugin::_extractVolumeFromXml('<item><Zone2Volume><value>-50.0</value></Zone2Volume></item>', 'Z2'), 30, 'XML Zone2Volume -50.0 dB -> 30');
+is(Plugins::MarantzDenonAVRManager::Plugin::_extractVolumeFromXml('<item><MasterVolume><value>-40.0</value></MasterVolume></item>', 'MV'), 40, 'XML relative -40.0 dB -> 40');
+is(Plugins::MarantzDenonAVRManager::Plugin::_extractVolumeFromXml('<item><MasterVolume><value>-39.5</value></MasterVolume></item>', 'MV'), 41, 'XML relative -39.5 dB -> 41');
+is(Plugins::MarantzDenonAVRManager::Plugin::_extractVolumeFromXml('<item><VolumeDisplay><value>Relative</value></VolumeDisplay><MasterVolume><value>0.0</value></MasterVolume></item>', 'MV'), 80, 'XML relative 0.0 dB -> 80');
+is(Plugins::MarantzDenonAVRManager::Plugin::_extractVolumeFromXml('<item><MasterVolume><value>+5.0</value></MasterVolume></item>', 'MV'), 85, 'XML relative +5.0 dB -> 85');
+is(Plugins::MarantzDenonAVRManager::Plugin::_extractVolumeFromXml('<item><VolumeDisplay><value>Absolute</value></VolumeDisplay><MasterVolume><value>45.5</value></MasterVolume></item>', 'MV'), 46, 'XML absolute 45.5 -> 46');
+is(Plugins::MarantzDenonAVRManager::Plugin::_extractVolumeFromXml('<item><MasterVolume><value>--</value></MasterVolume></item>', 'MV'), 0, 'XML -- -> 0');
+is(Plugins::MarantzDenonAVRManager::Plugin::_extractVolumeFromXml('<item><Zone2Volume><value>-50.0</value></Zone2Volume></item>', 'Z2'), 30, 'XML Zone2Volume -50.0 dB -> 30');
 
 # --------------------------------------------------------------------------
 # 8. Source Matching & Command Encoding
 # --------------------------------------------------------------------------
-is(Plugins::MarantzHTTP::Plugin::_isSourceMatch('SISAT/CBL', 'CBL/SAT'), 1, 'Source match handles SISAT/CBL vs CBL/SAT');
-is(Plugins::MarantzHTTP::Plugin::_isSourceMatch('SINET', 'HEOS'), 1, 'Source match handles SINET vs HEOS alias');
-is(Plugins::MarantzHTTP::Plugin::_isSourceMatch('Z2NET', 'NET'), 1, 'Source match handles Z2NET vs NET');
-is(Plugins::MarantzHTTP::Plugin::_isSourceMatch('SISAT/CBL', 'TV'), 0, 'Source match rejects SISAT/CBL vs TV');
-is(Plugins::MarantzHTTP::Plugin::_encodeDirectCmdParam('MSPURE DIRECT'), 'MSPURE%20DIRECT', 'Command URL encodes space properly');
-is(Plugins::MarantzHTTP::Plugin::_cleanCmdParam('NONE'), '', '_cleanCmdParam treats NONE as empty');
+is(Plugins::MarantzDenonAVRManager::Plugin::_isSourceMatch('SISAT/CBL', 'CBL/SAT'), 1, 'Source match handles SISAT/CBL vs CBL/SAT');
+is(Plugins::MarantzDenonAVRManager::Plugin::_isSourceMatch('SINET', 'HEOS'), 1, 'Source match handles SINET vs HEOS alias');
+is(Plugins::MarantzDenonAVRManager::Plugin::_isSourceMatch('Z2NET', 'NET'), 1, 'Source match handles Z2NET vs NET');
+is(Plugins::MarantzDenonAVRManager::Plugin::_isSourceMatch('SISAT/CBL', 'TV'), 0, 'Source match rejects SISAT/CBL vs TV');
+is(Plugins::MarantzDenonAVRManager::Plugin::_encodeDirectCmdParam('MSPURE DIRECT'), 'MSPURE%20DIRECT', 'Command URL encodes space properly');
+is(Plugins::MarantzDenonAVRManager::Plugin::_cleanCmdParam('NONE'), '', '_cleanCmdParam treats NONE as empty');
 
 # --------------------------------------------------------------------------
 # 9. v2.2.3 Bugfixes: r2_enabled fallback, pause clears playing flag, vol clamp
@@ -446,12 +446,12 @@ is(Plugins::MarantzHTTP::Plugin::_cleanCmdParam('NONE'), '', '_cleanCmdParam tre
     $MOCK_PREFS{r2_enabled} = 0;
     $MOCK_PREFS{r2_mac_z1}  = 'aa:bb:cc:dd:ee:77';
 
-    my ($rec, $zone) = Plugins::MarantzHTTP::Plugin::getClientBinding($solo);
+    my ($rec, $zone) = Plugins::MarantzDenonAVRManager::Plugin::getClientBinding($solo);
     is($rec,  1,    'getClientBinding ignores stale r2_mac_z1 when r2_enabled=0 (rec=1)');
     is($zone, 'MV', 'getClientBinding ignores stale r2_mac_z1 when r2_enabled=0 (zone=MV)');
 
     $MOCK_PREFS{r2_enabled} = 1;
-    ($rec, $zone) = Plugins::MarantzHTTP::Plugin::getClientBinding($solo);
+    ($rec, $zone) = Plugins::MarantzDenonAVRManager::Plugin::getClientBinding($solo);
     is($rec,  2,    'getClientBinding binds Receiver 2 when r2_enabled=1 (rec=2)');
     is($zone, 'MV', 'getClientBinding binds Receiver 2 when r2_enabled=1 (zone=MV)');
 
@@ -465,14 +465,14 @@ is(Plugins::MarantzHTTP::Plugin::_cleanCmdParam('NONE'), '', '_cleanCmdParam tre
     $solo->{paused}  = 1;
     $solo->{stopped} = 0;
 
-    Plugins::MarantzHTTP::Plugin::_applyMarantzZoneState(1, 'MV', $solo, { power => 'ON', volume => 100 }, 'http');
+    Plugins::MarantzDenonAVRManager::Plugin::_applyMarantzZoneState(1, 'MV', $solo, { power => 'ON', volume => 100 }, 'http');
     is($solo->volume, 98, '_applyMarantzZoneState clamps AVR volume > 98 down to 98');
 
-    Plugins::MarantzHTTP::Plugin::_applyMarantzZoneState(1, 'MV', $solo, { power => 'STANDBY', volume => 40 }, 'http');
+    Plugins::MarantzDenonAVRManager::Plugin::_applyMarantzZoneState(1, 'MV', $solo, { power => 'STANDBY', volume => 40 }, 'http');
     # Simulate stale playing flag before pause callback
     my $req = Mock::Request->new(client => $solo, cmd => ['pause'], str => 'pause');
-    Plugins::MarantzHTTP::Plugin::playbackCallback($req);
-    is(Plugins::MarantzHTTP::Plugin::_isReceiverIdleStandby(1), 1, 'Paused player with AVR in STANDBY allows standby polling cadence');
+    Plugins::MarantzDenonAVRManager::Plugin::playbackCallback($req);
+    is(Plugins::MarantzDenonAVRManager::Plugin::_isReceiverIdleStandby(1), 1, 'Paused player with AVR in STANDBY allows standby polling cadence');
 }
 
 # --------------------------------------------------------------------------
@@ -517,40 +517,40 @@ is(Plugins::MarantzHTTP::Plugin::_cleanCmdParam('NONE'), '', '_cleanCmdParam tre
     $MOCK_PREFS{power_off_on_idle_z1}  = 1;
     $MOCK_PREFS{idle_timeout_z1}       = 10;
 
-    Plugins::MarantzHTTP::Plugin::_setTelnetTestConnection(1, $plugin_sock, '192.168.1.100', 23);
+    Plugins::MarantzDenonAVRManager::Plugin::_setTelnetTestConnection(1, $plugin_sock, '192.168.1.100', 23);
 
     # 10a. _sendCommand uses Telnet when connected (0 HTTP requests)
     @HTTP_REQUESTS = ();
-    my $t_sm = Plugins::MarantzHTTP::Plugin::_sendCommand('192.168.1.100', '8080', 'MSSTEREO', 'Sound Mode', 1);
+    my $t_sm = Plugins::MarantzDenonAVRManager::Plugin::_sendCommand('192.168.1.100', '8080', 'MSSTEREO', 'Sound Mode', 1);
     is($t_sm, 'telnet', '_sendCommand dispatches via Telnet when connected');
     is($read_nonblock->($avr_sock), "MSSTEREO\r", 'Telnet socket received raw MSSTEREO\\r');
     is(scalar(@HTTP_REQUESTS), 0, 'No HTTP request sent when Telnet dispatch succeeded');
 
     # Preserves spaces unencoded over Telnet (unlike HTTP URL encoding)
-    Plugins::MarantzHTTP::Plugin::_sendCommand('192.168.1.100', '8080', 'MSPURE DIRECT', 'Sound Mode', 1);
+    Plugins::MarantzDenonAVRManager::Plugin::_sendCommand('192.168.1.100', '8080', 'MSPURE DIRECT', 'Sound Mode', 1);
     is($read_nonblock->($avr_sock), "MSPURE DIRECT\r", 'Telnet preserves unencoded space in MSPURE DIRECT\\r');
 
     # 10b. volumeCallback uses Telnet for MV and Z2
     @HTTP_REQUESTS = ();
     $z1_client->volume(45);
     my $vol_req1 = Mock::Request->new(client => $z1_client, cmd => ['mixer', 'volume'], str => 'mixer volume 45');
-    Plugins::MarantzHTTP::Plugin::volumeCallback($vol_req1);
+    Plugins::MarantzDenonAVRManager::Plugin::volumeCallback($vol_req1);
     is($read_nonblock->($avr_sock), "MV45\r", 'volumeCallback sends MV45\\r over Telnet for Main Zone');
 
     $z2_client->volume(28);
     my $vol_req2 = Mock::Request->new(client => $z2_client, cmd => ['mixer', 'volume'], str => 'mixer volume 28');
-    Plugins::MarantzHTTP::Plugin::volumeCallback($vol_req2);
+    Plugins::MarantzDenonAVRManager::Plugin::volumeCallback($vol_req2);
     is($read_nonblock->($avr_sock), "Z228\r", 'volumeCallback sends Z228\\r over Telnet for Zone 2');
     is(scalar(@HTTP_REQUESTS), 0, 'volumeCallback emits 0 HTTP requests while Telnet connected');
 
     # 10c. Rapid volume drag echo guard ignores stale intermediate Telnet echo within 0.8s
-    Plugins::MarantzHTTP::Plugin::_applyMarantzZoneState(1, 'MV', $z1_client, { volume => 40 }, 'telnet');
+    Plugins::MarantzDenonAVRManager::Plugin::_applyMarantzZoneState(1, 'MV', $z1_client, { volume => 40 }, 'telnet');
     is($z1_client->volume(), 45, 'Rapid volume drag echo guard prevents backward snap on in-flight MV40');
 
     # 10d. _sendPowerSourceAndVolume uses Telnet for immediate & scheduled power/source commands
     @HTTP_REQUESTS    = ();
     @TIMERS_SCHEDULED = ();
-    Plugins::MarantzHTTP::Plugin::_sendPowerSourceAndVolume(1, '192.168.1.100', '8080', 'ZMON', 'SISAT/CBL', 'MV', undef, $z1_client, 0);
+    Plugins::MarantzDenonAVRManager::Plugin::_sendPowerSourceAndVolume(1, '192.168.1.100', '8080', 'ZMON', 'SISAT/CBL', 'MV', undef, $z1_client, 0);
     is($read_nonblock->($avr_sock), "ZMON\r", 'Power-ON sends ZMON\\r over Telnet');
     # Fire scheduled source retry timers
     for my $t (@TIMERS_SCHEDULED) {
@@ -561,17 +561,17 @@ is(Plugins::MarantzHTTP::Plugin::_cleanCmdParam('NONE'), '', '_cleanCmdParam tre
 
     # 10e. _executeIdlePowerOff uses Telnet when connected
     @HTTP_REQUESTS = ();
-    Plugins::MarantzHTTP::Plugin::_applyMarantzZoneState(1, 'MV', $z1_client, { power => 'ON', input => 'SAT/CBL' }, 'telnet');
+    Plugins::MarantzDenonAVRManager::Plugin::_applyMarantzZoneState(1, 'MV', $z1_client, { power => 'ON', input => 'SAT/CBL' }, 'telnet');
     $z1_client->{playing} = 0;
     $z1_client->{paused}  = 1;
-    Plugins::MarantzHTTP::Plugin::_executeIdlePowerOff(1, 'MV', $z1_client, 10);
+    Plugins::MarantzDenonAVRManager::Plugin::_executeIdlePowerOff(1, 'MV', $z1_client, 10);
     is($read_nonblock->($avr_sock), "ZMOFF\r", '_executeIdlePowerOff sends ZMOFF\\r over Telnet');
     is(scalar(@HTTP_REQUESTS), 0, 'Idle auto-standby sends 0 HTTP requests when Telnet connected');
 
     # 10f. Disabling telnet_enabled falls back to HTTP even if socket exists
     @HTTP_REQUESTS = ();
     $MOCK_PREFS{telnet_enabled} = 0;
-    my $t_http = Plugins::MarantzHTTP::Plugin::_sendCommand('192.168.1.100', '8080', 'MSDIRECT', 'Sound Mode', 1);
+    my $t_http = Plugins::MarantzDenonAVRManager::Plugin::_sendCommand('192.168.1.100', '8080', 'MSDIRECT', 'Sound Mode', 1);
     is($t_http, 'http', '_sendCommand uses HTTP when telnet_enabled=0');
     is($read_nonblock->($avr_sock), '', 'Nothing written to Telnet socket when telnet_enabled=0');
     is($HTTP_REQUESTS[0], 'http://192.168.1.100:8080/goform/formiPhoneAppDirect.xml?MSDIRECT', 'HTTP fallback URL is properly formatted');
@@ -582,12 +582,12 @@ is(Plugins::MarantzHTTP::Plugin::_cleanCmdParam('NONE'), '', '_cleanCmdParam tre
     close($avr_sock); # Force EPIPE on next syswrite
     $z1_client->volume(51);
     my $vol_req_fail = Mock::Request->new(client => $z1_client, cmd => ['mixer', 'volume'], str => 'mixer volume 51');
-    Plugins::MarantzHTTP::Plugin::volumeCallback($vol_req_fail);
+    Plugins::MarantzDenonAVRManager::Plugin::volumeCallback($vol_req_fail);
     is(scalar(@HTTP_REQUESTS), 1, 'Broken Telnet socket automatically falls back to HTTP for volumeCallback');
     is($HTTP_REQUESTS[0], 'http://192.168.1.100:8080/goform/formiPhoneAppDirect.xml?MV51', 'Fallback HTTP URL carries exact MV51 command');
-    is(Plugins::MarantzHTTP::Plugin::getTelnetStatus(1), 'reconnecting', 'Telnet status transitions to reconnecting after write error');
+    is(Plugins::MarantzDenonAVRManager::Plugin::getTelnetStatus(1), 'reconnecting', 'Telnet status transitions to reconnecting after write error');
 
-    Plugins::MarantzHTTP::Plugin::_setTelnetTestConnection(1, undef);
+    Plugins::MarantzDenonAVRManager::Plugin::_setTelnetTestConnection(1, undef);
 }
 
 
@@ -595,20 +595,20 @@ is(Plugins::MarantzHTTP::Plugin::_cleanCmdParam('NONE'), '', '_cleanCmdParam tre
 # 11. Bidirectional Mute Sync & Real-LMS Volume Regression Guards
 # --------------------------------------------------------------------------
 {
-    is_deeply_hash(Plugins::MarantzHTTP::Plugin::parseTelnetLine('MUON'),
+    is_deeply_hash(Plugins::MarantzDenonAVRManager::Plugin::parseTelnetLine('MUON'),
         { zone => 'MV', mute => 1 }, 'MUON parses Main Zone mute=1');
-    is_deeply_hash(Plugins::MarantzHTTP::Plugin::parseTelnetLine('MUOFF'),
+    is_deeply_hash(Plugins::MarantzDenonAVRManager::Plugin::parseTelnetLine('MUOFF'),
         { zone => 'MV', mute => 0 }, 'MUOFF parses Main Zone mute=0');
-    is_deeply_hash(Plugins::MarantzHTTP::Plugin::parseTelnetLine('Z2MUON'),
+    is_deeply_hash(Plugins::MarantzDenonAVRManager::Plugin::parseTelnetLine('Z2MUON'),
         { zone => 'Z2', mute => 1 }, 'Z2MUON parses Zone 2 mute=1');
-    is_deeply_hash(Plugins::MarantzHTTP::Plugin::parseTelnetLine('Z2MUOFF'),
+    is_deeply_hash(Plugins::MarantzDenonAVRManager::Plugin::parseTelnetLine('Z2MUOFF'),
         { zone => 'Z2', mute => 0 }, 'Z2MUOFF parses Zone 2 mute=0');
 
-    is(Plugins::MarantzHTTP::Plugin::_extractMuteFromXml('<item><Mute><value>on</value></Mute></item>', 'MV'),
+    is(Plugins::MarantzDenonAVRManager::Plugin::_extractMuteFromXml('<item><Mute><value>on</value></Mute></item>', 'MV'),
         1, 'XML <Mute><value>on</value></Mute> extracts 1');
-    is(Plugins::MarantzHTTP::Plugin::_extractMuteFromXml('<item><Mute><value>off</value></Mute></item>', 'MV'),
+    is(Plugins::MarantzDenonAVRManager::Plugin::_extractMuteFromXml('<item><Mute><value>off</value></Mute></item>', 'MV'),
         0, 'XML <Mute><value>off</value></Mute> extracts 0');
-    is(Plugins::MarantzHTTP::Plugin::_extractMuteFromXml('<item><Zone2Mute><value>ON</value></Zone2Mute></item>', 'Z2'),
+    is(Plugins::MarantzDenonAVRManager::Plugin::_extractMuteFromXml('<item><Zone2Mute><value>ON</value></Zone2Mute></item>', 'Z2'),
         1, 'XML <Zone2Mute><value>ON</value></Zone2Mute> extracts 1 for Z2');
 
     %MOCK_CLIENT_PREFS = ();
@@ -627,7 +627,7 @@ is(Plugins::MarantzHTTP::Plugin::_cleanCmdParam('NONE'), '', '_cleanCmdParam tre
     );
 
     # Regression: polling unmuted AVR must NEVER call $client->mute() or zero LMS volume
-    Plugins::MarantzHTTP::Plugin::_handleMarantzXmlResponse(
+    Plugins::MarantzDenonAVRManager::Plugin::_handleMarantzXmlResponse(
         1, '<item><ZonePower><value>ON</value></ZonePower><MasterVolume><value>-38.0</value></MasterVolume><Mute><value>off</value></Mute></item>', 'MV', $z1_client
     );
     is($z1_client->volume(), 42, 'Unmuted XML poll preserves LMS volume 42 without calling $client->mute()');
@@ -636,7 +636,7 @@ is(Plugins::MarantzHTTP::Plugin::_cleanCmdParam('NONE'), '', '_cleanCmdParam tre
     # Subsequent LMS slider drag immediately sends MV55 to AVR (not suppressed by loop guard)
     @HTTP_REQUESTS = ();
     $z1_client->volume(55);
-    Plugins::MarantzHTTP::Plugin::volumeCallback(Mock::Request->new(
+    Plugins::MarantzDenonAVRManager::Plugin::volumeCallback(Mock::Request->new(
         client => $z1_client, cmd => ['mixer', 'volume'], str => 'mixer volume 55'
     ));
     is($HTTP_REQUESTS[0], 'http://192.168.1.100:8080/goform/formiPhoneAppDirect.xml?MV55',
@@ -645,7 +645,7 @@ is(Plugins::MarantzHTTP::Plugin::_cleanCmdParam('NONE'), '', '_cleanCmdParam tre
     # LMS -> AVR via HTTP
     @HTTP_REQUESTS = ();
     $z1_client->set_mute_state(1);
-    Plugins::MarantzHTTP::Plugin::mutingCallback(Mock::Request->new(
+    Plugins::MarantzDenonAVRManager::Plugin::mutingCallback(Mock::Request->new(
         client => $z1_client, cmd => ['mixer', 'muting'], str => 'mixer muting 1', params => { _newvalue => 1 }
     ));
     is($HTTP_REQUESTS[0], 'http://192.168.1.100:8080/goform/formiPhoneAppDirect.xml?MUON',
@@ -654,7 +654,7 @@ is(Plugins::MarantzHTTP::Plugin::_cleanCmdParam('NONE'), '', '_cleanCmdParam tre
     # Toggle without explicit 0/1 parameter reads updated server pref
     @HTTP_REQUESTS = ();
     $z1_client->set_mute_state(0);
-    Plugins::MarantzHTTP::Plugin::mutingCallback(Mock::Request->new(
+    Plugins::MarantzDenonAVRManager::Plugin::mutingCallback(Mock::Request->new(
         client => $z1_client, cmd => ['mixer', 'muting'], str => 'mixer muting toggle', params => { _newvalue => 'toggle' }
     ));
     is($HTTP_REQUESTS[0], 'http://192.168.1.100:8080/goform/formiPhoneAppDirect.xml?MUOFF',
@@ -662,7 +662,7 @@ is(Plugins::MarantzHTTP::Plugin::_cleanCmdParam('NONE'), '', '_cleanCmdParam tre
 
     @HTTP_REQUESTS = ();
     $z2_client->set_mute_state(0);
-    Plugins::MarantzHTTP::Plugin::mutingCallback(Mock::Request->new(
+    Plugins::MarantzDenonAVRManager::Plugin::mutingCallback(Mock::Request->new(
         client => $z2_client, cmd => ['mixer', 'muting'], str => 'mixer muting 0', params => { _newvalue => 0 }
     ));
     is($HTTP_REQUESTS[0], 'http://192.168.1.100:8080/goform/formiPhoneAppDirect.xml?Z2MUOFF',
@@ -678,12 +678,12 @@ is(Plugins::MarantzHTTP::Plugin::_cleanCmdParam('NONE'), '', '_cleanCmdParam tre
         fcntl($s, Fcntl::F_SETFL(), $fl | Fcntl::O_NONBLOCK()) if defined $fl;
     }
     $MOCK_PREFS{telnet_enabled} = 1;
-    Plugins::MarantzHTTP::Plugin::_setTelnetTestConnection(1, $plugin_sock, '192.168.1.100', 23);
+    Plugins::MarantzDenonAVRManager::Plugin::_setTelnetTestConnection(1, $plugin_sock, '192.168.1.100', 23);
 
     @HTTP_REQUESTS = ();
     $z1_client->set_mute_state(1);
     $z1_client->volume(-55);
-    Plugins::MarantzHTTP::Plugin::mutingCallback(Mock::Request->new(
+    Plugins::MarantzDenonAVRManager::Plugin::mutingCallback(Mock::Request->new(
         client => $z1_client, cmd => ['mixer', 'muting'], str => 'mixer muting 1', params => { _newvalue => 1 }
     ));
     my $buf = '';
@@ -692,13 +692,13 @@ is(Plugins::MarantzHTTP::Plugin::_cleanCmdParam('NONE'), '', '_cleanCmdParam tre
     is(scalar(@HTTP_REQUESTS), 0, 'mutingCallback emits 0 HTTP requests while Telnet connected');
 
     # In-flight stale Telnet MUOFF echo within 0.8s is ignored
-    Plugins::MarantzHTTP::Plugin::_applyMarantzZoneState(1, 'MV', $z1_client, { mute => 0 }, 'telnet');
+    Plugins::MarantzDenonAVRManager::Plugin::_applyMarantzZoneState(1, 'MV', $z1_client, { mute => 0 }, 'telnet');
     is($z1_client->get_mute_state(), 1, 'In-flight Telnet MUOFF echo does not unmute LMS within 0.8s');
 
     # While AVR & LMS are both muted, XML poll with MasterVolume must NOT unmute LMS
     $MOCK_PREFS{telnet_enabled} = 0;
-    Plugins::MarantzHTTP::Plugin::_setTelnetTestConnection(1, undef);
-    Plugins::MarantzHTTP::Plugin::_handleMarantzXmlResponse(
+    Plugins::MarantzDenonAVRManager::Plugin::_setTelnetTestConnection(1, undef);
+    Plugins::MarantzDenonAVRManager::Plugin::_handleMarantzXmlResponse(
         1, '<item><ZonePower><value>ON</value></ZonePower><MasterVolume><value>-25.0</value></MasterVolume><Mute><value>on</value></Mute></item>', 'MV', $z1_client
     );
     is($z1_client->get_mute_state(), 1, 'Muted XML poll keeps LMS muted without fighting mixer volume');
@@ -706,13 +706,13 @@ is(Plugins::MarantzHTTP::Plugin::_cleanCmdParam('NONE'), '', '_cleanCmdParam tre
 
     # AVR -> LMS via HTTP XML unmutes LMS & loop guard blocks echo back
     @HTTP_REQUESTS = ();
-    Plugins::MarantzHTTP::Plugin::_handleMarantzXmlResponse(
+    Plugins::MarantzDenonAVRManager::Plugin::_handleMarantzXmlResponse(
         1, '<item><ZonePower><value>ON</value></ZonePower><MasterVolume><value>-25.0</value></MasterVolume><Mute><value>off</value></Mute></item>', 'MV', $z1_client
     );
     is($z1_client->get_mute_state(), 0, 'HTTP XML <Mute>off</Mute> unmutes LMS client');
     is($z1_client->volume(), 55, 'Unmuting restores positive LMS volume 55');
 
-    Plugins::MarantzHTTP::Plugin::mutingCallback(Mock::Request->new(
+    Plugins::MarantzDenonAVRManager::Plugin::mutingCallback(Mock::Request->new(
         client => $z1_client, cmd => ['mixer', 'muting'], str => 'mixer muting 0', params => { _newvalue => 0 }
     ));
     is(scalar(@HTTP_REQUESTS), 0, 'Mute loop guard prevents echoing Marantz-synced mute back to AVR');
@@ -720,7 +720,7 @@ is(Plugins::MarantzHTTP::Plugin::_cleanCmdParam('NONE'), '', '_cleanCmdParam tre
     # Negative volume on muted LMS client does not send MV00
     @HTTP_REQUESTS = ();
     $z1_client->volume(-55);
-    Plugins::MarantzHTTP::Plugin::volumeCallback(Mock::Request->new(
+    Plugins::MarantzDenonAVRManager::Plugin::volumeCallback(Mock::Request->new(
         client => $z1_client, cmd => ['mixer', 'volume'], str => 'mixer volume -55'
     ));
     is(scalar(@HTTP_REQUESTS), 0, 'Negative LMS volume (muted state) does not send MV00 to AVR');
@@ -730,7 +730,7 @@ is(Plugins::MarantzHTTP::Plugin::_cleanCmdParam('NONE'), '', '_cleanCmdParam tre
 # 9. Per-Receiver & Per-Zone Max Volume Limit
 # ============================================================================
 {
-    Plugins::MarantzHTTP::Plugin::shutdownPlugin();
+    Plugins::MarantzDenonAVRManager::Plugin::shutdownPlugin();
     %MOCK_PREFS = ();
     %MOCK_CLIENT_PREFS = ();
     @TIMERS_SCHEDULED = ();
@@ -754,7 +754,7 @@ is(Plugins::MarantzHTTP::Plugin::_cleanCmdParam('NONE'), '', '_cleanCmdParam tre
     $MOCK_PREFS{r2_mac_z1}        = 'aa:bb:cc:dd:ee:73';
     $MOCK_PREFS{r2_max_volume_z1} = 70;
 
-    my %ck = map { $_ => 1 } Plugins::MarantzHTTP::Plugin::_allChangePrefKeys();
+    my %ck = map { $_ => 1 } Plugins::MarantzDenonAVRManager::Plugin::_allChangePrefKeys();
     for my $k (qw(max_volume_z1 max_volume_z2 r2_max_volume_z1 r2_max_volume_z2)) {
         ok($ck{$k}, "_allChangePrefKeys includes $k");
     }
@@ -763,7 +763,7 @@ is(Plugins::MarantzHTTP::Plugin::_cleanCmdParam('NONE'), '', '_cleanCmdParam tre
     @HTTP_REQUESTS = ();
     @TIMERS_SCHEDULED = ();
     $r1_z1->volume(82);
-    Plugins::MarantzHTTP::Plugin::volumeCallback(Mock::Request->new(
+    Plugins::MarantzDenonAVRManager::Plugin::volumeCallback(Mock::Request->new(
         client => $r1_z1, cmd => ['mixer', 'volume'], str => 'mixer volume 82'
     ));
     is($HTTP_REQUESTS[0], 'http://192.168.1.100:8080/goform/formiPhoneAppDirect.xml?MV65', 'R1 Z1 volumeCallback clamps 82 -> MV65');
@@ -777,7 +777,7 @@ is(Plugins::MarantzHTTP::Plugin::_cleanCmdParam('NONE'), '', '_cleanCmdParam tre
     # Echo guard still suppresses redundant AVR call when already at 65, while snapping slider back
     @HTTP_REQUESTS = ();
     $r1_z1->volume(84);
-    Plugins::MarantzHTTP::Plugin::volumeCallback(Mock::Request->new(
+    Plugins::MarantzDenonAVRManager::Plugin::volumeCallback(Mock::Request->new(
         client => $r1_z1, cmd => ['mixer', 'volume'], str => 'mixer volume 84'
     ));
     is(scalar(@HTTP_REQUESTS), 0, 'Echo guard suppresses duplicate MV65 to AVR when already synced at max');
@@ -786,7 +786,7 @@ is(Plugins::MarantzHTTP::Plugin::_cleanCmdParam('NONE'), '', '_cleanCmdParam tre
     # R1 Z2 clamped to 50 independently
     @HTTP_REQUESTS = ();
     $r1_z2->volume(75);
-    Plugins::MarantzHTTP::Plugin::volumeCallback(Mock::Request->new(
+    Plugins::MarantzDenonAVRManager::Plugin::volumeCallback(Mock::Request->new(
         client => $r1_z2, cmd => ['mixer', 'volume'], str => 'mixer volume 75'
     ));
     is($HTTP_REQUESTS[0], 'http://192.168.1.100:8080/goform/formiPhoneAppDirect.xml?Z250', 'R1 Z2 volumeCallback clamps 75 -> Z250');
@@ -795,14 +795,14 @@ is(Plugins::MarantzHTTP::Plugin::_cleanCmdParam('NONE'), '', '_cleanCmdParam tre
     # R2 Z1 clamped to 70 independently
     @HTTP_REQUESTS = ();
     $r2_z1->volume(88);
-    Plugins::MarantzHTTP::Plugin::volumeCallback(Mock::Request->new(
+    Plugins::MarantzDenonAVRManager::Plugin::volumeCallback(Mock::Request->new(
         client => $r2_z1, cmd => ['mixer', 'volume'], str => 'mixer volume 88'
     ));
     is($HTTP_REQUESTS[0], 'http://192.168.1.101:8080/goform/formiPhoneAppDirect.xml?MV70', 'R2 Z1 volumeCallback clamps 88 -> MV70');
     is($r2_z1->volume(), 70, 'R2 Z1 LMS volume snapped back to max 70');
 
     # Power-on initial volume clamped to zone max_volume (ensure receiver starts from STANDBY)
-    Plugins::MarantzHTTP::Plugin::_applyMarantzZoneState(1, 'MV', $r1_z1, { power => 'STANDBY' }, 'http');
+    Plugins::MarantzDenonAVRManager::Plugin::_applyMarantzZoneState(1, 'MV', $r1_z1, { power => 'STANDBY' }, 'http');
     $MOCK_PREFS{set_volume_on_power_z1} = 1;
     $MOCK_PREFS{power_volume_z1}        = 75;
     $MOCK_PREFS{max_volume_z1}          = 60;
@@ -810,7 +810,7 @@ is(Plugins::MarantzHTTP::Plugin::_cleanCmdParam('NONE'), '', '_cleanCmdParam tre
     $MOCK_PREFS{source_z1}              = 'SISAT/CBL';
     @TIMERS_SCHEDULED = ();
     @HTTP_REQUESTS    = ();
-    Plugins::MarantzHTTP::Plugin::ensurePowerAndSource($r1_z1, 1, 'MV', 'Max Volume Power-On Test');
+    Plugins::MarantzDenonAVRManager::Plugin::ensurePowerAndSource($r1_z1, 1, 'MV', 'Max Volume Power-On Test');
     @HTTP_REQUESTS = ();
     for my $t (@TIMERS_SCHEDULED) {
         $t->{sub}->() if $t->{active};
@@ -826,19 +826,19 @@ is(Plugins::MarantzHTTP::Plugin::_cleanCmdParam('NONE'), '', '_cleanCmdParam tre
 # 13. v2.4.0: Version Sync, Telnet Smart/Quick Ignore, Startup Delay & Quick Select
 # --------------------------------------------------------------------------
 {
-    ok($Plugins::MarantzHTTP::Plugin::VERSION =~ /^\d+\.\d+\.\d+$/, 'Plugin VERSION uses valid semver (' . $Plugins::MarantzHTTP::Plugin::VERSION . ')');
+    ok($Plugins::MarantzDenonAVRManager::Plugin::VERSION =~ /^\d+\.\d+\.\d+$/, 'Plugin VERSION uses valid semver (' . $Plugins::MarantzDenonAVRManager::Plugin::VERSION . ')');
 
-    open my $ix_fh, '<', "$plugin_root/MarantzHTTP/install.xml" or die "Cannot open install.xml: $!";
+    open my $ix_fh, '<', "$plugin_root/MarantzDenonAVRManager/install.xml" or die "Cannot open install.xml: $!";
     local $/;
     my $ix_content = <$ix_fh>;
     close $ix_fh;
     my ($install_ver) = ($ix_content =~ m{<version>([^<]+)</version>});
-    is($install_ver, $Plugins::MarantzHTTP::Plugin::VERSION, 'install.xml version matches Plugin.pm VERSION (' . $Plugins::MarantzHTTP::Plugin::VERSION . ')');
+    is($install_ver, $Plugins::MarantzDenonAVRManager::Plugin::VERSION, 'install.xml version matches Plugin.pm VERSION (' . $Plugins::MarantzDenonAVRManager::Plugin::VERSION . ')');
 
-    is(Plugins::MarantzHTTP::Plugin::parseTelnetLine('MSSMART1'), undef, 'MSSMART1 ignored in MV surround parser');
-    is(Plugins::MarantzHTTP::Plugin::parseTelnetLine('MSQUICK3'), undef, 'MSQUICK3 ignored in MV surround parser');
+    is(Plugins::MarantzDenonAVRManager::Plugin::parseTelnetLine('MSSMART1'), undef, 'MSSMART1 ignored in MV surround parser');
+    is(Plugins::MarantzDenonAVRManager::Plugin::parseTelnetLine('MSQUICK3'), undef, 'MSQUICK3 ignored in MV surround parser');
 
-    my %ck2 = map { $_ => 1 } Plugins::MarantzHTTP::Plugin::_allChangePrefKeys();
+    my %ck2 = map { $_ => 1 } Plugins::MarantzDenonAVRManager::Plugin::_allChangePrefKeys();
     for my $k (qw(
         quick_select_z1 quick_select_z2 r2_quick_select_z1 r2_quick_select_z2
         startup_delay_z1 startup_delay_z2 r2_startup_delay_z1 r2_startup_delay_z2
@@ -884,23 +884,23 @@ is(Plugins::MarantzHTTP::Plugin::_cleanCmdParam('NONE'), '', '_cleanCmdParam tre
         r2_startup_delay_z1      => '3.0',
     );
 
-    is(Plugins::MarantzHTTP::Plugin::_getZoneStartupDelay(1, 'MV'), 4,   '_getZoneStartupDelay parses 4.0');
-    is(Plugins::MarantzHTTP::Plugin::_getZoneStartupDelay(1, 'Z2'), 2.5, '_getZoneStartupDelay parses 2.5');
+    is(Plugins::MarantzDenonAVRManager::Plugin::_getZoneStartupDelay(1, 'MV'), 4,   '_getZoneStartupDelay parses 4.0');
+    is(Plugins::MarantzDenonAVRManager::Plugin::_getZoneStartupDelay(1, 'Z2'), 2.5, '_getZoneStartupDelay parses 2.5');
     $MOCK_PREFS{startup_delay_z2} = '25';
-    is(Plugins::MarantzHTTP::Plugin::_getZoneStartupDelay(1, 'Z2'), 15,  '_getZoneStartupDelay clamps >15 to 15');
+    is(Plugins::MarantzDenonAVRManager::Plugin::_getZoneStartupDelay(1, 'Z2'), 15,  '_getZoneStartupDelay clamps >15 to 15');
     $MOCK_PREFS{startup_delay_z2} = '2,5';
-    is(Plugins::MarantzHTTP::Plugin::_getZoneStartupDelay(1, 'Z2'), 2.5, '_getZoneStartupDelay normalizes comma 2,5 -> 2.5');
+    is(Plugins::MarantzDenonAVRManager::Plugin::_getZoneStartupDelay(1, 'Z2'), 2.5, '_getZoneStartupDelay normalizes comma 2,5 -> 2.5');
     $MOCK_PREFS{startup_delay_z2} = 'bad';
-    is(Plugins::MarantzHTTP::Plugin::_getZoneStartupDelay(1, 'Z2'), 1.2, '_getZoneStartupDelay falls back invalid -> 1.2');
+    is(Plugins::MarantzDenonAVRManager::Plugin::_getZoneStartupDelay(1, 'Z2'), 1.2, '_getZoneStartupDelay falls back invalid -> 1.2');
     $MOCK_PREFS{startup_delay_z2} = '2.5';
 
     # Custom startup_delay=4.0 schedules source +4.0s, sound mode +4.3s, room preset +4.6s, volume +4.9s, source retry +6.0s
-    Plugins::MarantzHTTP::Plugin::_applyMarantzZoneState(1, 'MV', $r1_z1, { power => 'STANDBY' }, 'http');
-    Plugins::MarantzHTTP::Plugin::_resetTestPowerDebounce();
+    Plugins::MarantzDenonAVRManager::Plugin::_applyMarantzZoneState(1, 'MV', $r1_z1, { power => 'STANDBY' }, 'http');
+    Plugins::MarantzDenonAVRManager::Plugin::_resetTestPowerDebounce();
     @TIMERS_SCHEDULED = ();
     @HTTP_REQUESTS    = ();
     my $t0 = time();
-    Plugins::MarantzHTTP::Plugin::ensurePowerAndSource($r1_z1, 1, 'MV', 'Startup Delay Test');
+    Plugins::MarantzDenonAVRManager::Plugin::ensurePowerAndSource($r1_z1, 1, 'MV', 'Startup Delay Test');
     is($HTTP_REQUESTS[0], 'http://192.168.1.100:8080/goform/formiPhoneAppDirect.xml?ZMON', 'Immediate Power ON ZMON dispatched');
 
     my @active_timers = grep { $_->{active} } @TIMERS_SCHEDULED;
@@ -925,20 +925,20 @@ is(Plugins::MarantzHTTP::Plugin::_cleanCmdParam('NONE'), '', '_cleanCmdParam tre
 
     # Grace period dynamically expands for high startup_delay
     $MOCK_PREFS{startup_delay_z1} = '10';
-    ok(Plugins::MarantzHTTP::Plugin::_getZoneFailSafeGraceSec(1, 'MV') >= 22, 'Fail-safe grace scales up >=22s when startup_delay=10s');
+    ok(Plugins::MarantzDenonAVRManager::Plugin::_getZoneFailSafeGraceSec(1, 'MV') >= 22, 'Fail-safe grace scales up >=22s when startup_delay=10s');
     $MOCK_PREFS{startup_delay_z1} = '1.2';
-    is(Plugins::MarantzHTTP::Plugin::_getZoneFailSafeGraceSec(1, 'MV'), 15, 'Fail-safe grace stays 15s for default startup_delay=1.2s');
+    is(Plugins::MarantzDenonAVRManager::Plugin::_getZoneFailSafeGraceSec(1, 'MV'), 15, 'Fail-safe grace stays 15s for default startup_delay=1.2s');
 
     # Smart Select on R1 MV from STANDBY sends MSSMART2 instead of SISAT/CBL
-    Plugins::MarantzHTTP::Plugin::_applyMarantzZoneState(1, 'MV', $r1_z1, { power => 'STANDBY' }, 'http');
+    Plugins::MarantzDenonAVRManager::Plugin::_applyMarantzZoneState(1, 'MV', $r1_z1, { power => 'STANDBY' }, 'http');
     $MOCK_PREFS{quick_select_z1}            = 'MSSMART2';
     $MOCK_PREFS{set_sound_mode_on_power_z1} = 0;
     $MOCK_PREFS{set_room_preset_on_power_z1}= 0;
     $MOCK_PREFS{set_volume_on_power_z1}     = 0;
     @TIMERS_SCHEDULED = ();
     @HTTP_REQUESTS    = ();
-    Plugins::MarantzHTTP::Plugin::_resetTestPowerDebounce('1:MV');
-    Plugins::MarantzHTTP::Plugin::ensurePowerAndSource($r1_z1, 1, 'MV', 'Smart Select Wake Test');
+    Plugins::MarantzDenonAVRManager::Plugin::_resetTestPowerDebounce('1:MV');
+    Plugins::MarantzDenonAVRManager::Plugin::ensurePowerAndSource($r1_z1, 1, 'MV', 'Smart Select Wake Test');
     is($HTTP_REQUESTS[0], 'http://192.168.1.100:8080/goform/formiPhoneAppDirect.xml?ZMON', 'Smart Select wake sends ZMON first');
     @HTTP_REQUESTS = ();
     for my $t (@TIMERS_SCHEDULED) { $t->{sub}->() if $t->{active}; }
@@ -948,30 +948,30 @@ is(Plugins::MarantzHTTP::Plugin::_cleanCmdParam('NONE'), '', '_cleanCmdParam tre
         'Manual SISAT/CBL suppressed when Smart Select MSSMART2 is active');
 
     # Quick Select when AVR already ON dispatches immediately
-    Plugins::MarantzHTTP::Plugin::_applyMarantzZoneState(1, 'MV', $r1_z1, { power => 'ON', input => 'TV' }, 'http');
+    Plugins::MarantzDenonAVRManager::Plugin::_applyMarantzZoneState(1, 'MV', $r1_z1, { power => 'ON', input => 'TV' }, 'http');
     $MOCK_PREFS{quick_select_z1} = 'MSQUICK3';
-    Plugins::MarantzHTTP::Plugin::_resetTestPowerDebounce('1:MV');
+    Plugins::MarantzDenonAVRManager::Plugin::_resetTestPowerDebounce('1:MV');
     @HTTP_REQUESTS = ();
     @TIMERS_SCHEDULED = ();
-    Plugins::MarantzHTTP::Plugin::ensurePowerAndSource($r1_z1, 1, 'MV', 'Quick Select Already-ON Test');
+    Plugins::MarantzDenonAVRManager::Plugin::ensurePowerAndSource($r1_z1, 1, 'MV', 'Quick Select Already-ON Test');
     is($HTTP_REQUESTS[1], 'http://192.168.1.100:8080/goform/formiPhoneAppDirect.xml?MSQUICK3',
         'Quick Select MSQUICK3 dispatched immediately when AVR already ON');
     is(scalar(grep { $_->{active} } @TIMERS_SCHEDULED), 0, 'Quick Select already ON schedules no redundant source retry timer');
 
     # Zone 2 Quick Select (Z2QUICK1) and Receiver 2 Smart Select (MSSMART1)
-    Plugins::MarantzHTTP::Plugin::_applyMarantzZoneState(1, 'Z2', $r1_z2, { power => 'STANDBY' }, 'http');
+    Plugins::MarantzDenonAVRManager::Plugin::_applyMarantzZoneState(1, 'Z2', $r1_z2, { power => 'STANDBY' }, 'http');
     @TIMERS_SCHEDULED = ();
     @HTTP_REQUESTS    = ();
-    Plugins::MarantzHTTP::Plugin::ensurePowerAndSource($r1_z2, 1, 'Z2', 'Z2 Quick Select Test');
+    Plugins::MarantzDenonAVRManager::Plugin::ensurePowerAndSource($r1_z2, 1, 'Z2', 'Z2 Quick Select Test');
     @HTTP_REQUESTS = ();
     for my $t (@TIMERS_SCHEDULED) { $t->{sub}->() if $t->{active}; }
     is(scalar(grep { $_ eq 'http://192.168.1.100:8080/goform/formiPhoneAppDirect.xml?Z2QUICK1' } @HTTP_REQUESTS), 1,
         'Zone 2 Quick Select Z2QUICK1 dispatched');
 
-    Plugins::MarantzHTTP::Plugin::_applyMarantzZoneState(2, 'MV', $r2_z1, { power => 'STANDBY' }, 'http');
+    Plugins::MarantzDenonAVRManager::Plugin::_applyMarantzZoneState(2, 'MV', $r2_z1, { power => 'STANDBY' }, 'http');
     @TIMERS_SCHEDULED = ();
     @HTTP_REQUESTS    = ();
-    Plugins::MarantzHTTP::Plugin::ensurePowerAndSource($r2_z1, 2, 'MV', 'R2 Smart Select Test');
+    Plugins::MarantzDenonAVRManager::Plugin::ensurePowerAndSource($r2_z1, 2, 'MV', 'R2 Smart Select Test');
     @HTTP_REQUESTS = ();
     for my $t (@TIMERS_SCHEDULED) { $t->{sub}->() if $t->{active}; }
     is(scalar(grep { $_ eq 'http://192.168.1.101:8080/goform/formiPhoneAppDirect.xml?MSSMART1' } @HTTP_REQUESTS), 1,
@@ -983,7 +983,7 @@ is(Plugins::MarantzHTTP::Plugin::_cleanCmdParam('NONE'), '', '_cleanCmdParam tre
 # 14. v2.5.1 Bugfixes: loadtracks/loadalbum, source aliases, max_volume clamp, XML entities
 # --------------------------------------------------------------------------
 {
-    Plugins::MarantzHTTP::Plugin::shutdownPlugin();
+    Plugins::MarantzDenonAVRManager::Plugin::shutdownPlugin();
     %MOCK_PREFS = (
         ip             => '192.168.1.100',
         port           => '8080',
@@ -1000,54 +1000,54 @@ is(Plugins::MarantzHTTP::Plugin::_cleanCmdParam('NONE'), '', '_cleanCmdParam tre
     @MOCK_CLIENTS = ($c91);
 
     # loadtracks and loadalbum wake stopped player
-    Plugins::MarantzHTTP::Plugin::_applyMarantzZoneState(1, 'MV', $c91, { power => 'STANDBY' }, 'http');
-    Plugins::MarantzHTTP::Plugin::_resetTestPowerDebounce('1:MV');
+    Plugins::MarantzDenonAVRManager::Plugin::_applyMarantzZoneState(1, 'MV', $c91, { power => 'STANDBY' }, 'http');
+    Plugins::MarantzDenonAVRManager::Plugin::_resetTestPowerDebounce('1:MV');
     @HTTP_REQUESTS = ();
-    Plugins::MarantzHTTP::Plugin::playTriggerCallback(Mock::Request->new(
+    Plugins::MarantzDenonAVRManager::Plugin::playTriggerCallback(Mock::Request->new(
         client => $c91, cmd => ['playlist', 'loadtracks'], str => 'playlist loadtracks album_id:12'
     ));
     is($HTTP_REQUESTS[0], 'http://192.168.1.100:8080/goform/formiPhoneAppDirect.xml?ZMON',
         'playlist loadtracks wakes AVR from stopped state');
 
-    Plugins::MarantzHTTP::Plugin::_applyMarantzZoneState(1, 'MV', $c91, { power => 'STANDBY' }, 'http');
-    Plugins::MarantzHTTP::Plugin::_resetTestPowerDebounce('1:MV');
+    Plugins::MarantzDenonAVRManager::Plugin::_applyMarantzZoneState(1, 'MV', $c91, { power => 'STANDBY' }, 'http');
+    Plugins::MarantzDenonAVRManager::Plugin::_resetTestPowerDebounce('1:MV');
     @HTTP_REQUESTS = ();
-    Plugins::MarantzHTTP::Plugin::playTriggerCallback(Mock::Request->new(
+    Plugins::MarantzDenonAVRManager::Plugin::playTriggerCallback(Mock::Request->new(
         client => $c91, cmd => ['playlist', 'loadalbum'], str => 'playlist loadalbum genre:*'
     ));
     is($HTTP_REQUESTS[0], 'http://192.168.1.100:8080/goform/formiPhoneAppDirect.xml?ZMON',
         'playlist loadalbum wakes AVR from stopped state');
 
     # Source matching: GAME must NOT match GAME2; AUX1 must NOT match AUX10
-    is(Plugins::MarantzHTTP::Plugin::_isSourceMatch('SIGAME', 'GAME2'), 0, 'SIGAME does not false-match GAME2');
-    is(Plugins::MarantzHTTP::Plugin::_isSourceMatch('SIAUX1', 'AUX10'), 0, 'SIAUX1 does not false-match AUX10');
-    is(Plugins::MarantzHTTP::Plugin::_isSourceMatch('SIGAME', 'GAME1'), 1, 'SIGAME matches GAME1 alias');
+    is(Plugins::MarantzDenonAVRManager::Plugin::_isSourceMatch('SIGAME', 'GAME2'), 0, 'SIGAME does not false-match GAME2');
+    is(Plugins::MarantzDenonAVRManager::Plugin::_isSourceMatch('SIAUX1', 'AUX10'), 0, 'SIAUX1 does not false-match AUX10');
+    is(Plugins::MarantzDenonAVRManager::Plugin::_isSourceMatch('SIGAME', 'GAME1'), 1, 'SIGAME matches GAME1 alias');
 
     # Custom input names share HEOS/MPLAY aliases
-    is(Plugins::MarantzHTTP::Plugin::getCustomInputLabel(1, 'SIHEOS', 'HEOS'), 'Lyrion Stream',
+    is(Plugins::MarantzDenonAVRManager::Plugin::getCustomInputLabel(1, 'SIHEOS', 'HEOS'), 'Lyrion Stream',
         'custom_names NET=Lyrion Stream resolves for SIHEOS');
-    is(Plugins::MarantzHTTP::Plugin::getCustomInputLabel(1, 'SIMPLAY', 'MPLAY'), 'Kodi',
+    is(Plugins::MarantzDenonAVRManager::Plugin::getCustomInputLabel(1, 'SIMPLAY', 'MPLAY'), 'Kodi',
         'custom_names MEDIAPLAYER=Kodi resolves for SIMPLAY');
 
     # Hardware AVR volume above max_volume is clamped when synced to LMS
-    Plugins::MarantzHTTP::Plugin::_applyMarantzZoneState(1, 'MV', $c91, { power => 'ON', volume => 78 }, 'http');
+    Plugins::MarantzDenonAVRManager::Plugin::_applyMarantzZoneState(1, 'MV', $c91, { power => 'ON', volume => 78 }, 'http');
     is($c91->volume(), 62, 'AVR volume 78 above max_volume_z1=62 is clamped to 62 on LMS');
 
     # XML entity decoding & self-closing tag safety
     my $xml = '<item><Mute/><ModelName><value>Marantz &amp; Co &quot;Cinema 50&quot;</value></ModelName><FriendlyName>AT&amp;T Living</FriendlyName></item>';
-    is(Plugins::MarantzHTTP::Plugin::_extractXmlTagValue($xml, 'Mute'), undef, 'Self-closing <Mute/> returns undef without swallowing');
-    is(Plugins::MarantzHTTP::Plugin::_extractXmlTagValue($xml, 'ModelName'), 'Marantz & Co "Cinema 50"', 'XML entities decoded inside <value>');
-    is(Plugins::MarantzHTTP::Plugin::_extractXmlTagValue($xml, 'FriendlyName'), 'AT&T Living', 'XML entities decoded in plain element');
+    is(Plugins::MarantzDenonAVRManager::Plugin::_extractXmlTagValue($xml, 'Mute'), undef, 'Self-closing <Mute/> returns undef without swallowing');
+    is(Plugins::MarantzDenonAVRManager::Plugin::_extractXmlTagValue($xml, 'ModelName'), 'Marantz & Co "Cinema 50"', 'XML entities decoded inside <value>');
+    is(Plugins::MarantzDenonAVRManager::Plugin::_extractXmlTagValue($xml, 'FriendlyName'), 'AT&T Living', 'XML entities decoded in plain element');
 }
 
 # --------------------------------------------------------------------------
 # 15. Auto-fetch custom input names: XML / Telnet parsers & safe merge
 # --------------------------------------------------------------------------
 {
-    is(Plugins::MarantzHTTP::Plugin::canonicalCustomSourceKey('SAT/CBL'),      'CBL/SAT', 'canonical key SAT/CBL -> CBL/SAT');
-    is(Plugins::MarantzHTTP::Plugin::canonicalCustomSourceKey('MEDIA PLAYER'), 'MPLAY',   'canonical key MEDIA PLAYER -> MPLAY');
-    is(Plugins::MarantzHTTP::Plugin::canonicalCustomSourceKey('BLURAY'),       'BD',      'canonical key BLURAY -> BD');
-    is(Plugins::MarantzHTTP::Plugin::canonicalCustomSourceKey('USB/IPOD'),     'USB',     'canonical key USB/IPOD -> USB');
+    is(Plugins::MarantzDenonAVRManager::Plugin::canonicalCustomSourceKey('SAT/CBL'),      'CBL/SAT', 'canonical key SAT/CBL -> CBL/SAT');
+    is(Plugins::MarantzDenonAVRManager::Plugin::canonicalCustomSourceKey('MEDIA PLAYER'), 'MPLAY',   'canonical key MEDIA PLAYER -> MPLAY');
+    is(Plugins::MarantzDenonAVRManager::Plugin::canonicalCustomSourceKey('BLURAY'),       'BD',      'canonical key BLURAY -> BD');
+    is(Plugins::MarantzDenonAVRManager::Plugin::canonicalCustomSourceKey('USB/IPOD'),     'USB',     'canonical key USB/IPOD -> USB');
 
     my $app_xml = q{<?xml version="1.0" encoding="utf-8"?>
 <rx>
@@ -1063,7 +1063,7 @@ is(Plugins::MarantzHTTP::Plugin::_cleanCmdParam('NONE'), '', '_cleanCmdParam tre
     <function><name>GAME</name><use>1</use></function>
   </cmd>
 </rx>};
-    my $app_entries = Plugins::MarantzHTTP::Plugin::parseAppCommandRenameXml($app_xml);
+    my $app_entries = Plugins::MarantzDenonAVRManager::Plugin::parseAppCommandRenameXml($app_xml);
     is(scalar(@$app_entries), 5, 'parseAppCommandRenameXml extracts all 5 entries');
     my %app_map = map { $_->{key} => $_ } @$app_entries;
     is($app_map{'CBL/SAT'}{name},    'Ziggo & Co',      'AppCommand decodes XML entities');
@@ -1078,7 +1078,7 @@ is(Plugins::MarantzHTTP::Plugin::_cleanCmdParam('NONE'), '', '_cleanCmdParam tre
       <RenameSource><value>Lyrion Box</value><value>DVD</value><value>Xbox</value></RenameSource>
       <SourceDelete><value>USE</value><value>USE</value><value>DEL</value></SourceDelete>
     </item>};
-    my $mz_entries = Plugins::MarantzHTTP::Plugin::parseMainZoneRenameXml($mz_xml);
+    my $mz_entries = Plugins::MarantzDenonAVRManager::Plugin::parseMainZoneRenameXml($mz_xml);
     is(scalar(@$mz_entries), 3, 'parseMainZoneRenameXml extracts 3 legacy inputs');
     is($mz_entries->[0]{key},     'CBL/SAT',    'Legacy MainZone maps SAT/CBL to CBL/SAT');
     is($mz_entries->[0]{name},    'Lyrion Box', 'Legacy MainZone keeps custom name');
@@ -1086,7 +1086,7 @@ is(Plugins::MarantzHTTP::Plugin::_cleanCmdParam('NONE'), '', '_cleanCmdParam tre
     is($mz_entries->[1]{renamed}, 0,            'Legacy MainZone skips default DVD');
     is($mz_entries->[2]{deleted}, 1,            'Legacy MainZone respects SourceDelete DEL');
 
-    my $ssfun_entries = Plugins::MarantzHTTP::Plugin::parseTelnetSsfunLines([
+    my $ssfun_entries = Plugins::MarantzDenonAVRManager::Plugin::parseTelnetSsfunLines([
         'SSFUNSAT/CBL KPN TV',
         'SSFUNBD  Blu-ray',
         'SSFUNTV OLED TV',
@@ -1100,7 +1100,7 @@ is(Plugins::MarantzHTTP::Plugin::_cleanCmdParam('NONE'), '', '_cleanCmdParam tre
     is($sf_map{'TV'}{name},       'OLED TV',  'SSFUN parses TV');
     is($sf_map{'MPLAY'}{name},    'Apple TV', 'SSFUN parses MPLAY');
 
-    my $merged = Plugins::MarantzHTTP::Plugin::mergeCustomInputNames(
+    my $merged = Plugins::MarantzDenonAVRManager::Plugin::mergeCustomInputNames(
         'SAT/CBL=Oude Naam; MSSMART1=Filmavond',
         $app_entries
     );
@@ -1122,32 +1122,32 @@ is(Plugins::MarantzHTTP::Plugin::_cleanCmdParam('NONE'), '', '_cleanCmdParam tre
         'USN: uuid:12345678-aaaa-bbbb-cccc-000678123456::urn:schemas-upnp-org:device:MediaRenderer:1',
         '', ''
     );
-    my $p1 = Plugins::MarantzHTTP::Plugin::parseSsdpResponse($pkt1, '192.168.1.50');
+    my $p1 = Plugins::MarantzDenonAVRManager::Plugin::parseSsdpResponse($pkt1, '192.168.1.50');
     ok($p1 && $p1->{ip} eq '192.168.1.50', 'parseSsdpResponse extracts IP from HEOS SSDP response');
     is($p1->{ssdp_port}, '60006', 'parseSsdpResponse extracts port 60006 from LOCATION');
     is($p1->{st}, 'urn:schemas-upnp-org:device:MediaRenderer:1', 'parseSsdpResponse extracts ST header');
 
     my $pkt_legacy = "HTTP/1.1 200 OK\r\nLocation: http://192.168.1.75:80/description.xml\r\nServer: KnOS/3.2 UPnP/1.0\r\n\r\n";
-    my $p2 = Plugins::MarantzHTTP::Plugin::parseSsdpResponse($pkt_legacy, '192.168.1.75');
+    my $p2 = Plugins::MarantzDenonAVRManager::Plugin::parseSsdpResponse($pkt_legacy, '192.168.1.75');
     is($p2->{ip}, '192.168.1.75', 'parseSsdpResponse handles case-insensitive Location header');
     is($p2->{ssdp_port}, '80', 'parseSsdpResponse extracts legacy port 80');
 
-    is(Plugins::MarantzHTTP::Plugin::parseSsdpResponse('invalid', ''), undef, 'parseSsdpResponse rejects invalid packet');
+    is(Plugins::MarantzDenonAVRManager::Plugin::parseSsdpResponse('invalid', ''), undef, 'parseSsdpResponse rejects invalid packet');
 
     my $desc_xml = '<root><device><friendlyName>Living Room</friendlyName><manufacturer>Marantz</manufacturer><modelName>CINEMA 50</modelName><modelNumber>CINEMA 50</modelNumber></device></root>';
-    my $desc = Plugins::MarantzHTTP::Plugin::parseUpnpDeviceDescriptionXml($desc_xml);
+    my $desc = Plugins::MarantzDenonAVRManager::Plugin::parseUpnpDeviceDescriptionXml($desc_xml);
     is($desc->{manufacturer}, 'Marantz', 'parseUpnpDeviceDescriptionXml extracts manufacturer');
     is($desc->{model_name}, 'CINEMA 50', 'parseUpnpDeviceDescriptionXml extracts modelName');
     is($desc->{brand}, 'marantz', 'parseUpnpDeviceDescriptionXml detects marantz brand');
 
-    is(Plugins::MarantzHTTP::Plugin::isDenonMarantzCandidate({ manufacturer => 'Sonos, Inc.', model_name => 'Sonos One' }), 0,
+    is(Plugins::MarantzDenonAVRManager::Plugin::isDenonMarantzCandidate({ manufacturer => 'Sonos, Inc.', model_name => 'Sonos One' }), 0,
         'isDenonMarantzCandidate filters out Sonos');
-    is(Plugins::MarantzHTTP::Plugin::isDenonMarantzCandidate({ manufacturer => 'Sound United', model_name => 'AVR-X3800H' }), 1,
+    is(Plugins::MarantzDenonAVRManager::Plugin::isDenonMarantzCandidate({ manufacturer => 'Sound United', model_name => 'AVR-X3800H' }), 1,
         'isDenonMarantzCandidate accepts Denon AVR-X3800H');
-    is(Plugins::MarantzHTTP::Plugin::isDenonMarantzCandidate({ manufacturer => 'Unknown', goform_verified => 1 }), 1,
+    is(Plugins::MarantzDenonAVRManager::Plugin::isDenonMarantzCandidate({ manufacturer => 'Unknown', goform_verified => 1 }), 1,
         'isDenonMarantzCandidate accepts goform_verified receiver');
 
-    my $built = Plugins::MarantzHTTP::Plugin::buildSsdpDiscoveryList([
+    my $built = Plugins::MarantzDenonAVRManager::Plugin::buildSsdpDiscoveryList([
         { ip => '192.168.1.50', ssdp_port => '60006', brand => 'marantz', model_name => 'CINEMA 50', friendly_name => 'Living Room' },
         { ip => '192.168.1.50', ssdp_port => '8080', control_port => '8080', goform_verified => 1, brand => 'marantz', model => 'CINEMA 50', friendly_name => 'Living Room', power => 'ON' },
         { ip => '192.168.1.99', ssdp_port => '1400', manufacturer => 'Sonos, Inc.', model_name => 'Beam' },
@@ -1165,7 +1165,7 @@ is(Plugins::MarantzHTTP::Plugin::_cleanCmdParam('NONE'), '', '_cleanCmdParam tre
         { ok => 1, body => '<item><ZonePower><value>ON</value></ZonePower><ModelName><value>Marantz SR6015</value></ModelName><BrandCode><value>1</value></BrandCode></item>' },
     );
     my ($disc_list, $disc_meta);
-    Plugins::MarantzHTTP::Plugin::discoverReceiversAsync(sub {
+    Plugins::MarantzDenonAVRManager::Plugin::discoverReceiversAsync(sub {
         ($disc_list, $disc_meta) = @_;
     }, {
         mock_packets => [
@@ -1179,7 +1179,7 @@ is(Plugins::MarantzHTTP::Plugin::_cleanCmdParam('NONE'), '', '_cleanCmdParam tre
     is($disc_list->[0]{goform_verified}, 1, 'discoverReceiversAsync marks receiver goform_verified');
 
     # M-SEARCH wire format CRLF verification
-    my $msearch = Plugins::MarantzHTTP::Plugin::_buildSsdpSearchRequest('urn:schemas-denon-com:device:ACT-Denon:1', 2);
+    my $msearch = Plugins::MarantzDenonAVRManager::Plugin::_buildSsdpSearchRequest('urn:schemas-denon-com:device:ACT-Denon:1', 2);
     ok($msearch =~ /\r\n\r\n\z/, '_buildSsdpSearchRequest ends with strict CRLFCRLF');
     my $msearch_no_crlf = $msearch;
     $msearch_no_crlf =~ s/\r\n//g;
@@ -1188,16 +1188,16 @@ is(Plugins::MarantzHTTP::Plugin::_cleanCmdParam('NONE'), '', '_cleanCmdParam tre
         '_buildSsdpSearchRequest produces valid SSDP request bytes');
 
     # XML entity decoding & expanded non-AVR filter
-    my $dm_desc = Plugins::MarantzHTTP::Plugin::parseUpnpDeviceDescriptionXml(
+    my $dm_desc = Plugins::MarantzDenonAVRManager::Plugin::parseUpnpDeviceDescriptionXml(
         '<root><device><manufacturer>D&amp;M Holdings</manufacturer><modelName>AVR-X3800H</modelName></device></root>'
     );
     is($dm_desc->{manufacturer}, 'D&M Holdings', 'parseUpnpDeviceDescriptionXml decodes &amp; in manufacturer');
-    is(Plugins::MarantzHTTP::Plugin::isDenonMarantzCandidate($dm_desc), 1, 'isDenonMarantzCandidate accepts D&M Holdings');
-    is(Plugins::MarantzHTTP::Plugin::_isClearlyOtherManufacturer({ manufacturer => 'Synology Inc.', model_name => 'DS920+' }), 1,
+    is(Plugins::MarantzDenonAVRManager::Plugin::isDenonMarantzCandidate($dm_desc), 1, 'isDenonMarantzCandidate accepts D&M Holdings');
+    is(Plugins::MarantzDenonAVRManager::Plugin::_isClearlyOtherManufacturer({ manufacturer => 'Synology Inc.', model_name => 'DS920+' }), 1,
         '_isClearlyOtherManufacturer filters Synology NAS');
 
     # Multi-subnet target derivation (VLAN hint, player IPs, Docker bridge deprioritization)
-    my $targets = Plugins::MarantzHTTP::Plugin::_collectDiscoveryTargets({
+    my $targets = Plugins::MarantzDenonAVRManager::Plugin::_collectDiscoveryTargets({
         ip_hints   => ['192.168.20.93', '127.0.0.1'],
         saved_ips  => ['192.168.20.93'],
         player_ips => ['192.168.10.40'],
@@ -1209,7 +1209,7 @@ is(Plugins::MarantzHTTP::Plugin::_cleanCmdParam('NONE'), '', '_cleanCmdParam tre
     is(join(',', @{ $targets->{subnets} }), '192.168.20,192.168.10,192.168.1',
         '_collectDiscoveryTargets prioritizes VLAN hint and player subnet before Docker bridge');
 
-    my $docker_targets = Plugins::MarantzHTTP::Plugin::_collectDiscoveryTargets({
+    my $docker_targets = Plugins::MarantzDenonAVRManager::Plugin::_collectDiscoveryTargets({
         client_ip  => '192.168.20.15',
         server_ips => ['172.17.0.2', '127.0.0.1', '169.254.1.2'],
     });
@@ -1222,7 +1222,7 @@ is(Plugins::MarantzHTTP::Plugin::_cleanCmdParam('NONE'), '', '_cleanCmdParam tre
         { ok => 1, body => '<item><ZonePower><value>STANDBY</value></ZonePower><ModelName><value>AVR-X3800H</value></ModelName><BrandCode><value>0</value></BrandCode></item>' },
     );
     my ($sub_list, $sub_meta);
-    Plugins::MarantzHTTP::Plugin::discoverReceiversAsync(sub {
+    Plugins::MarantzDenonAVRManager::Plugin::discoverReceiversAsync(sub {
         ($sub_list, $sub_meta) = @_;
     }, {
         mock_packets      => [],
@@ -1239,17 +1239,17 @@ is(Plugins::MarantzHTTP::Plugin::_cleanCmdParam('NONE'), '', '_cleanCmdParam tre
 # 17. Hidden Source Filtering & Extended Control Snapshot State
 # --------------------------------------------------------------------------
 {
-    Plugins::MarantzHTTP::Plugin::shutdownPlugin();
+    Plugins::MarantzDenonAVRManager::Plugin::shutdownPlugin();
     %MOCK_PREFS = (ip => '192.168.1.100', port => '8080', hidden_sources => 'DVD; AUX1; PHONO');
-    my $hmap = Plugins::MarantzHTTP::Plugin::parseHiddenSourceKeys('DVD; AUX1; SAT/CBL');
+    my $hmap = Plugins::MarantzDenonAVRManager::Plugin::parseHiddenSourceKeys('DVD; AUX1; SAT/CBL');
     is($hmap->{DVD}, 'DVD', 'parseHiddenSourceKeys normalizes DVD');
     is($hmap->{SATCBL}, 'CBL/SAT', 'parseHiddenSourceKeys canonicalizes SAT/CBL');
 
-    is(Plugins::MarantzHTTP::Plugin::isSourceHiddenForReceiver(1, 'SIDVD'), 1,
+    is(Plugins::MarantzDenonAVRManager::Plugin::isSourceHiddenForReceiver(1, 'SIDVD'), 1,
         'isSourceHiddenForReceiver matches SIDVD against DVD');
-    is(Plugins::MarantzHTTP::Plugin::isSourceHiddenForReceiver(1, 'SIAUX1'), 1,
+    is(Plugins::MarantzDenonAVRManager::Plugin::isSourceHiddenForReceiver(1, 'SIAUX1'), 1,
         'isSourceHiddenForReceiver matches SIAUX1 against AUX1');
-    is(Plugins::MarantzHTTP::Plugin::isSourceHiddenForReceiver(1, 'SITV'), 0,
+    is(Plugins::MarantzDenonAVRManager::Plugin::isSourceHiddenForReceiver(1, 'SITV'), 0,
         'isSourceHiddenForReceiver keeps visible SITV');
 
     my $raw_list = [
@@ -1258,15 +1258,15 @@ is(Plugins::MarantzHTTP::Plugin::_cleanCmdParam('NONE'), '', '_cleanCmdParam tre
         { value => 'SIAUX1',    name => 'AUX 1' },
         { value => 'SITV',      name => 'TV Audio' },
     ];
-    my $vis = Plugins::MarantzHTTP::Plugin::filterVisibleSources(1, $raw_list, '');
+    my $vis = Plugins::MarantzDenonAVRManager::Plugin::filterVisibleSources(1, $raw_list, '');
     is(join(',', map { $_->{value} } @$vis), 'SISAT/CBL,SITV',
         'filterVisibleSources strips hidden DVD and AUX1 sources');
 
-    my $vis_keep = Plugins::MarantzHTTP::Plugin::filterVisibleSources(1, $raw_list, 'SIDVD');
+    my $vis_keep = Plugins::MarantzDenonAVRManager::Plugin::filterVisibleSources(1, $raw_list, 'SIDVD');
     is(join(',', map { $_->{value} } @$vis_keep), 'SISAT/CBL,SIDVD,SITV',
         'filterVisibleSources keeps currently configured source even when listed as hidden');
 
-    my $merged_hidden = Plugins::MarantzHTTP::Plugin::mergeHiddenSourceKeys('AUX2; DVD', [
+    my $merged_hidden = Plugins::MarantzDenonAVRManager::Plugin::mergeHiddenSourceKeys('AUX2; DVD', [
         { key => 'DVD',   norm => 'DVD',   deleted => 0 },
         { key => 'PHONO', norm => 'PHONO', deleted => 1 },
         { key => 'GAME',  norm => 'GAME',  deleted => 1 },
@@ -1275,21 +1275,21 @@ is(Plugins::MarantzHTTP::Plugin::_cleanCmdParam('NONE'), '', '_cleanCmdParam tre
         'mergeHiddenSourceKeys drops reactivated DVD, keeps manual AUX2, appends deleted PHONO and GAME');
 
     # Telnet extended state updates for active button highlighting
-    Plugins::MarantzHTTP::Plugin::_handleTelnetLine(1, 'PSDYNVOL LIT');
-    Plugins::MarantzHTTP::Plugin::_handleTelnetLine(1, 'DIM DAR');
-    Plugins::MarantzHTTP::Plugin::_handleTelnetLine(1, 'ECOAUTO');
-    Plugins::MarantzHTTP::Plugin::_handleTelnetLine(1, 'SLP030');
-    Plugins::MarantzHTTP::Plugin::_handleTelnetLine(1, 'PSDIRAC 2');
-    Plugins::MarantzHTTP::Plugin::_handleTelnetLine(1, 'MSSMART1');
+    Plugins::MarantzDenonAVRManager::Plugin::_handleTelnetLine(1, 'PSDYNVOL LIT');
+    Plugins::MarantzDenonAVRManager::Plugin::_handleTelnetLine(1, 'DIM DAR');
+    Plugins::MarantzDenonAVRManager::Plugin::_handleTelnetLine(1, 'ECOAUTO');
+    Plugins::MarantzDenonAVRManager::Plugin::_handleTelnetLine(1, 'SLP030');
+    Plugins::MarantzDenonAVRManager::Plugin::_handleTelnetLine(1, 'PSDIRAC 2');
+    Plugins::MarantzDenonAVRManager::Plugin::_handleTelnetLine(1, 'MSSMART1');
 
-    my $snap = Plugins::MarantzHTTP::Plugin::getControlSnapshot(1, 'MV');
+    my $snap = Plugins::MarantzDenonAVRManager::Plugin::getControlSnapshot(1, 'MV');
     is($snap->{dynvol},       'LIT',       'Telnet PSDYNVOL LIT updates snapshot dynvol');
     is($snap->{dimmer},       'DAR',       'Telnet DIM DAR updates snapshot dimmer');
     is($snap->{eco},          'AUTO',      'Telnet ECOAUTO updates snapshot eco');
     is($snap->{sleep},        '30',        'Telnet SLP030 updates snapshot sleep');
     is($snap->{room_preset},  'PSDIRAC 2', 'Telnet PSDIRAC 2 updates snapshot room_preset');
     is($snap->{quick_select}, 'MSSMART1',  'Telnet MSSMART1 updates snapshot quick_select');
-    Plugins::MarantzHTTP::Plugin::_handleMarantzXmlResponse(
+    Plugins::MarantzDenonAVRManager::Plugin::_handleMarantzXmlResponse(
         1,
         '<item><ZonePower><value>ON</value></ZonePower><InputFuncList><value>TV</value><value>DVD</value><value>AUX1</value><value>PHONO</value></InputFuncList><RenameSource><value>OLED</value><value>DVD</value><value>AUX1</value><value>PHONO</value></RenameSource><SourceDelete><value>USE</value><value>DEL</value><value>DEL</value><value>USE</value></SourceDelete></item>',
         'MV'

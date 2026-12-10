@@ -1041,7 +1041,7 @@ sub exportBackupAjax {
         $resp_obj = $httpClient;
     }
     if ($params && $params->{download} && defined $resp_obj && ref($resp_obj) && eval { $resp_obj->can('header') }) {
-        eval { $resp_obj->header('Content-Disposition' => 'attachment; filename="marantzhttp-backup.json"'); };
+        eval { $resp_obj->header('Content-Disposition' => 'attachment; filename="marantzdenonavrmanager-backup.json"'); };
     }
 
     return _sendJsonResponse($classOrClient, $params, $callback, $httpClient, $response, _buildBackupPayload(), '{"success":0,"prefs":{}}');
@@ -1091,10 +1091,10 @@ sub restoreBackupAjax {
         });
     }
 
-    if (defined $decoded->{plugin} && $decoded->{plugin} ne '' && $decoded->{plugin} ne 'MarantzDenonAVRManager') {
+    if (defined $decoded->{plugin} && $decoded->{plugin} ne '' && $decoded->{plugin} ne 'MarantzDenonAVRManager' && $decoded->{plugin} ne 'MarantzHTTP') {
         return $reply->({
             success => 0,
-            error   => "Incompatible backup plugin: $decoded->{plugin} (expected MarantzDenonAVRManager)",
+            error   => "Incompatible backup plugin: $decoded->{plugin} (expected MarantzDenonAVRManager or MarantzHTTP)",
         });
     }
 

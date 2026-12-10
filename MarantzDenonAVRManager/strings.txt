@@ -1,10 +1,10 @@
 PLUGIN_MARANTZDENONAVRMANAGER
-	EN	MarantzDenonAVRManager
-	NL	MarantzDenonAVRManager
-	DE	MarantzDenonAVRManager
-	FR	MarantzDenonAVRManager
-	ES	MarantzDenonAVRManager
-	IT	MarantzDenonAVRManager
+	EN	Marantz & Denon AVR Manager
+	NL	Marantz & Denon AVR Manager
+	DE	Marantz & Denon AVR Manager
+	FR	Marantz & Denon AVR Manager
+	ES	Marantz & Denon AVR Manager
+	IT	Marantz & Denon AVR Manager
 
 PLUGIN_MARANTZDENONAVRMANAGER_IP
 	EN	Marantz IP address
