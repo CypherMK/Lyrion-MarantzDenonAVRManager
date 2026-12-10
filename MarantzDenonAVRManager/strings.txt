@@ -1,0 +1,1611 @@
+PLUGIN_MARANTZDENONAVRMANAGER
+	EN	MarantzDenonAVRManager
+	NL	MarantzDenonAVRManager
+	DE	MarantzDenonAVRManager
+	FR	MarantzDenonAVRManager
+	ES	MarantzDenonAVRManager
+	IT	MarantzDenonAVRManager
+
+PLUGIN_MARANTZDENONAVRMANAGER_IP
+	EN	Marantz IP address
+	NL	Marantz IP-adres
+	DE	Marantz IP-Adresse
+	FR	Adresse IP Marantz
+	ES	Dirección IP de Marantz
+	IT	Indirizzo IP Marantz
+
+PLUGIN_MARANTZDENONAVRMANAGER_IP_DESC
+	EN	Example: 192.168.1.93
+	NL	Bijvoorbeeld: 192.168.1.93
+	DE	Zum Beispiel: 192.168.1.93
+	FR	Exemple : 192.168.1.93
+	ES	Ejemplo: 192.168.1.93
+	IT	Esempio: 192.168.1.93
+
+PLUGIN_MARANTZDENONAVRMANAGER_PORT
+	EN	Marantz Port
+	NL	Marantz Poort
+	DE	Marantz Port
+	FR	Port Marantz
+	ES	Puerto Marantz
+	IT	Porta Marantz
+
+PLUGIN_MARANTZDENONAVRMANAGER_PORT_DESC
+	EN	Default: 8080 (try 80 for older pre-HEOS AVRs)
+	NL	Standaard: 8080 (probeer 80 voor oudere pre-HEOS AVR's)
+	DE	Standard: 8080 (Port 80 für ältere Vor-HEOS-AVR verwenden)
+	FR	Défaut : 8080 (essayer 80 pour les anciens modèles pré-HEOS)
+	ES	Por defecto: 8080 (pruebe 80 para receptores antiguos sin HEOS)
+	IT	Predefinito: 8080 (prova 80 per i vecchi modelli pre-HEOS)
+
+PLUGIN_MARANTZDENONAVRMANAGER_NONE
+	EN	None / Disabled
+	NL	Geen / Uitgeschakeld
+	DE	Keine / Deaktiviert
+	FR	Aucun / Désactivé
+	ES	Ninguno / Desactivado
+	IT	Nessuno / Disabilitato
+
+PLUGIN_MARANTZDENONAVRMANAGER_ENTER_MANUALLY
+	EN	Enter MAC manually...
+	NL	Handmatig MAC-adres invoeren...
+	DE	MAC manuell eingeben...
+	FR	Saisir l'adresse MAC manuellement...
+	ES	Ingresar dirección MAC manualmente...
+	IT	Inserisci indirizzo MAC manualmente...
+
+PLUGIN_MARANTZDENONAVRMANAGER_ENTER_DYNAMIC_MANUALLY
+	EN	Enter Dynamic Playlist manually (e.g. topliedjes or ID)...
+	NL	Handmatig Dynamic Playlist invoeren (bijv. topliedjes of ID)...
+	DE	Dynamic Playlist manuell eingeben (z. B. topliedjes oder ID)...
+	FR	Saisir Dynamic Playlist manuellement (ex. topliedjes ou ID)...
+	ES	Ingresar Dynamic Playlist manualmente (ej. topliedjes o ID)...
+	IT	Inserisci Dynamic Playlist manualmente (es. topliedjes o ID)...
+
+PLUGIN_MARANTZDENONAVRMANAGER_CUSTOM
+	EN	Custom
+	NL	Aangepast
+	DE	Benutzerdefiniert
+	FR	Personnalisé
+	ES	Personalizado
+	IT	Personalizzato
+
+PLUGIN_MARANTZDENONAVRMANAGER_CHOOSE_FROM_LIST
+	EN	Choose from list
+	NL	Kies uit lijst
+	DE	Aus Liste wählen
+	FR	Choisir dans la liste
+	ES	Elegir de la lista
+	IT	Scegli dall'elenco
+
+PLUGIN_MARANTZDENONAVRMANAGER_CUSTOM_NAMES
+	EN	Custom Input Names & Presets
+	NL	Aangepaste bronnamen & Snelkeuze presets
+	DE	Benutzerdefinierte Quellennamen & Voreinstellungen
+	FR	Noms de sources personnalisés et préréglages
+	ES	Nombres de fuentes personalizados y ajustes preestablecidos
+	IT	Nomi di sorgenti personalizzati e predefiniti
+
+PLUGIN_MARANTZDENONAVRMANAGER_CUSTOM_NAMES_DESC
+	EN	Customize display names for your inputs (e.g. CBL/SAT=Ziggo; MEDIA_PLAYER=Apple TV; GAME=PS5). The dropdowns update instantly!
+	NL	Pas de weergavenamen van uw ingangen aan (bijv. CBL/SAT=Ziggo; MEDIA_PLAYER=Apple TV; GAME=PS5). De dropdown menu's passen zich direct aan!
+	DE	Passen Sie die Anzeigenamen für Ihre Eingänge an (z. B. CBL/SAT=Ziggo; MEDIA_PLAYER=Apple TV; GAME=PS5). Die Dropdown-Menüs werden sofort aktualisiert!
+	FR	Personnalisez les noms d'affichage de vos entrées (ex. CBL/SAT=Ziggo; MEDIA_PLAYER=Apple TV; GAME=PS5). Les listes déroulantes se mettent à jour instantanément !
+	ES	Personalice los nombres de visualización de sus entradas (ej. CBL/SAT=Ziggo; MEDIA_PLAYER=Apple TV; GAME=PS5). ¡Los menús desplegables se actualizan al instante!
+	IT	Personalizza i nomi visualizzati per i tuoi ingressi (es. CBL/SAT=Ziggo; MEDIA_PLAYER=Apple TV; GAME=PS5). I menu a discesa si aggiornano istantaneamente!
+
+PLUGIN_MARANTZDENONAVRMANAGER_MAC_Z1
+	EN	MAC address Zone 1
+	NL	MAC-adres Zone 1
+	DE	MAC-Adresse Zone 1
+	FR	Adresse MAC Zone 1
+	ES	Dirección MAC Zona 1
+	IT	Indirizzo MAC Zona 1
+
+PLUGIN_MARANTZDENONAVRMANAGER_MAC_Z1_DESC
+	EN	MAC address of the Zone 1 (Main Zone) player
+	NL	MAC-adres van de Zone 1 (Hoofdzone) speler
+	DE	MAC-Adresse des Zone 1 (Hauptzone) Players
+	FR	Adresse MAC du lecteur Zone 1 (Zone principale)
+	ES	Dirección MAC del reproductor de la Zona 1 (Zona principal)
+	IT	Indirizzo MAC del lettore Zona 1 (Zona principale)
+
+PLUGIN_MARANTZDENONAVRMANAGER_POWER_ON_Z1
+	EN	Auto Power On (Main Zone)
+	NL	Automatisch inschakelen (Hoofdzone)
+	DE	Automatisches Einschalten (Hauptzone)
+	FR	Allumage automatique (Zone principale)
+	ES	Encendido automático (Zona principal)
+	IT	Accensione automatica (Zona principale)
+
+PLUGIN_MARANTZDENONAVRMANAGER_POWER_ON_Z1_DESC
+	EN	Automatically turn on Main Zone receiver (ZMON) and switch input when playing a new playlist
+	NL	Schakel de hoofdzone van de receiver automatisch in (ZMON) en wissel van bron bij het afspelen van een nieuwe playlist
+	DE	Hauptzone des Receivers automatisch einschalten (ZMON) und Quelle umschalten beim Starten einer Playlist
+	FR	Allume automatiquement la zone principale (ZMON) et bascule la source lors de la lecture d'une playlist
+	ES	Enciende automáticamente la zona principal (ZMON) y cambia la fuente al reproducir una lista
+	IT	Accende automaticamente la zona principale (ZMON) e commuta la sorgente all'avvio di una playlist
+
+PLUGIN_MARANTZDENONAVRMANAGER_SOURCE_Z1
+	EN	Input Source (Main Zone)
+	NL	Ingangsbron (Hoofdzone)
+	DE	Eingangsquelle (Hauptzone)
+	FR	Source d'entrée (Zone principale)
+	ES	Fuente de entrada (Zona principal)
+	IT	Sorgente di ingresso (Zona principale)
+
+PLUGIN_MARANTZDENONAVRMANAGER_SOURCE_Z1_DESC
+	EN	Select input source for Main Zone (fetched automatically from Marantz receiver)
+	NL	Selecteer ingangsbron voor Hoofdzone (automatisch opgehaald van Marantz receiver)
+	DE	Eingangsquelle für Hauptzone auswählen (wird automatisch vom Marantz-Receiver abgerufen)
+	FR	Sélectionnez la source d'entrée pour la zone principale (récupérée automatiquement de l'ampli Marantz)
+	ES	Seleccionar fuente de entrada para Zona Principal (obtenida automáticamente del receptor Marantz)
+	IT	Seleziona la sorgente di ingresso per la Zona Principale (recuperata automaticamente dal sintoamplificatore Marantz)
+
+PLUGIN_MARANTZDENONAVRMANAGER_SET_VOLUME_ON_POWER_Z1
+	EN	Set Volume upon Power-On (Main Zone)
+	NL	Volume instellen bij inschakelen (Hoofdzone)
+	DE	Lautstärke beim Einschalten einstellen (Hauptzone)
+	FR	Régler le volume à l'allumage (Zone principale)
+	ES	Ajustar volumen al encender (Zona principal)
+	IT	Imposta volume all'accensione (Zona principale)
+
+PLUGIN_MARANTZDENONAVRMANAGER_SET_VOLUME_ON_POWER_Z1_DESC
+	EN	Automatically set receiver volume to a specific level when turning on Main Zone
+	NL	Stel het volume van de receiver automatisch in op een vast niveau bij inschakelen van de Hoofdzone
+	DE	Lautstärke des Receivers beim Einschalten der Hauptzone automatisch auf einen festen Wert setzen
+	FR	Règle automatiquement le volume de l'ampli à un niveau défini lors de l'allumage de la zone principale
+	ES	Ajusta automáticamente el volumen del receptor a un nivel específico al encender la Zona principal
+	IT	Imposta automaticamente il volume del sintoamplificatore a un livello specifico all'accensione della Zona principale
+
+PLUGIN_MARANTZDENONAVRMANAGER_POWER_VOLUME_Z1
+	EN	Power-On Volume Level (Main Zone)
+	NL	Inschakelvolume (Hoofdzone)
+	DE	Einschaltlautstärke (Hauptzone)
+	FR	Niveau de volume à l'allumage (Zone principale)
+	ES	Nivel de volumen al encender (Zona principal)
+	IT	Livello volume all'accensione (Zona principale)
+
+PLUGIN_MARANTZDENONAVRMANAGER_POWER_VOLUME_Z1_DESC
+	EN	Initial volume level for Main Zone (0-98, e.g. 40)
+	NL	Initieel volumeniveau voor Hoofdzone (0-98, bijv. 40)
+	DE	Anfangslautstärke für Hauptzone (0-98, z. B. 40)
+	FR	Niveau de volume initial pour la Zone principale (0-98, ex. 40)
+	ES	Nivel de volumen inicial para Zona principal (0-98, ej. 40)
+	IT	Livello di volume iniziale per la Zona principale (0-98, es. 40)
+
+PLUGIN_MARANTZDENONAVRMANAGER_PAUSE_ON_OFF_OR_SOURCE_Z1
+	EN	Auto-Pause Player on Power-Off / Source Change (Main Zone)
+	NL	Pauzeer speler bij uitschakelen of bronwijziging (Hoofdzone)
+	DE	Player bei Ausschalten oder Quellenwechsel pausieren (Hauptzone)
+	FR	Mettre en pause à l'extinction ou au changement de source (Zone principale)
+	ES	Pausar reproductor al apagar o cambiar de fuente (Zona principal)
+	IT	Metti in pausa il lettore allo spegnimento o cambio sorgente (Zona principale)
+
+PLUGIN_MARANTZDENONAVRMANAGER_PAUSE_ON_OFF_OR_SOURCE_Z1_DESC
+	EN	Automatically pause Lyrion player if the Main Zone is powered off or switched to another input source (with 2-stage verification fail-safe)
+	NL	Pauzeer de Lyrion speler automatisch wanneer de hoofdzone wordt uitgeschakeld of naar een andere bron schakelt (met fail-safe verificatie)
+	DE	Lyrion-Player automatisch pausieren, wenn die Hauptzone ausgeschaltet oder auf eine andere Quelle umgeschaltet wird (mit Fail-Safe-Verifikation)
+	FR	Met automatiquement le lecteur Lyrion en pause si la zone principale s'éteint ou change de source (avec vérification sécurisée fail-safe)
+	ES	Pausa automáticamente el reproductor Lyrion si la zona principal se apaga o cambia a otra fuente (con fail-safe de 2 fases)
+	IT	Mette automaticamente in pausa il lettore Lyrion se la zona principale viene spenta o cambia sorgente (con fail-safe a due stadi)
+
+PLUGIN_MARANTZDENONAVRMANAGER_RESUME_ON_SOURCE_Z1
+	EN	Auto-Resume Player when Source is Selected (Main Zone)
+	NL	Hervat speler bij selecteren bron (Hoofdzone)
+	DE	Wiedergabe fortsetzen bei Quellenauswahl (Hauptzone)
+	FR	Reprendre la lecture lors de la sélection de la source (Zone principale)
+	ES	Reanudar reproductor al seleccionar fuente (Zona principal)
+	IT	Riprendi la riproduzione alla selezione della sorgente (Zona principale)
+
+PLUGIN_MARANTZDENONAVRMANAGER_RESUME_ON_SOURCE_Z1_DESC
+	EN	Automatically resume paused Lyrion player when the Main Zone receiver is switched back to its configured input source
+	NL	Hervat de gepauzeerde Lyrion speler automatisch zodra de hoofdzone weer terugschakelt naar de ingestelde ingangsbron
+	DE	Pausierten Lyrion-Player automatisch fortsetzen, sobald die Hauptzone wieder auf die konfigurierte Quelle umschaltet
+	FR	Reprend automatiquement la lecture sur le lecteur Lyrion dès que la zone principale revient à la source configurée
+	ES	Reanuda automáticamente el reproductor Lyrion pausado cuando la zona principal vuelve a la fuente configurada
+	IT	Riprende automaticamente il lettore Lyrion in pausa non appena la zona principale torna alla sorgente configurata
+
+PLUGIN_MARANTZDENONAVRMANAGER_MAC_Z2
+	EN	MAC address Zone 2
+	NL	MAC-adres Zone 2
+	DE	MAC-Adresse Zone 2
+	FR	Adresse MAC Zone 2
+	ES	Dirección MAC Zona 2
+	IT	Indirizzo MAC Zona 2
+
+PLUGIN_MARANTZDENONAVRMANAGER_MAC_Z2_DESC
+	EN	MAC address of the Zone 2 player
+	NL	MAC-adres van de Zone 2 speler
+	DE	MAC-Adresse des Zone 2 Players
+	FR	Adresse MAC du lecteur Zone 2
+	ES	Dirección MAC del reproductor de la Zona 2
+	IT	Indirizzo MAC del lettore Zone 2
+
+PLUGIN_MARANTZDENONAVRMANAGER_POWER_ON_Z2
+	EN	Auto Power On (Zone 2)
+	NL	Automatisch inschakelen (Zone 2)
+	DE	Automatisches Einschalten (Zone 2)
+	FR	Allumage automatique (Zone 2)
+	ES	Encendido automático (Zona 2)
+	IT	Accensione automatica (Zone 2)
+
+PLUGIN_MARANTZDENONAVRMANAGER_POWER_ON_Z2_DESC
+	EN	Automatically turn on Zone 2 receiver (Z2ON) and switch input when playing a new playlist
+	NL	Schakel Zone 2 van de receiver automatisch in (Z2ON) en wissel van bron bij het afspelen van een nieuwe playlist
+	DE	Zone 2 des Receivers automatisch einschalten (Z2ON) und Quelle umschalten beim Starten einer Playlist
+	FR	Allume automatiquement la Zone 2 (Z2ON) et bascule la source lors de la lecture d'une playlist
+	ES	Enciende automáticamente la Zona 2 (Z2ON) y cambia la fuente al reproducir una lista
+	IT	Accende automaticamente la Zona 2 (Z2ON) e commuta la sorgente all'avvio di una playlist
+
+PLUGIN_MARANTZDENONAVRMANAGER_SOURCE_Z2
+	EN	Input Source (Zone 2)
+	NL	Ingangsbron (Zone 2)
+	DE	Eingangsquelle (Zone 2)
+	FR	Source d'entrée (Zone 2)
+	ES	Fuente de entrada (Zona 2)
+	IT	Sorgente di ingresso (Zone 2)
+
+PLUGIN_MARANTZDENONAVRMANAGER_SOURCE_Z2_DESC
+	EN	Select input source for Zone 2 (fetched automatically from Marantz receiver)
+	NL	Selecteer ingangsbron voor Zone 2 (automatisch opgehaald van Marantz receiver)
+	DE	Eingangsquelle für Zone 2 auswählen (wird automatisch vom Marantz-Receiver abgerufen)
+	FR	Sélectionnez la source d'entrée pour la Zone 2 (récupérée automatiquement de l'ampli Marantz)
+	ES	Seleccionar fuente de entrada para Zona 2 (obtenida automáticamente del receptor Marantz)
+	IT	Seleziona la sorgente di ingresso per la Zona 2 (recuperata automaticamente dal sintoamplificatore Marantz)
+
+PLUGIN_MARANTZDENONAVRMANAGER_SET_VOLUME_ON_POWER_Z2
+	EN	Set Volume upon Power-On (Zone 2)
+	NL	Volume instellen bij inschakelen (Zone 2)
+	DE	Lautstärke beim Einschalten einstellen (Zone 2)
+	FR	Régler le volume à l'allumage (Zone 2)
+	ES	Ajustar volumen al encender (Zone 2)
+	IT	Imposta volume all'accensione (Zone 2)
+
+PLUGIN_MARANTZDENONAVRMANAGER_SET_VOLUME_ON_POWER_Z2_DESC
+	EN	Automatically set receiver volume to a specific level when turning on Zone 2
+	NL	Stel het volume van de receiver automatisch in op een vast niveau bij inschakelen van Zone 2
+	DE	Lautstärke des Receivers beim Einschalten der Zone 2 automatisch auf einen festen Wert setzen
+	FR	Règle automatiquement le volume de l'ampli à un niveau défini lors de l'allumage de la Zone 2
+	ES	Ajusta automáticamente el volumen del receptor a un nivel específico al encender la Zona 2
+	IT	Imposta automaticamente il volume del sintoamplificatore a un livello specifico all'accensione della Zona 2
+
+PLUGIN_MARANTZDENONAVRMANAGER_POWER_VOLUME_Z2
+	EN	Power-On Volume Level (Zone 2)
+	NL	Inschakelvolume (Zone 2)
+	DE	Einschaltlautstärke (Zone 2)
+	FR	Niveau de volume à l'allumage (Zone 2)
+	ES	Nivel de volumen al encender (Zone 2)
+	IT	Livello volume all'accensione (Zone 2)
+
+PLUGIN_MARANTZDENONAVRMANAGER_POWER_VOLUME_Z2_DESC
+	EN	Initial volume level for Zone 2 (0-98, e.g. 30)
+	NL	Initieel volumeniveau voor Zone 2 (0-98, bijv. 30)
+	DE	Anfangslautstärke für Zone 2 (0-98, z. B. 30)
+	FR	Niveau de volume initial pour la Zone 2 (0-98, ex. 30)
+	ES	Nivel de volumen inicial para Zona 2 (0-98, ej. 30)
+	IT	Livello di volume iniziale per la Zone 2 (0-98, es. 30)
+
+PLUGIN_MARANTZDENONAVRMANAGER_PAUSE_ON_OFF_OR_SOURCE_Z2
+	EN	Auto-Pause Player on Power-Off / Source Change (Zone 2)
+	NL	Pauzeer speler bij uitschakelen of bronwijziging (Zone 2)
+	DE	Player bei Ausschalten oder Quellenwechsel pausieren (Zone 2)
+	FR	Mettre en pause à l'extinction ou au changement de source (Zone 2)
+	ES	Pausar reproductor al apagar o cambiar de fuente (Zona 2)
+	IT	Metti in pausa il lettore allo spegnimento o cambio sorgente (Zone 2)
+
+PLUGIN_MARANTZDENONAVRMANAGER_PAUSE_ON_OFF_OR_SOURCE_Z2_DESC
+	EN	Automatically pause Zone 2 Lyrion player if Zone 2 is powered off or switched to another input source (with 2-stage verification fail-safe)
+	NL	Pauzeer de Zone 2 Lyrion speler automatisch wanneer Zone 2 wordt uitgeschakeld of naar een andere bron schakelt (met fail-safe verificatie)
+	DE	Zone 2 Lyrion-Player automatisch pausieren, wenn Zone 2 ausgeschaltet oder auf eine andere Quelle umgeschaltet wird (mit Fail-Safe-Verifikation)
+	FR	Met automatiquement le lecteur Lyrion Zone 2 en pause si la Zone 2 s'éteint ou change de source (avec vérification sécurisée fail-safe)
+	ES	Pausa automáticamente el reproductor Lyrion de Zona 2 si la Zona 2 se apaga o cambia a otra fuente (con fail-safe de 2 fases)
+	IT	Mette automaticamente in pausa il lettore Lyrion di Zona 2 se la Zona 2 viene spenta o cambia sorgente (con fail-safe a due stadi)
+
+PLUGIN_MARANTZDENONAVRMANAGER_RESUME_ON_SOURCE_Z2
+	EN	Auto-Resume Player when Source is Selected (Zone 2)
+	NL	Hervat speler bij selecteren bron (Zone 2)
+	DE	Wiedergabe fortsetzen bei Quellenauswahl (Zone 2)
+	FR	Reprendre la lecture lors de la sélection de la source (Zone 2)
+	ES	Reanudar reproductor al seleccionar fuente (Zone 2)
+	IT	Riprendi la riproduzione alla selezione della sorgente (Zone 2)
+
+PLUGIN_MARANTZDENONAVRMANAGER_RESUME_ON_SOURCE_Z2_DESC
+	EN	Automatically resume paused Zone 2 Lyrion player when the Zone 2 receiver is switched back to its configured input source
+	NL	Hervat de gepauzeerde Zone 2 Lyrion speler automatisch zodra Zone 2 weer terugschakelt naar de ingestelde ingangsbron
+	DE	Pausierten Zone 2 Lyrion-Player automatisch fortsetzen, sobald Zone 2 wieder auf die konfigurierte Quelle umschaltet
+	FR	Reprend automatiquement la lecture sur le lecteur Lyrion Zone 2 dès que la Zone 2 revient à la source configurée
+	ES	Reanuda automáticamente el reproductor Lyrion de Zone 2 pausado cuando Zone 2 vuelve a la fuente configurada
+	IT	Riprende automaticamente il lettore Lyrion di Zone 2 in pausa non appena la Zone 2 torna alla sorgente configurata
+
+PLUGIN_MARANTZDENONAVRMANAGER_SYNC_VOLUME
+	EN	Bidirectional Volume Sync
+	NL	Tweeweg volumesynchronisatie
+	DE	Bidirektionale Lautstärkesynchronisation
+	FR	Synchronisation bidirectionnelle du volume
+	ES	Sincronización bidireccional de volumen
+	IT	Sincronizzazione bidirezionale del volume
+
+PLUGIN_MARANTZDENONAVRMANAGER_SYNC_VOLUME_DESC
+	EN	Sync volume from Marantz/Denon AVR back to Lyrion during playback (polls receiver only when playing songs)
+	NL	Synchroniseer volume van Marantz/Denon AVR terug naar Lyrion tijdens afspelen (pollt ontvanger alleen tijdens afspelen)
+	DE	Lautstärke von Marantz/Denon AVR zu Lyrion während der Wiedergabe synchronisieren (fragt Receiver nur während der Wiedergabe ab)
+	FR	Synchroniser le volume de l'ampli Marantz/Denon vers Lyrion pendant la lecture (interroge l'ampli uniquement pendant la lecture)
+	ES	Sincronizar el volumen del receptor Marantz/Denon a Lyrion durante la reproducción (sondea solo cuando reproduce)
+	IT	Sincronizza il volume dal sintoamplificatore Marantz/Denon a Lyrion durante la riproduzione (interroga solo durante la riproduzione)
+
+PLUGIN_MARANTZDENONAVRMANAGER_FORCE_VOLUME_CONTROL
+	EN	- Enable volume control for Fixed 100% players
+	NL	- Volumeregeling inschakelen voor spelers met vast volume (100%)
+	DE	- Lautstärkeregelung für Player mit festem Ausgang (100%) aktivieren
+	FR	- Activer le contrôle du volume pour les lecteurs à volume fixe (100 %)
+	ES	- Activar control de volumen para reproductores con salida fija al 100 %
+	IT	- Abilita il controllo del volume per i lettori con uscita fissa al 100%
+
+PLUGIN_MARANTZDENONAVRMANAGER_FORCE_VOLUME_CONTROL_DESC
+	EN	Forces LMS use_volume_control=1 on bound players whose output level is set to Fixed at 100%, so Material Skin and JiveLite display the volume slider to control the AVR without changing player Audio settings.
+	NL	Forceert LMS use_volume_control=1 voor gekoppelde spelers waarvan het uitgangsniveau op Vast op 100% staat, zodat Material Skin en JiveLite de volumeregelaar blijven tonen voor AVR-bediening zonder de audio-instellingen van de speler te wijzigen.
+	DE	Erzwingt LMS use_volume_control=1 für verknüpfte Player mit festem 100%-Ausgangspegel, sodass Material Skin und JiveLite den Lautstärkeregler zur AVR-Steuerung anzeigen, ohne die Player-Audioeinstellungen zu verändern.
+	FR	Force LMS use_volume_control=1 sur les lecteurs associés dont le niveau de sortie est fixe à 100 %, afin que Material Skin et JiveLite affichent le curseur de volume pour piloter l'ampli sans modifier les paramètres audio du lecteur.
+	ES	Fuerza LMS use_volume_control=1 en reproductores vinculados con nivel de salida fijo al 100 %, para que Material Skin y JiveLite muestren el control de volumen del receptor sin alterar la configuración de audio del reproductor.
+	IT	Forza LMS use_volume_control=1 sui lettori associati con livello di uscita fisso al 100%, in modo che Material Skin e JiveLite mostrino il controllo del volume per gestire il sintoamplificatore senza modificare le impostazioni audio del lettore.
+
+PLUGIN_MARANTZDENONAVRMANAGER_POLL_INTERVAL
+	EN	Polling Interval (seconds)
+	NL	Polling-interval (seconden)
+	DE	Abfrageintervall (Sekunden)
+	FR	Intervalle d'interrogation (secondes)
+	ES	Intervalo de sondeo (segundos)
+	IT	Intervallo di polling (secondi)
+
+PLUGIN_MARANTZDENONAVRMANAGER_POLL_INTERVAL_DESC
+	EN	How often to check receiver volume while playing (default: 2 seconds, range 1-10)
+	NL	Hoe vaak het volume van de ontvanger controleren tijdens afspelen (standaard: 2 seconden, bereik 1-10)
+	DE	Wie oft die Receiver-Lautstärke während der Wiedergabe abgefragt wird (Standard: 2 Sekunden, Bereich 1-10)
+	FR	Fréquence de vérification du volume de l'ampli pendant la lecture (défaut : 2 secondes, plage 1-10)
+	ES	Frecuencia de comprobación del volumen durante la reproducción (por defecto: 2 segundos, rango 1-10)
+	IT	Frequenza di controllo del volume dell'amplificatore durante la riproduzione (predefinito: 2 secondi, intervallo 1-10)
+
+PLUGIN_MARANTZDENONAVRMANAGER_SECTION_GENERAL
+	EN	General Network Settings
+	NL	Algemene Netwerkinstellingen
+	DE	Allgemeine Netzwerkeinstellungen
+	FR	Paramètres réseau généraux
+	ES	Ajustes generales de red
+	IT	Impostazioni generali di rete
+
+PLUGIN_MARANTZDENONAVRMANAGER_SECTION_MAIN_ZONE
+	EN	Main Zone (Zone 1)
+	NL	Hoofdzone (Zone 1)
+	DE	Hauptzone (Zone 1)
+	FR	Zone principale (Zone 1)
+	ES	Zona Principal (Zona 1)
+	IT	Zona Principale (Zona 1)
+
+PLUGIN_MARANTZDENONAVRMANAGER_SECTION_ZONE_2
+	EN	Zone 2
+	NL	Zone 2
+	DE	Zone 2
+	FR	Zone 2
+	ES	Zona 2
+	IT	Zona 2
+
+PLUGIN_MARANTZDENONAVRMANAGER_SECTION_POWER_INPUT
+	EN	Power & Input
+	NL	Power & Ingang
+	DE	Power & Eingang
+	FR	Alimentation & Entrée
+	ES	Alimentación y Entrada
+	IT	Alimentazione e Ingresso
+
+PLUGIN_MARANTZDENONAVRMANAGER_SECTION_MEDIA_BEHAVIOR
+	EN	Media Behavior
+	NL	Media-gedrag
+	DE	Medien-Verhalten
+	FR	Comportement média
+	ES	Comportamiento de medios
+	IT	Comportamento multimediale
+
+PLUGIN_MARANTZDENONAVRMANAGER_SECTION_VOLUME_SETTINGS
+	EN	Volume Settings
+	NL	Volumeinstellingen
+	DE	Lautstärkeeinstellungen
+	FR	Paramètres de volume
+	ES	Ajustes de volumen
+	IT	Impostazioni del volume
+
+PLUGIN_MARANTZDENONAVRMANAGER_POWER_ON_LABEL
+	EN	Auto Power On
+	NL	Automatisch inschakelen
+	DE	Automatisch einschalten
+	FR	Allumage automatique
+	ES	Encendido automático
+	IT	Accensione automatica
+
+PLUGIN_MARANTZDENONAVRMANAGER_SOURCE_LABEL
+	EN	Input Source
+	NL	Ingangsbron
+	DE	Eingangsquelle
+	FR	Source d'entrée
+	ES	Fuente de entrada
+	IT	Sorgente di ingresso
+
+PLUGIN_MARANTZDENONAVRMANAGER_PAUSE_LABEL
+	EN	Pause player on power off
+	NL	Pauzeer speler bij uitschakelen
+	DE	Player bei Ausschalten pausieren
+	FR	Mettre en pause à l'extinction
+	ES	Pausar reproductor al apagar
+	IT	Metti in pausa il lettore allo spegnimento
+
+PLUGIN_MARANTZDENONAVRMANAGER_RESUME_LABEL
+	EN	Resume player when selecting source
+	NL	Hervat speler bij selecteren bron
+	DE	Wiedergabe fortsetzen bei Quellenauswahl
+	FR	Reprendre la lecture lors de la sélection de la source
+	ES	Reanudar reproductor al seleccionar fuente
+	IT	Riprendi riproduzione alla selezione sorgente
+
+PLUGIN_MARANTZDENONAVRMANAGER_POWER_OFF_ON_STANDBY_LABEL
+	EN	Turn off zone immediately when player is powered off (standby)
+	NL	Schakel zone direct uit wanneer speler wordt uitgeschakeld (standby)
+	DE	Zone sofort ausschalten, wenn der Player ausgeschaltet wird (Standby)
+	FR	Éteindre la zone immédiatement lorsque le lecteur est éteint (veille)
+	ES	Apagar zona inmediatamente al apagar el reproductor (standby)
+	IT	Spegni la zona immediatamente allo spegnimento del lettore (standby)
+
+PLUGIN_MARANTZDENONAVRMANAGER_POWER_OFF_ON_STANDBY_DESC
+	EN	Immediately powers off this zone when the bound Lyrion player is turned off (standby), independent of the pause/stop inactivity delay. Safeguards abort power-off if the receiver input source was switched to another device (such as TV or console), and only powers off this zone so other active zones are not disturbed.
+	NL	Schakelt deze zone direct uit zodra de gekoppelde Lyrion-speler wordt uitgeschakeld (standby), onafhankelijk van de wachttijd bij pauze/stop. Beveiligingen breken uitschakelen af als de bron op de receiver is gewijzigd (bijv. tv of console), en schakelen alleen deze zone uit zodat andere zones actief blijven.
+	DE	Schaltet diese Zone sofort aus, sobald der gekoppelte Lyrion-Player ausgeschaltet wird (Standby), unabhängig von der Pause-/Stopp-Wartezeit. Schutzfunktionen brechen ab, wenn der Receiver auf eine andere Quelle (z. B. TV oder Konsole) umgeschaltet wurde, und schalten nur diese Zone aus.
+	FR	Éteint immédiatement cette zone lorsque le lecteur Lyrion associé est éteint (veille), indépendamment du délai d'inactivité en pause/arrêt. Les sécurités annulent l'extinction si une autre source (TV, console) est sélectionnée et n'éteignent que cette zone.
+	ES	Apaga inmediatamente esta zona cuando el reproductor Lyrion vinculado se apaga (standby), independientemente del tiempo de espera tras pausa/detención. Las protecciones cancelan el apagado si la fuente cambió a otro dispositivo (TV, consola) y solo apagan esta zona.
+	IT	Spegne immediatamente questa zona quando il lettore Lyrion associato viene spento (standby), indipendentemente dal ritardo di inattività in pausa/stop. Le protezioni annullano lo spegnimento se la sorgente è cambiata (es. TV o console) e spengono solo questa zona.
+
+PLUGIN_MARANTZDENONAVRMANAGER_POWER_OFF_ON_IDLE_LABEL
+	EN	Turn off zone after inactivity on player pause or stop
+	NL	Schakel zone uit na inactiviteit bij pauze of stop van speler
+	DE	Zone nach Inaktivität bei Player-Pause oder -Stopp ausschalten
+	FR	Éteindre la zone après inactivité lors de la pause ou l'arrêt du lecteur
+	ES	Apagar zona tras inactividad al pausar o detener el reproductor
+	IT	Spegni la zona dopo inattività in pausa o stop del lettore
+
+PLUGIN_MARANTZDENONAVRMANAGER_IDLE_TIMEOUT_LABEL
+	EN	- Inactivity delay before power off (minutes)
+	NL	- Wachttijd voor uitschakelen (minuten)
+	DE	- Wartezeit vor Ausschalten (Minuten)
+	FR	- Délai avant extinction (minutes)
+	ES	- Tiempo de espera antes de apagar (minutos)
+	IT	- Ritardo prima dello spegnimento (minuti)
+
+PLUGIN_MARANTZDENONAVRMANAGER_IDLE_TIMEOUT_DESC
+	EN	Automatically powers off this zone when the player remains paused or stopped (or when powered off if immediate standby off is disabled) for the configured time. Safeguards abort power-off if playback resumes, if the receiver input source was switched to another device, and only powers off this zone so other active zones are not disturbed.
+	NL	Schakelt deze zone automatisch uit wanneer de speler voor de ingestelde duur gepauzeerd of gestopt blijft (of uitgeschakeld als direct uitschakelen bij standby uit staat). Schakelt niet uit als de speler weer speelt, als de bron van de zone is gewijzigd (bijv. tv of console), en schakelt alleen deze zone uit zodat andere actieve zones ongestoord blijven spelen.
+	DE	Schaltet diese Zone automatisch aus, wenn der Player für die eingestellte Zeit pausiert oder gestoppt bleibt (oder ausgeschaltet wird, falls sofortiges Standby-Ausschalten deaktiviert ist). Bricht ab, wenn die Wiedergabe fortgesetzt wird oder die Quelle geändert wurde.
+	FR	Éteint automatiquement cette zone si le lecteur reste en pause ou arrêté (ou éteint si l'extinction immédiate en veille est désactivée) pendant la durée définie. Annule si la lecture reprend ou si une autre source est sélectionnée.
+	ES	Apaga automáticamente esta zona cuando el reproductor permanece pausado o detenido (o apagado si el apagado inmediato en espera está desactivado) durante el tiempo configurado. Cancela si se reanuda la reproducción o se cambia de fuente.
+	IT	Spegne automaticamente questa zona quando il lettore rimane in pausa o fermo (o spento se lo spegnimento immediato in standby è disattivato) per il tempo impostato. Annulla se la riproduzione riprende o la sorgente cambia.
+
+PLUGIN_MARANTZDENONAVRMANAGER_SET_VOLUME_LABEL
+	EN	Set volume upon power on
+	NL	Volume instellen bij inschakelen
+	DE	Lautstärke beim Einschalten einstellen
+	FR	Régler le volume à l'allumage
+	ES	Ajustar volumen al encender
+	IT	Imposta volume all'accensione
+
+PLUGIN_MARANTZDENONAVRMANAGER_POWER_VOLUME_LABEL
+	EN	- Power-on volume
+	NL	- Inschakelvolume
+	DE	- Einschaltlautstärke
+	FR	- Volume à l'allumage
+	ES	- Volumen al encender
+	IT	- Volume all'accensione
+
+PLUGIN_MARANTZDENONAVRMANAGER_SECTION_PLAYLIST_STARTUP
+	EN	Playlist on Receiver Startup
+	NL	Playlist bij Opstarten Marantz
+	DE	Playlist beim Einschalten des Receivers
+	FR	Playlist au démarrage de l'ampli
+	ES	Lista de reproducción al encender
+	IT	Playlist all'accensione del sintoamplificatore
+
+PLUGIN_MARANTZDENONAVRMANAGER_PLAY_PLAYLIST_ON_POWER
+	EN	Play playlist when Marantz turns on
+	NL	Speel een playlist uit de playlist map bij opstarten
+	DE	Playlist aus dem Playlist-Ordner beim Einschalten abspielen
+	FR	Jouer une playlist du dossier playlist à l'allumage
+	ES	Reproducir lista del directorio de listas al encender
+	IT	Riproduci playlist dalla cartella playlist all'accensione
+
+PLUGIN_MARANTZDENONAVRMANAGER_PLAYLIST_SELECT
+	EN	Select Playlist
+	NL	Kies Playlist
+	DE	Playlist auswählen
+	FR	Sélectionner la playlist
+	ES	Seleccionar lista
+	IT	Seleziona playlist
+
+PLUGIN_MARANTZDENONAVRMANAGER_PLAYLIST_DESC
+	EN	Select a playlist from your LMS playlist folder to play automatically when the receiver turns on.
+	NL	Selecteer een playlist uit de LMS playlist map die automatisch afgespeeld wordt zodra de Marantz inschakelt.
+	DE	Wählen Sie eine Playlist aus Ihrem LMS-Playlist-Ordner, die beim Einschalten automatisch gestartet wird.
+	FR	Sélectionnez une playlist de votre dossier LMS à lancer automatiquement lorsque l'ampli s'allume.
+	ES	Seleccione una lista de reproducción de su carpeta LMS para reproducir automáticamente cuando se encienda.
+	IT	Seleziona una playlist dalla cartella LMS da avviare automaticamente all'accensione del sintoamplificatore.
+
+PLUGIN_MARANTZDENONAVRMANAGER_UPDATE_PLAYLISTS
+	EN	Refresh Playlists
+	NL	Playlists vernieuwen
+	DE	Playlists aktualisieren
+	FR	Actualiser les playlists
+	ES	Actualizar listas
+	IT	Aggiorna playlist
+
+PLUGIN_MARANTZDENONAVRMANAGER_UPDATING_PLAYLISTS
+	EN	Updating playlists...
+	NL	Playlists worden opgehaald...
+	DE	Playlists werden aktualisiert...
+	FR	Actualisation des playlists...
+	ES	Actualizando listas...
+	IT	Aggiornamento playlist...
+
+PLUGIN_MARANTZDENONAVRMANAGER_PLAYLISTS_UPDATED
+	EN	Playlists updated successfully
+	NL	Playlists succesvol bijgewerkt
+	DE	Playlists erfolgreich aktualisiert
+	FR	Playlists mises à jour avec succès
+	ES	Listas actualizadas correctamente
+	IT	Playlist aggiornate con successo
+
+PLUGIN_MARANTZDENONAVRMANAGER_SHUFFLE_MODE
+	EN	Shuffle Mode
+	NL	Shuffle afspelen
+	DE	Zufallswiedergabe (Shuffle)
+	FR	Mode aléatoire (Shuffle)
+	ES	Modo aleatorio (Shuffle)
+	IT	Riproduzione casuale (Shuffle)
+
+PLUGIN_MARANTZDENONAVRMANAGER_SHUFFLE_OFF
+	EN	Off (Normal Order)
+	NL	Uit (Normale volgorde)
+	DE	Aus (Normale Reihenfolge)
+	FR	Désactivé (Ordre normal)
+	ES	Desactivado (Orden normal)
+	IT	Disattivato (Ordine normale)
+
+PLUGIN_MARANTZDENONAVRMANAGER_SHUFFLE_SONGS
+	EN	Shuffle Tracks / Songs
+	NL	Nummers shufflen (Shuffle)
+	DE	Titel zufällig wiedergeben
+	FR	Pistes aléatoires (Chansons)
+	ES	Canciones aleatorias
+	IT	Brani in ordine casuale
+
+PLUGIN_MARANTZDENONAVRMANAGER_PLAY_ONLY_IF_EMPTY
+	EN	Only start playlist if queue is empty
+	NL	Speel playlist alleen als de wachtrij leeg is
+	DE	Playlist nur starten, wenn Warteschlange leer ist
+	FR	Lancer la playlist uniquement si la file d'attente est vide
+	ES	Iniciar lista solo si la cola está vacía
+	IT	Avvia playlist solo se la coda è vuota
+
+PLUGIN_MARANTZDENONAVRMANAGER_PLAY_ONLY_IF_EMPTY_DESC
+	EN	Only load and play the playlist if the player has no tracks in its queue. Prevents interrupting an already active queue when the receiver turns on.
+	NL	Start de playlist alleen als er momenteel geen nummers in de wachtrij van de speler staan. Voorkomt dat een reeds actieve afspeellijst wordt onderbroken bij het inschakelen van de receiver.
+	DE	Startet die Playlist nur, wenn die Warteschlange aktuell leer ist. Verhindert das Unterbrechen einer aktiven Wiedergabe beim Einschalten des Receivers.
+	FR	Démarre la playlist uniquement si la file d'attente du lecteur est actuellement vide.
+	ES	Inicia la lista solo si la cola del reproductor está actualmente vacía.
+	IT	Avvia la playlist solo se la coda del lettore è attualmente vuota.
+
+PLUGIN_MARANTZDENONAVRMANAGER_NO_PLAYLISTS_FOUND
+	EN	-- No playlists found in playlist folder --
+	NL	-- Geen playlists gevonden in playlist map --
+	DE	-- Keine Playlists im Ordner gefunden --
+	FR	-- Aucune playlist trouvée dans le dossier --
+	ES	-- No se encontraron listas en la carpeta --
+	IT	-- Nessuna playlist trovata nella cartella --
+
+PLUGIN_MARANTZDENONAVRMANAGER_PLAYLIST_TYPE
+	EN	Playlist Type
+	NL	Type Playlist
+	DE	Playlist-Typ
+	FR	Type de playlist
+	ES	Tipo de lista de reproducción
+	IT	Tipo di playlist
+
+PLUGIN_MARANTZDENONAVRMANAGER_PLAYLIST_TYPE_DESC
+	EN	Choose between a standard M3U/LMS playlist file or a dynamic smart playlist managed by the Dynamic Playlists plugin (v4.7.1).
+	NL	Kies tussen een standaard M3U/LMS afspeellijstbestand of een dynamic smart playlist via de Dynamic Playlists plugin (v4.7.1).
+	DE	Wählen Sie zwischen einer Standard-M3U/LMS-Playlist oder einer dynamischen Smart-Playlist über das Dynamic Playlists Plugin (v4.7.1).
+	FR	Choisissez entre une playlist standard M3U/LMS ou une playlist dynamique intelligente via le plugin Dynamic Playlists (v4.7.1).
+	ES	Elija entre una lista de reproducción estándar M3U/LMS o una lista dinámica inteligente mediante el plugin Dynamic Playlists (v4.7.1).
+	IT	Scegli tra una playlist standard M3U/LMS o una playlist dinamica intelligente tramite il plugin Dynamic Playlists (v4.7.1).
+
+PLUGIN_MARANTZDENONAVRMANAGER_PLAYLIST_TYPE_STANDARD
+	EN	Standard Playlist (M3U / PLS / LMS Library)
+	NL	Standaard Playlist (M3U / PLS / LMS Bibliotheek)
+	DE	Standard-Playlist (M3U / PLS / LMS-Bibliothek)
+	FR	Playlist standard (M3U / PLS / Bibliothèque LMS)
+	ES	Lista estándar (M3U / PLS / Biblioteca LMS)
+	IT	Playlist standard (M3U / PLS / Libreria LMS)
+
+PLUGIN_MARANTZDENONAVRMANAGER_PLAYLIST_TYPE_DYNAMIC
+	EN	Dynamic Playlist
+	NL	Dynamic Playlist
+	DE	Dynamic Playlist
+	FR	Playlist dynamique
+	ES	Lista dinámica
+	IT	Playlist dinamica
+
+PLUGIN_MARANTZDENONAVRMANAGER_DYNAMIC_PLAYLIST_SELECT
+	EN	Select Dynamic Playlist
+	NL	Kies Dynamic Playlist
+	DE	Dynamic Playlist auswählen
+	FR	Sélectionner la playlist dynamique
+	ES	Seleccionar lista dinámica
+	IT	Seleziona playlist dinamica
+
+PLUGIN_MARANTZDENONAVRMANAGER_DYNAMIC_PLAYLIST_DESC
+	EN	Select a dynamic playlist from the Dynamic Playlists plugin (v4.7.1). Songs will be automatically fed to the queue based on smart criteria.
+	NL	Selecteer een dynamic playlist uit de Dynamic Playlists plugin (v4.7.1). Nummers worden continu en automatisch aan de wachtrij toegevoegd op basis van slimme criteria.
+	DE	Wählen Sie eine Dynamic Playlist aus dem Dynamic Playlists Plugin (v4.7.1). Titel werden kontinuierlich anhand intelligenter Kriterien hinzugefügt.
+	FR	Sélectionnez une playlist dynamique du plugin Dynamic Playlists (v4.7.1). Les morceaux sont ajoutés en continu selon des critères intelligents.
+	ES	Seleccione una lista dinámica del plugin Dynamic Playlists (v4.7.1). Las canciones se añaden continuamente según criterios inteligentes.
+	IT	Seleziona una playlist dinamica dal plugin Dynamic Playlists (v4.7.1). I brani vengono aggiunti continuamente in base a criteri intelligenti.
+
+PLUGIN_MARANTZDENONAVRMANAGER_UPDATE_DYNAMIC_PLAYLISTS
+	EN	Refresh Dynamic Playlists
+	NL	Dynamic Playlists vernieuwen
+	DE	Dynamic Playlists aktualisieren
+	FR	Actualiser les playlists dynamiques
+	ES	Actualizar listas dinámicas
+	IT	Aggiorna playlist dinamiche
+
+PLUGIN_MARANTZDENONAVRMANAGER_DYNAMIC_PLAYLISTS_UPDATED
+	EN	Dynamic playlists updated
+	NL	Dynamic playlists bijgewerkt
+	DE	Dynamic Playlists aktualisiert
+	FR	Playlists dynamiques mises à jour
+	ES	Listas dinámicas actualizadas
+	IT	Playlist dinamiche aggiornate
+
+PLUGIN_MARANTZDENONAVRMANAGER_NO_DYNAMIC_PLAYLISTS_FOUND
+	EN	-- No dynamic playlists found in Dynamic Playlists (v4.7.1) --
+	NL	-- Geen dynamic playlists gevonden in Dynamic Playlists (v4.7.1) --
+	DE	-- Keine Dynamic Playlists in v4.7.1 gefunden --
+	FR	-- Aucune playlist dynamique trouvée dans v4.7.1 --
+	ES	-- No se encontraron listas dinámicas en v4.7.1 --
+	IT	-- Nessuna playlist dinamica trovata in v4.7.1 --
+
+PLUGIN_MARANTZDENONAVRMANAGER_DPL_PLUGIN_ACTIVE
+	EN	Dynamic Playlists (v4.7.1) Active
+	NL	Dynamic Playlists (v4.7.1) Actief
+	DE	Dynamic Playlists (v4.7.1) Aktiv
+	FR	Dynamic Playlists (v4.7.1) Actif
+	ES	Dynamic Playlists (v4.7.1) Activo
+	IT	Dynamic Playlists (v4.7.1) Attivo
+
+PLUGIN_MARANTZDENONAVRMANAGER_SECTION_SOUND_MODE
+	EN	Sound Mode on Receiver Startup
+	NL	Geluidsmodus bij Opstarten (Sound Mode)
+	DE	Klangmodus beim Einschalten (Sound Mode)
+	FR	Mode sonore au démarrage de l'ampli
+	ES	Modo de sonido al encender
+	IT	Modalità audio all'accensione
+
+PLUGIN_MARANTZDENONAVRMANAGER_SET_SOUND_MODE_ON_POWER_Z1
+	EN	Set sound mode upon power-on (Main Zone)
+	NL	Geluidsmodus instellen bij inschakelen (Hoofdzone)
+	DE	Klangmodus beim Einschalten einstellen (Hauptzone)
+	FR	Régler le mode sonore à l'allumage (Zone principale)
+	ES	Ajustar modo de sonido al encender (Zona principal)
+	IT	Imposta modalità audio all'accensione (Zona principale)
+
+PLUGIN_MARANTZDENONAVRMANAGER_SET_SOUND_MODE_ON_POWER_Z1_DESC
+	EN	Automatically set receiver to a specific sound mode (Stereo, Direct, Pure Direct, Multi Ch Stereo, etc.) when Main Zone turns on.
+	NL	Schakel de Marantz automatisch naar een specifieke geluidsmodus (Stereo, Direct, Pure Direct, Multi Ch Stereo, etc.) bij het inschakelen van de Hoofdzone.
+	DE	Schaltet den Receiver beim Einschalten der Hauptzone automatisch in einen bestimmten Klangmodus (Stereo, Direct, Pure Direct, Multi Ch Stereo usw.).
+	FR	Règle automatiquement l'ampli sur un mode sonore spécifique (Stereo, Direct, Pure Direct, Multi Ch Stereo, etc.) lors de l'allumage.
+	ES	Ajusta automáticamente el receptor a un modo de sonido específico (Stereo, Direct, Pure Direct, Multi Ch Stereo, etc.) al encender.
+	IT	Imposta automaticamente il sintoamplificatore su una modalità audio specifica (Stereo, Direct, Pure Direct, Multi Ch Stereo, ecc.) all'accensione.
+
+PLUGIN_MARANTZDENONAVRMANAGER_SOUND_MODE_Z1
+	EN	Sound Mode (Main Zone)
+	NL	Geluidsmodus (Hoofdzone)
+	DE	Klangmodus (Hauptzone)
+	FR	Mode sonore (Zone principale)
+	ES	Modo de sonido (Zona principal)
+	IT	Modalità audio (Zona principale)
+
+PLUGIN_MARANTZDENONAVRMANAGER_SOUND_MODE_Z1_DESC
+	EN	Choose the desired audio listening mode for music playback (Stereo, Pure Direct, Multi Ch Stereo, etc.). Click 'Read Modes & Capabilities' to fetch the current sound mode and Dirac/Audyssey features from your receiver.
+	NL	Kies de gewenste audiomodus voor muziekweergave (Stereo, Pure Direct, Multi Ch Stereo, etc.). Klik op 'Lees modi & functies uit' om de huidige geluidsmodus en Dirac/Audyssey-mogelijkheden van uw receiver op te halen.
+	DE	Wählen Sie den gewünschten Klangmodus für die Musikwiedergabe (Stereo, Pure Direct, Multi Ch Stereo usw.). Klicken Sie auf 'Modi & Funktionen auslesen', um den aktuellen Klangmodus sowie Dirac/Audyssey abzurufen.
+	FR	Choisissez le mode audio souhaité pour l'écoute musicale (Stereo, Pure Direct, Multi Ch Stereo, etc.). Cliquez sur 'Lire modes et fonctions' pour récupérer le mode actif et les options Dirac/Audyssey de l'ampli.
+	ES	Elija el modo de audio deseado para la música (Stereo, Pure Direct, Multi Ch Stereo, etc.). Haga clic en 'Leer modos y funciones' para obtener el modo actual y las funciones Dirac/Audyssey del receptor.
+	IT	Scegli la modalità audio desiderata per la riproduzione musicale (Stereo, Pure Direct, Multi Ch Stereo, ecc.). Fai clic su 'Leggi modalità e funzioni' per leggere modalità attiva e funzioni Dirac/Audyssey del ricevitore.
+
+PLUGIN_MARANTZDENONAVRMANAGER_DETECT_RECEIVER
+	EN	Read Modes & Capabilities
+	NL	Lees modi & functies uit
+	DE	Modi & Funktionen auslesen
+	FR	Lire modes et fonctions
+	ES	Leer modos y funciones
+	IT	Leggi modalità e funzioni
+
+PLUGIN_MARANTZDENONAVRMANAGER_DETECTING_RECEIVER
+	EN	Reading modes & capabilities...
+	NL	Modi & functies uitlezen...
+	DE	Lese Modi & Funktionen...
+	FR	Lecture des modes et fonctions...
+	ES	Leyendo modos y funciones...
+	IT	Lettura modalità e funzioni...
+
+PLUGIN_MARANTZDENONAVRMANAGER_RECEIVER_NOT_REACHABLE
+	EN	Receiver not reachable at configured IP
+	NL	Receiver niet bereikbaar op geconfigureerd IP-adres
+	DE	Receiver unter konfigurierter IP nicht erreichbar
+	FR	Ampli injoignable à l'adresse IP configurée
+	ES	Receptor no alcanzable en la IP configurada
+	IT	Sintoamplificatore non raggiungibile all'IP configurato
+
+PLUGIN_MARANTZDENONAVRMANAGER_SOUND_MODE_KEEP_CURRENT
+	EN	Do not change (Keep receiver current mode)
+	NL	Niet wijzigen (Huidige geluidsmodus behouden)
+	DE	Nicht ändern (Aktuellen Modus beibehalten)
+	FR	Ne pas modifier (Conserver le mode actuel)
+	ES	No cambiar (Mantener modo actual)
+	IT	Non modificare (Mantieni modalità attuale)
+
+PLUGIN_MARANTZDENONAVRMANAGER_SECTION_ROOM_PRESET
+	EN	Dirac & Audyssey Preset on Startup
+	NL	Dirac & Audyssey Kalibratie Preset bij Opstarten
+	DE	Dirac & Audyssey Voreinstellung beim Einschalten
+	FR	Préréglage Dirac & Audyssey au démarrage
+	ES	Ajuste preestablecido Dirac y Audyssey al encender
+	IT	Predefinito Dirac e Audyssey all'accensione
+
+PLUGIN_MARANTZDENONAVRMANAGER_SET_ROOM_PRESET_ON_POWER_Z1
+	EN	Set Dirac / Audyssey preset upon power-on (Main Zone)
+	NL	Dirac of Audyssey preset instellen bij inschakelen (Hoofdzone)
+	DE	Dirac / Audyssey Voreinstellung beim Einschalten aktivieren (Hauptzone)
+	FR	Régler le préréglage Dirac / Audyssey à l'allumage (Zone principale)
+	ES	Ajustar preajuste Dirac / Audyssey al encender (Zona principal)
+	IT	Imposta predefinito Dirac / Audyssey all'accensione (Zona principale)
+
+PLUGIN_MARANTZDENONAVRMANAGER_SET_ROOM_PRESET_ON_POWER_Z1_DESC
+	EN	Automatically enforce a specific Dirac Live slot (Slot 1, Slot 2, Slot 3), Speaker Preset (Preset 1 / Preset 2), or Audyssey MultEQ curve when Main Zone turns on.
+	NL	Schakel de Marantz automatisch naar een specifieke Dirac Live slot (Slot 1, 2, 3), Speaker Preset (Preset 1 / 2) of Audyssey MultEQ curve bij het inschakelen van de Hoofdzone.
+	DE	Schaltet den Receiver beim Einschalten der Hauptzone automatisch in einen bestimmten Dirac Live Slot (Slot 1, 2, 3), Speaker Preset (Preset 1 / 2) oder eine Audyssey MultEQ Kurve.
+	FR	Règle automatiquement l'ampli sur un emplacement Dirac Live (Slot 1, 2, 3), un préréglage d'enceintes (Preset 1 / 2) ou une courbe Audyssey MultEQ lors de l'allumage.
+	ES	Ajusta automáticamente el receptor a una ranura Dirac Live (Slot 1, 2, 3), ajuste de altavoces (Preset 1 / 2) o curva Audyssey MultEQ al encender.
+	IT	Imposta automaticamente il sintoamplificatore su uno slot Dirac Live (Slot 1, 2, 3), un predefinito altoparlanti (Preset 1 / 2) o una curva Audyssey MultEQ all'accensione.
+
+PLUGIN_MARANTZDENONAVRMANAGER_ROOM_PRESET_Z1
+	EN	Dirac / Audyssey Preset (Main Zone)
+	NL	Dirac / Audyssey Preset (Hoofdzone)
+	DE	Dirac / Audyssey Voreinstellung (Hauptzone)
+	FR	Préréglage Dirac / Audyssey (Zone principale)
+	ES	Preajuste Dirac / Audyssey (Zona principal)
+	IT	Predefinito Dirac / Audyssey (Zona principale)
+
+PLUGIN_MARANTZDENONAVRMANAGER_ROOM_PRESET_Z1_DESC
+	EN	Select the desired room calibration preset (Speaker Preset 1, Speaker Preset 2, Dirac Slot 1-3, Audyssey Reference, Flat, etc.) for music listening.
+	NL	Selecteer de gewenste kamerkalibratie preset (Speaker Preset 1, Speaker Preset 2, Dirac Slot 1-3, Audyssey Reference, Flat, etc.) voor muziekweergave.
+	DE	Wählen Sie die gewünschte Raumkalibrierungs-Voreinstellung (Speaker Preset 1, Speaker Preset 2, Dirac Slot 1-3, Audyssey Reference, Flat usw.).
+	FR	Sélectionnez le préréglage de calibration acoustique souhaité (Speaker Preset 1, Speaker Preset 2, Dirac Slot 1-3, Audyssey Reference, Flat, etc.).
+	ES	Seleccione el ajuste de calibración de sala deseado (Speaker Preset 1, Speaker Preset 2, Dirac Slot 1-3, Audyssey Reference, Flat, etc.).
+	IT	Seleziona il predefinito di calibrazione ambientale desiderato (Speaker Preset 1, Speaker Preset 2, Dirac Slot 1-3, Audyssey Reference, Flat, ecc.).
+
+PLUGIN_MARANTZDENONAVRMANAGER_ROOM_PRESET_KEEP_CURRENT
+	EN	Do not change (Keep receiver current preset)
+	NL	Niet wijzigen (Huidige preset behouden)
+	DE	Nicht ändern (Aktuelle Voreinstellung beibehalten)
+	FR	Ne pas modifier (Conserver le préréglage actuel)
+	ES	No cambiar (Mantener ajuste actual)
+	IT	Non modificare (Mantieni predefinito attuale)
+
+PLUGIN_MARANTZDENONAVRMANAGER_ENTER_ROOM_PRESET_MANUALLY
+	EN	Enter custom command manually (e.g. SPPR 1 or PSDIRAC 1)...
+	NL	Handmatig aangepast commando invoeren (bijv. SPPR 1 of PSDIRAC 1)...
+	DE	Benutzerdefiniertes Befehl manuell eingeben (z. B. SPPR 1 oder PSDIRAC 1)...
+	FR	Saisir une commande personnalisée manuellement (ex. SPPR 1 ou PSDIRAC 1)...
+	ES	Ingresar comando personalizado manualmente (ej. SPPR 1 o PSDIRAC 1)...
+	IT	Inserisci comando personalizzato manualmente (es. SPPR 1 o PSDIRAC 1)...
+
+
+
+
+
+
+PLUGIN_MARANTZDENONAVRMANAGER_TAB_RECEIVER_1
+	EN	Receiver 1 (Primary)
+	NL	Receiver 1 (Primair)
+	DE	Receiver 1 (Primär)
+	FR	Ampli 1 (Principal)
+	ES	Receptor 1 (Principal)
+	IT	Sintoamplificatore 1 (Principale)
+
+PLUGIN_MARANTZDENONAVRMANAGER_TAB_RECEIVER_2
+	EN	Receiver 2 (Secondary)
+	NL	Receiver 2 (Secundair)
+	DE	Receiver 2 (Sekundär)
+	FR	Ampli 2 (Secondaire)
+	ES	Receptor 2 (Secundario)
+	IT	Sintoamplificatore 2 (Secondario)
+
+PLUGIN_MARANTZDENONAVRMANAGER_RECEIVER_2_ENABLE
+	EN	Enable Receiver 2
+	NL	Receiver 2 inschakelen
+	DE	Receiver 2 aktivieren
+	FR	Activer le récepteur 2
+	ES	Habilitar receptor 2
+	IT	Abilita sintoamplificatore 2
+
+PLUGIN_MARANTZDENONAVRMANAGER_RECEIVER_2_ENABLE_DESC
+	EN	Enable independent HTTP control and volume sync for a second Marantz / Denon receiver
+	NL	Schakel onafhankelijke HTTP-bediening en volumensynchronisatie in voor een 2e Marantz / Denon receiver
+	DE	Unabhängige HTTP-Steuerung und Lautstärke-Synchronisation für einen zweiten Marantz / Denon Receiver aktivieren
+	FR	Activez le contrôle HTTP indépendant et la synchronisation du volume pour un deuxième ampli Marantz / Denon
+	ES	Habilite el control HTTP independiente y sincronización de volumen para un segundo receptor Marantz / Denon
+	IT	Abilita il controllo HTTP indipendente e la sincronizzazione del volume per un secondo sintoamplificatore Marantz / Denon
+
+PLUGIN_MARANTZDENONAVRMANAGER_R2_SECTION_GENERAL
+	EN	Receiver 2: General Network Settings
+	NL	Receiver 2: Algemene Netwerkinstellingen
+	DE	Receiver 2: Allgemeine Netzwerkeinstellungen
+	FR	Ampli 2 : Paramètres réseau généraux
+	ES	Receptor 2: Configuración general de red
+	IT	Sintoamplificatore 2: Impostazioni di rete generali
+
+PLUGIN_MARANTZDENONAVRMANAGER_R2_SECTION_MAIN_ZONE
+	EN	Receiver 2: Main Zone (Zone 1)
+	NL	Receiver 2: Hoofdzone (Zone 1)
+	DE	Receiver 2: Hauptzone (Zone 1)
+	FR	Ampli 2 : Zone principale (Zone 1)
+	ES	Receptor 2: Zona principal (Zona 1)
+	IT	Sintoamplificatore 2: Zona principale (Zona 1)
+
+PLUGIN_MARANTZDENONAVRMANAGER_R2_SECTION_ZONE_2
+	EN	Receiver 2: Zone 2
+	NL	Receiver 2: Zone 2
+	DE	Receiver 2: Zone 2
+	FR	Ampli 2 : Zone 2
+	ES	Receptor 2: Zona 2
+	IT	Sintoamplificatore 2: Zona 2
+
+PLUGIN_MARANTZDENONAVRMANAGER_R2_IP_DESC
+	EN	Example: 192.168.1.101 (IP of your 2nd receiver)
+	NL	Bijvoorbeeld: 192.168.1.101 (IP-adres van uw 2e receiver)
+	DE	Zum Beispiel: 192.168.1.101 (IP-Adresse Ihres 2. Receivers)
+	FR	Exemple : 192.168.1.101 (Adresse IP de votre 2ème ampli)
+	ES	Ejemplo: 192.168.1.101 (IP de su segundo receptor)
+	IT	Esempio: 192.168.1.101 (IP del tuo secondo sintoamplificatore)
+
+PLUGIN_MARANTZDENONAVRMANAGER_R2_PORT_DESC
+	EN	Default: 8080 (or 80 for older pre-HEOS AVRs)
+	NL	Standaard: 8080 (of 80 voor oudere pre-HEOS AVR's)
+	DE	Standard: 8080 (oder 80 für ältere Vor-HEOS-AVR)
+	FR	Défaut : 8080 (ou 80 pour les anciens modèles pré-HEOS)
+	ES	Por defecto: 8080 (u 80 para modelos antiguos sin HEOS)
+	IT	Predefinito: 8080 (o 80 per i vecchi modelli pre-HEOS)
+
+PLUGIN_MARANTZDENONAVRMANAGER_R2_MAC_Z1_DESC
+	EN	MAC address of the player dedicated to Receiver 2 Main Zone
+	NL	MAC-adres van de speler gekoppeld aan de Hoofdzone van Receiver 2
+	DE	MAC-Adresse des Players für die Hauptzone von Receiver 2
+	FR	Adresse MAC du lecteur dédié à la zone principale de l'ampli 2
+	ES	Dirección MAC del reproductor dedicado a la zona principal del receptor 2
+	IT	Indirizzo MAC del lettore dedicato alla zona principale del secondo sintoamplificatore
+
+PLUGIN_MARANTZDENONAVRMANAGER_R2_MAC_Z2_DESC
+	EN	MAC address of the player dedicated to Receiver 2 Zone 2
+	NL	MAC-adres van de speler gekoppeld aan Zone 2 van Receiver 2
+	DE	MAC-Adresse des Players für Zone 2 von Receiver 2
+	FR	Adresse MAC du lecteur dédié à la zone 2 de l'ampli 2
+	ES	Dirección MAC del reproductor dedicado a la zona 2 del receptor 2
+	IT	Indirizzo MAC del lettore dedicato alla zona 2 del secondo sintoamplificatore
+
+PLUGIN_MARANTZDENONAVRMANAGER_DETECT_RECEIVER_R2
+	EN	Read Modes & Capabilities (R2)
+	NL	Lees modi & functies uit (R2)
+	DE	Modi & Funktionen auslesen (R2)
+	FR	Lire modes et fonctions (R2)
+	ES	Leer modos y funciones (R2)
+	IT	Leggi modalità e funzioni (R2)
+
+PLUGIN_MARANTZDENONAVRMANAGER_RECEIVER_2_DISABLED_NOTE
+	EN	Receiver 2 is currently disabled. Check the box above to activate control for a second receiver.
+	NL	Receiver 2 is momenteel uitgeschakeld. Vink bovenstaande optie aan om een tweede receiver toe te voegen.
+	DE	Receiver 2 ist derzeit deaktiviert. Aktivieren Sie die Option oben, um einen zweiten Receiver hinzuzufügen.
+	FR	L'ampli 2 est actuellement désactivé. Cochez l'option ci-dessus pour ajouter un deuxième ampli.
+	ES	El receptor 2 está actualmente desactivado. Marque la casilla superior para activar el segundo receptor.
+	IT	Il secondo sintoamplificatore è disabilitato. Spunta la casella sopra per attivare un secondo sintoamplificatore.
+
+PLUGIN_MARANTZDENONAVRMANAGER_STANDBY_POLL_INTERVAL
+	EN	Standby / idle poll interval (seconds)
+	NL	Stand-by / inactief poll-interval (seconden)
+	DE	Standby- / Leerlauf-Abfrageintervall (Sekunden)
+	FR	Intervalle d'interrogation en veille (secondes)
+	ES	Intervalo de sondeo en espera (segundos)
+	IT	Intervallo di polling in standby (secondi)
+
+PLUGIN_MARANTZDENONAVRMANAGER_STANDBY_POLL_INTERVAL_DESC
+	EN	Slows HTTP polling when the receiver is in Standby and idle (5-60s, default 15s; 0 disables adaptive backoff).
+	NL	Vertraagt HTTP-polling wanneer de receiver in stand-by staat en inactief is (5-60s, standaard 15s; 0 schakelt vertraging uit).
+	DE	Verlangsamt das HTTP-Polling im Standby- und Leerlaufbetrieb (5-60s, Standard 15s; 0 deaktiviert die Anpassung).
+	FR	Ralentit l'interrogation HTTP lorsque l'ampli est en veille et inactif (5-60s, défaut 15s ; 0 désactive l'ajustement).
+	ES	Ralentiza el sondeo HTTP cuando el receptor está en espera e inactivo (5-60s, por defecto 15s; 0 desactiva la pausa adaptativa).
+	IT	Rallenta il polling HTTP quando il sintoamplificatore è in standby e inattivo (5-60s, predefinito 15s; 0 disattiva l'adattamento).
+
+PLUGIN_MARANTZDENONAVRMANAGER_TELNET_ENABLED
+	EN	Enable Telnet push mode (TCP port 23)
+	NL	Telnet push-modus inschakelen (TCP-poort 23)
+	DE	Telnet-Push-Modus aktivieren (TCP-Port 23)
+	FR	Activer le mode push Telnet (port TCP 23)
+	ES	Habilitar modo push Telnet (puerto TCP 23)
+	IT	Abilita modalità push Telnet (porta TCP 23)
+
+PLUGIN_MARANTZDENONAVRMANAGER_TELNET_ENABLED_DESC
+	EN	Optional persistent TCP connection for instant AVR updates and low-latency command dispatch, with automatic HTTP fallback.
+	NL	Optionele persistente TCP-verbinding voor directe AVR-updates en snelle commando-verzending, met automatische HTTP-terugval.
+	DE	Optionale dauerhafte TCP-Verbindung für sofortige AVR-Updates und verzögerungsarme Befehlsübertragung, mit automatischem HTTP-Fallback.
+	FR	Connexion TCP persistante optionnelle pour des mises à jour AVR instantanées et l'envoi rapide des commandes, avec repli HTTP automatique.
+	ES	Conexión TCP persistente opcional para actualizaciones AVR instantáneas y envío rápido de comandos, con respaldo HTTP automático.
+	IT	Connessione TCP persistente opzionale per aggiornamenti AVR istantanei e invio rapido dei comandi, con fallback HTTP automatico.
+
+PLUGIN_MARANTZDENONAVRMANAGER_TELNET_PORT
+	EN	Telnet port
+	NL	Telnet-poort
+	DE	Telnet-Port
+	FR	Port Telnet
+	ES	Puerto Telnet
+	IT	Porta Telnet
+
+PLUGIN_MARANTZDENONAVRMANAGER_TELNET_PORT_DESC
+	EN	Default: 23 (Denon / Marantz serial-over-IP port)
+	NL	Standaard: 23 (Denon / Marantz serial-over-IP poort)
+	DE	Standard: 23 (Denon / Marantz Serial-over-IP Port)
+	FR	Défaut : 23 (port série sur IP Denon / Marantz)
+	ES	Por defecto: 23 (puerto serie sobre IP Denon / Marantz)
+	IT	Predefinito: 23 (porta serial-over-IP Denon / Marantz)
+
+PLUGIN_MARANTZDENONAVRMANAGER_RECEIVER_2_ACTIVATION
+	EN	Receiver 2 Activation
+	NL	Receiver 2 Activatie
+	DE	Receiver 2 Aktivierung
+	FR	Activation de l'ampli 2
+	ES	Activación del receptor 2
+	IT	Attivazione sintoamplificatore 2
+
+PLUGIN_MARANTZDENONAVRMANAGER_RECEIVER_DETECTED
+	EN	detected (Active mode:
+	NL	gedetecteerd (Actieve modus:
+	DE	erkannt (Aktiver Modus:
+	FR	détecté (Mode actif :
+	ES	detectado (Modo activo:
+	IT	rilevato (Modalità attiva:
+
+PLUGIN_MARANTZDENONAVRMANAGER_DETECTED_SUFFIX
+	EN	Detected
+	NL	Gedetecteerd
+	DE	Erkannt
+	FR	Détecté
+	ES	Detectado
+	IT	Rilevato
+
+PLUGIN_MARANTZDENONAVRMANAGER_SAVED_SUFFIX
+	EN	Saved
+	NL	Opgeslagen
+	DE	Gespeichert
+	FR	Enregistré
+	ES	Guardado
+	IT	Salvato
+
+PLUGIN_MARANTZDENONAVRMANAGER_CUSTOM_SUFFIX
+	EN	Custom
+	NL	Aangepast
+	DE	Benutzerdefiniert
+	FR	Personnalisé
+	ES	Personalizado
+	IT	Personalizzato
+
+PLUGIN_MARANTZDENONAVRMANAGER_ROOM_PRESET_PLACEHOLDER
+	EN	e.g. SPPR 1 or PSDIRAC 1
+	NL	Bijv. SPPR 1 of PSDIRAC 1
+	DE	z. B. SPPR 1 oder PSDIRAC 1
+	FR	ex. SPPR 1 ou PSDIRAC 1
+	ES	p. ej. SPPR 1 o PSDIRAC 1
+	IT	es. SPPR 1 o PSDIRAC 1
+
+PLUGIN_MARANTZDENONAVRMANAGER_DYNAMIC_PL_PLACEHOLDER
+	EN	e.g. topliedjes
+	NL	Bijv. topliedjes
+	DE	z. B. topliedjes
+	FR	ex. topliedjes
+	ES	p. ej. topliedjes
+	IT	es. topliedjes
+
+PLUGIN_MARANTZDENONAVRMANAGER_POWER_VOLUME_DESC
+	EN	Initial volume level upon power-on (0-98, shown with relative dB equivalent where 80 = 0 dB).
+	NL	Initieel volumeniveau bij inschakelen (0-98, weergegeven met relatieve dB-waarde waarbij 80 = 0 dB).
+	DE	Anfangslautstärke beim Einschalten (0-98, angezeigt mit relativem dB-Wert, wobei 80 = 0 dB).
+	FR	Niveau de volume initial à l'allumage (0-98, affiché avec équivalent dB relatif où 80 = 0 dB).
+	ES	Nivel de volumen inicial al encender (0-98, mostrado con su equivalente relativo en dB donde 80 = 0 dB).
+	IT	Livello di volume iniziale all'accensione (0-98, mostrato con equivalente dB relativo dove 80 = 0 dB).
+
+PLUGIN_MARANTZDENONAVRMANAGER_MAX_VOLUME_LABEL
+	EN	Maximum volume limit
+	NL	Maximum volume limiet
+	DE	Maximale Lautstärkebegrenzung
+	FR	Limite de volume maximum
+	ES	Límite de volumen máximo
+	IT	Limite di volume massimo
+
+PLUGIN_MARANTZDENONAVRMANAGER_MAX_VOLUME_DESC
+	EN	Safety ceiling for this zone (0-98 / -80 dB to +18 dB). Prevents LMS volume changes and power-on volume from exceeding this level.
+	NL	Veiligheidsplafond voor deze zone (0-98 / -80 dB t/m +18 dB). Voorkomt dat LMS-volumewijzigingen en het inschakelvolume dit niveau overschrijden.
+	DE	Sicherheitsgrenze für diese Zone (0-98 / -80 dB bis +18 dB). Verhindert, dass LMS-Lautstärkeänderungen und Einschaltlautstärke diesen Wert überschreiten.
+	FR	Plafond de sécurité pour cette zone (0-98 / -80 dB à +18 dB). Empêche les changements de volume LMS et le volume d'allumage de dépasser ce niveau.
+	ES	Límite de seguridad para esta zona (0-98 / -80 dB a +18 dB). Evita que los cambios de volumen de LMS y el volumen de encendido superen este nivel.
+	IT	Limite di sicurezza per questa zona (0-98 / -80 dB a +18 dB). Impedisce alle modifiche del volume LMS e al volume di accensione di superare questo livello.
+
+PLUGIN_MARANTZDENONAVRMANAGER_MAX_VOLUME_CLAMP_NOTE
+	EN	Clamped to max volume
+	NL	Begrensd tot max volume
+	DE	Auf Max-Lautstärke begrenzt
+	FR	Limité au volume max
+	ES	Limitado al volumen máx
+	IT	Limitato al volume max
+
+PLUGIN_MARANTZDENONAVRMANAGER_QUICK_SELECT_LABEL
+	EN	Smart Select / Quick Select preset
+	NL	Smart Select / Quick Select voorkeuze
+	DE	Smart Select / Quick Select Preset
+	FR	Préréglage Smart Select / Quick Select
+	ES	Preajuste Smart Select / Quick Select
+	IT	Preset Smart Select / Quick Select
+
+PLUGIN_MARANTZDENONAVRMANAGER_QUICK_SELECT_NONE
+	EN	Disabled (use Input Source above)
+	NL	Uitgeschakeld (gebruik Ingangsbron hierboven)
+	DE	Deaktiviert (Eingangsquelle oben verwenden)
+	FR	Désactivé (utiliser la source d'entrée ci-dessus)
+	ES	Desactivado (usar la fuente de entrada superior)
+	IT	Disattivato (usa la sorgente di ingresso sopra)
+
+PLUGIN_MARANTZDENONAVRMANAGER_QUICK_SELECT_DESC
+	EN	Optional: recall a stored Smart Select (Marantz: MSSMART1-4) or Quick Select (Denon: MSQUICK1-5) preset instead of switching only the input source upon power-on. Keep the matching Input Source selected above for fail-safe source detection.
+	NL	Optioneel: roep een opgeslagen Smart Select (Marantz: MSSMART1-4) of Quick Select (Denon: MSQUICK1-5) voorkeuze op in plaats van alleen de ingangsbron te schakelen bij het inschakelen. Laat de bijbehorende Ingangsbron hierboven correct gekozen voor fail-safe bronherkenning.
+	DE	Optional: Ruft ein gespeichertes Smart Select (Marantz: MSSMART1-4) oder Quick Select (Denon: MSQUICK1-5) Preset statt nur der Eingangsquelle beim Einschalten auf. Die passende Eingangsquelle oben weiterhin korrekt ausgewählt lassen.
+	FR	Optionnel : rappelle un préréglage Smart Select (Marantz : MSSMART1-4) ou Quick Select (Denon : MSQUICK1-5) au lieu de basculer uniquement la source d'entrée à l'allumage. Gardez la source d'entrée correspondante ci-dessus pour la détection fail-safe.
+	ES	Opcional: activa un preajuste Smart Select (Marantz: MSSMART1-4) o Quick Select (Denon: MSQUICK1-5) al encender en lugar de cambiar solo la entrada. Mantenga seleccionada arriba la fuente de entrada correspondiente para la detección fail-safe.
+	IT	Opzionale: richiama un preset Smart Select (Marantz: MSSMART1-4) o Quick Select (Denon: MSQUICK1-5) all'accensione anziché cambiare solo l'ingresso. Mantieni selezionata sopra la sorgente corrispondente per il rilevamento fail-safe.
+
+PLUGIN_MARANTZDENONAVRMANAGER_STARTUP_DELAY_LABEL
+	EN	Startup command delay (sec.)
+	NL	Opstartvertraging commando's (sec.)
+	DE	Einschaltverzögerung Befehle (Sek.)
+	FR	Délai des commandes au démarrage (sec.)
+	ES	Retardo de comandos al iniciar (seg.)
+	IT	Ritardo comandi all'avvio (sec.)
+
+PLUGIN_MARANTZDENONAVRMANAGER_STARTUP_DELAY_DESC
+	EN	Wait time in seconds (0 to 15, default 1.2) after powering on from standby before sending Input Source / Smart Select, sound mode, room preset, and startup volume. Increase this if your receiver boots slowly.
+	NL	Wachttijd in seconden (0 t/m 15, standaard 1.2) na het inschakelen uit standby voordat de ingangsbron / Smart Select, geluidsmodus, kamercorrectie en startvolume worden verzonden. Verhoog deze waarde als uw receiver langzaam opstart.
+	DE	Wartezeit in Sekunden (0 bis 15, Standard 1.2) nach dem Einschalten aus dem Standby, bevor Eingangsquelle / Smart Select, Klangmodus, Raumkorrektur und Startlautstärke gesendet werden. Erhöhen Sie diesen Wert bei langsam startenden Receivern.
+	FR	Temps d'attente en secondes (0 à 15, défaut 1.2) après la sortie de veille avant d'envoyer la source / Smart Select, le mode audio, la calibration et le volume initial. Augmentez cette valeur si votre ampli démarre lentement.
+	ES	Tiempo de espera en segundos (0 a 15, por defecto 1.2) tras encender desde espera antes de enviar entrada / Smart Select, modo de sonido, calibración y volumen inicial. Aumente este valor si su receptor tarda en iniciar.
+	IT	Tempo di attesa in secondi (0 a 15, predefinito 1.2) dopo l'accensione dallo standby prima di inviare ingresso / Smart Select, modalità audio, calibrazione e volume iniziale. Aumenta questo valore se il ricevitore si avvia lentamente.
+
+PLUGIN_MARANTZDENONAVRMANAGER_SECONDS_UNIT
+	EN	sec. (0-15)
+	NL	sec. (0-15)
+	DE	Sek. (0-15)
+	FR	sec. (0-15)
+	ES	seg. (0-15)
+	IT	sec. (0-15)
+
+PLUGIN_MARANTZDENONAVRMANAGER_QUICK_SELECT_SRC_HINT
+	EN	only for auto-pause: select the same source saved in Smart/Quick Select
+	NL	alleen voor auto-pauze: kies dezelfde bron uit uw Smart/Quick Select
+	DE	nur für Auto-Pause: dieselbe Quelle aus Ihrem Smart/Quick Select wählen
+	FR	pour pause auto : choisissez la même source que dans votre Smart/Quick Select
+	ES	solo para autopausa: elija la misma fuente de su Smart/Quick Select
+	IT	solo per autopausa: scegli la stessa sorgente del tuo Smart/Quick Select
+
+PLUGIN_MARANTZDENONAVRMANAGER_QUICK_SELECT_OVERRIDE_HINT_Z1
+	EN	Tip: disable Sound Mode, Dirac/Audyssey and Power-On Volume below if Smart/Quick Select should manage these itself.
+	NL	Tip: schakel Geluidsmodus, Dirac/Audyssey en Inschakelvolume hieronder uit als Smart/Quick Select dit zelf regelt.
+	DE	Tipp: Deaktivieren Sie Klangmodus, Dirac/Audyssey und Einschaltlautstärke unten, wenn Smart/Quick Select dies selbst steuern soll.
+	FR	Astuce : désactivez Mode audio, Dirac/Audyssey et Volume à l'allumage ci-dessous si Smart/Quick Select les gère déjà.
+	ES	Consejo: desactive Modo de sonido, Dirac/Audyssey y Volumen al encender abajo si Smart/Quick Select ya los controla.
+	IT	Suggerimento: disattiva Modalità audio, Dirac/Audyssey e Volume all'accensione qui sotto se Smart/Quick Select li gestisce già.
+
+PLUGIN_MARANTZDENONAVRMANAGER_QUICK_SELECT_OVERRIDE_HINT_Z2
+	EN	Tip: disable Power-On Volume below if Smart/Quick Select should manage the volume itself.
+	NL	Tip: schakel Inschakelvolume hieronder uit als Smart/Quick Select dit zelf regelt.
+	DE	Tipp: Deaktivieren Sie Einschaltlautstärke unten, wenn Smart/Quick Select die Lautstärke selbst steuern soll.
+	FR	Astuce : désactivez Volume à l'allumage ci-dessous si Smart/Quick Select le gère déjà.
+	ES	Consejo: desactive Volumen al encender abajo si Smart/Quick Select ya lo controla.
+	IT	Suggerimento: disattiva Volume all'accensione qui sotto se Smart/Quick Select lo gestisce già.
+
+PLUGIN_MARANTZDENONAVRMANAGER_CONTROL_MENU
+	EN	Marantz Receiver Control
+	NL	Marantz Receiver Bediening
+	DE	Marantz Receiver Steuerung
+	FR	Contrôle Ampli Marantz
+	ES	Control de Receptor Marantz
+	IT	Controllo Sintoamplificatore Marantz
+
+PLUGIN_MARANTZDENONAVRMANAGER_OPEN_CONTROL_MENU
+	EN	Open Receiver Control Menu
+	NL	Open Receiver Bedieningsmenu
+	DE	Receiver-Steuerungsmenü öffnen
+	FR	Ouvrir le menu de contrôle
+	ES	Abrir menú de control
+	IT	Apri menu di controllo
+
+PLUGIN_MARANTZDENONAVRMANAGER_CONTROL_REFRESH
+	EN	Refresh
+	NL	Vernieuwen
+	DE	Aktualisieren
+	FR	Actualiser
+	ES	Actualizar
+	IT	Aggiorna
+
+PLUGIN_MARANTZDENONAVRMANAGER_CONTROL_SETTINGS
+	EN	Settings
+	NL	Instellingen
+	DE	Einstellungen
+	FR	Paramètres
+	ES	Ajustes
+	IT	Impostazioni
+
+PLUGIN_MARANTZDENONAVRMANAGER_CONTROL_POWER
+	EN	Power
+	NL	Voeding
+	DE	Strom
+	FR	Alimentation
+	ES	Encendido
+	IT	Alimentazione
+
+PLUGIN_MARANTZDENONAVRMANAGER_CONTROL_POWER_ON
+	EN	Power On
+	NL	Inschakelen
+	DE	Einschalten
+	FR	Allumer
+	ES	Encender
+	IT	Accendi
+
+PLUGIN_MARANTZDENONAVRMANAGER_CONTROL_STANDBY
+	EN	Zone Standby
+	NL	Zone Standby
+	DE	Zone Standby
+	FR	Veille Zone
+	ES	Reposo Zona
+	IT	Standby Zona
+
+PLUGIN_MARANTZDENONAVRMANAGER_CONTROL_ALL_STANDBY
+	EN	All Zones Off
+	NL	Alles Standby
+	DE	Alle Zonen Aus
+	FR	Tout éteindre
+	ES	Apagar Todo
+	IT	Spegni Tutto
+
+PLUGIN_MARANTZDENONAVRMANAGER_CONTROL_VOLUME
+	EN	Volume
+	NL	Volume
+	DE	Lautstärke
+	FR	Volume
+	ES	Volumen
+	IT	Volume
+
+PLUGIN_MARANTZDENONAVRMANAGER_CONTROL_MUTE
+	EN	Mute
+	NL	Dempen
+	DE	Stumm
+	FR	Muet
+	ES	Silenciar
+	IT	Muto
+
+PLUGIN_MARANTZDENONAVRMANAGER_CONTROL_UNMUTE
+	EN	Unmute
+	NL	Geluid aan
+	DE	Ton ein
+	FR	Rétablir le son
+	ES	Activar sonido
+	IT	Riattiva audio
+
+PLUGIN_MARANTZDENONAVRMANAGER_CONTROL_SOURCE
+	EN	Input Source
+	NL	Ingangsbron
+	DE	Eingangsquelle
+	FR	Source d'entrée
+	ES	Fuente de entrada
+	IT	Sorgente di ingresso
+
+PLUGIN_MARANTZDENONAVRMANAGER_CONTROL_SOUND_MODE
+	EN	Sound Mode
+	NL	Geluidsmodus
+	DE	Klangmodus
+	FR	Mode sonore
+	ES	Modo de sonido
+	IT	Modalità audio
+
+PLUGIN_MARANTZDENONAVRMANAGER_CONTROL_ROOM_PRESETS
+	EN	Dirac Live & Audyssey
+	NL	Dirac Live & Audyssey
+	DE	Dirac Live & Audyssey
+	FR	Dirac Live & Audyssey
+	ES	Dirac Live y Audyssey
+	IT	Dirac Live e Audyssey
+
+PLUGIN_MARANTZDENONAVRMANAGER_CONTROL_CONNECTION
+	EN	Connection
+	NL	Verbinding
+	DE	Verbindung
+	FR	Connexion
+	ES	Conexión
+	IT	Connessione
+
+PLUGIN_MARANTZDENONAVRMANAGER_CONTROL_PLAYER
+	EN	Bound Player
+	NL	Gekoppelde speler
+	DE	Verknüpfter Player
+	FR	Lecteur associé
+	ES	Reproductor vinculado
+	IT	Lettore associato
+
+PLUGIN_MARANTZDENONAVRMANAGER_CONTROL_EXTRAS
+	EN	Sleep Timer, Dimmer & Eco
+	NL	Slaaptimer, Dimmer & Eco
+	DE	Sleep-Timer, Dimmer & Eco
+	FR	Minuterie, Écran & Éco
+	ES	Temporizador, Atenuador y Eco
+	IT	Sleep Timer, Dimmer ed Eco
+
+PLUGIN_MARANTZDENONAVRMANAGER_RECEIVER_BRAND
+	EN	Receiver Brand (Smart / Quick Select)
+	NL	Receivermerk (Smart / Quick Select)
+	DE	Receiver-Marke (Smart / Quick Select)
+	FR	Marque du récepteur (Smart / Quick Select)
+	ES	Marca del receptor (Smart / Quick Select)
+	IT	Marca del sintoamplificatore (Smart / Quick Select)
+
+PLUGIN_MARANTZDENONAVRMANAGER_RECEIVER_BRAND_DESC
+	EN	Auto-detects Marantz vs Denon from the receiver and hides Smart Select or Quick Select buttons that do not match.
+	NL	Detecteert automatisch Marantz of Denon op basis van de receiver en verbergt niet-passende Smart Select- of Quick Select-knoppen.
+	DE	Erkennt automatisch Marantz oder Denon und blendet unpassende Smart-Select- oder Quick-Select-Tasten aus.
+	FR	Détecte automatiquement Marantz ou Denon et masque les boutons Smart Select ou Quick Select non correspondants.
+	ES	Detecta automáticamente Marantz o Denon y oculta los botones Smart Select o Quick Select que no correspondan.
+	IT	Rileva automaticamente Marantz o Denon e nasconde i pulsanti Smart Select o Quick Select non corrispondenti.
+
+PLUGIN_MARANTZDENONAVRMANAGER_ROOM_EQ_TYPE
+	EN	Room Calibration (Dirac / Audyssey)
+	NL	Kamercorrectie (Dirac / Audyssey)
+	DE	Raumkorrektur (Dirac / Audyssey)
+	FR	Calibration acoustique (Dirac / Audyssey)
+	ES	Calibración de sala (Dirac / Audyssey)
+	IT	Calibrazione ambientale (Dirac / Audyssey)
+
+PLUGIN_MARANTZDENONAVRMANAGER_ROOM_EQ_TYPE_DESC
+	EN	Choose whether the control menu shows only Dirac Live, only Audyssey (incl. Dynamic Volume), both, or hides room presets.
+	NL	Kies of het bedieningsmenu alleen Dirac Live, alleen Audyssey (incl. Dynamic Volume), beide toont of kamercorrectie verbergt.
+	DE	Wählen Sie, ob im Bedienmenü nur Dirac Live, nur Audyssey (inkl. Dynamic Volume), beide oder keine angezeigt werden.
+	FR	Choisissez si le menu affiche uniquement Dirac Live, uniquement Audyssey (avec Dynamic Volume), les deux, ou les masque.
+	ES	Elija si el menú de control muestra solo Dirac Live, solo Audyssey (incl. Dynamic Volume), ambos o los oculta.
+	IT	Scegli se il menu di controllo mostra solo Dirac Live, solo Audyssey (incl. Dynamic Volume), entrambi o li nasconde.
+
+PLUGIN_MARANTZDENONAVRMANAGER_OPTION_AUTO
+	EN	Auto-detect
+	NL	Automatisch detecteren
+	DE	Automatisch erkennen
+	FR	Détection automatique
+	ES	Detección automática
+	IT	Rilevamento automatico
+
+PLUGIN_MARANTZDENONAVRMANAGER_OPTION_NONE
+	EN	None / Hidden
+	NL	Geen / Verbergen
+	DE	Keine / Ausblenden
+	FR	Aucun / Masqué
+	ES	Ninguno / Oculto
+	IT	Nessuno / Nascosto
+
+PLUGIN_MARANTZDENONAVRMANAGER_FETCH_CUSTOM_NAMES
+	EN	Fetch from Receiver
+	NL	Ophalen vanaf receiver
+	DE	Vom Receiver abrufen
+	FR	Récupérer du récepteur
+	ES	Obtener del receptor
+	IT	Recupera dal ricevitore
+
+PLUGIN_MARANTZDENONAVRMANAGER_FETCHING_CUSTOM_NAMES
+	EN	Fetching...
+	NL	Ophalen...
+	DE	Abrufen...
+	FR	Récupération...
+	ES	Obteniendo...
+	IT	Recupero...
+
+PLUGIN_MARANTZDENONAVRMANAGER_CUSTOM_NAMES_LOADED
+	EN	renamed input(s) loaded
+	NL	hernoemde ingang(en) opgehaald
+	DE	umbenannte(r) Eingang/Eingänge geladen
+	FR	entrée(s) renommée(s) chargée(s)
+	ES	entrada(s) renombrada(s) cargada(s)
+	IT	ingresso/i rinominato/i caricato/i
+
+PLUGIN_MARANTZDENONAVRMANAGER_CUSTOM_NAMES_NONE
+	EN	inputs checked; no custom names set on receiver
+	NL	bronnen gecontroleerd; geen hernoemde ingangen op receiver
+	DE	Eingänge geprüft; keine umbenannten Namen am Receiver
+	FR	entrées vérifiées ; aucun nom personnalisé sur l'ampli
+	ES	entradas comprobadas; sin nombres personalizados en el receptor
+	IT	ingressi verificati; nessun nome personalizzato sul ricevitore
+
+PLUGIN_MARANTZDENONAVRMANAGER_CUSTOM_NAMES_FAILED
+	EN	Could not fetch input names from receiver
+	NL	Kon bronnamen niet ophalen vanaf receiver
+	DE	Eingangsnamen konnten nicht vom Receiver abgerufen werden
+	FR	Impossible de récupérer les noms d'entrées de l'ampli
+	ES	No se pudieron obtener los nombres de entrada del receptor
+	IT	Impossibile recuperare i nomi degli ingressi dal ricevitore
+PLUGIN_MARANTZDENONAVRMANAGER_DISCOVER_RECEIVERS
+	EN	Scan Network
+	NL	Zoek receivers
+	DE	Netzwerk durchsuchen
+	FR	Rechercher sur le réseau
+	ES	Buscar receptores
+	IT	Cerca ricevitori
+
+PLUGIN_MARANTZDENONAVRMANAGER_DISCOVERING
+	EN	Scanning...
+	NL	Zoeken...
+	DE	Suche läuft...
+	FR	Recherche...
+	ES	Buscando...
+	IT	Ricerca...
+
+PLUGIN_MARANTZDENONAVRMANAGER_DISCOVER_FOUND
+	EN	receiver(s) found
+	NL	receiver(s) gevonden
+	DE	Receiver gefunden
+	FR	ampli(s) trouvé(s)
+	ES	receptor(es) encontrado(s)
+	IT	ricevitore/i trovato/i
+
+PLUGIN_MARANTZDENONAVRMANAGER_DISCOVER_NONE
+	EN	No Denon/Marantz receivers found via SSDP or subnet scan. Ensure Network Control is Always On (port 8080/80 reachable) or enter the IP manually.
+	NL	Geen Denon/Marantz receivers gevonden via SSDP of subnetscan. Controleer of Netwerkbediening op Altijd Aan staat (poort 8080/80 bereikbaar) of vul het IP handmatig in.
+	DE	Keine Denon/Marantz-Receiver per SSDP oder Subnetz-Scan gefunden. Prüfen Sie, ob Netzwerksteuerung auf Immer Ein steht (Port 8080/80 erreichbar), oder geben Sie die IP manuell ein.
+	FR	Aucun ampli Denon/Marantz détecté via SSDP ou scan du sous-réseau. Vérifiez que le contrôle réseau est sur Toujours activé (port 8080/80 accessible) ou saisissez l'IP manuellement.
+	ES	No se encontraron receptores Denon/Marantz por SSDP ni escaneo de subred. Verifique que el control de red esté Siempre Activo (puerto 8080/80 accesible) o ingrese la IP manualmente.
+	IT	Nessun ricevitore Denon/Marantz trovato via SSDP o scansione della sottorete. Verifica che il controllo di rete sia su Sempre Attivo (porta 8080/80 raggiungibile) o inserisci l'IP manualmente.
+
+PLUGIN_MARANTZDENONAVRMANAGER_DISCOVER_FAILED
+	EN	Network scan failed
+	NL	Netwerkscan mislukt
+	DE	Netzwerksuche fehlgeschlagen
+	FR	Échec de la recherche réseau
+	ES	Error en la búsqueda de red
+	IT	Scansione di rete non riuscita
+
+PLUGIN_MARANTZDENONAVRMANAGER_DISCOVER_USE
+	EN	Use
+	NL	Gebruik
+	DE	Übernehmen
+	FR	Utiliser
+	ES	Usar
+	IT	Usa
+
+PLUGIN_MARANTZDENONAVRMANAGER_DISCOVER_APPLIED
+	EN	Selected
+	NL	Geselecteerd
+	DE	Ausgewählt
+	FR	Sélectionné
+	ES	Seleccionado
+	IT	Selezionato
+PLUGIN_MARANTZDENONAVRMANAGER_HIDDEN_SOURCES
+	EN	Hidden inputs (Hide unused sources)
+	NL	Verborgen ingangen (Uitgeschakelde bronnen)
+	DE	Ausgeblendete Eingänge (Deaktivierte Quellen)
+	FR	Entrées masquées (Sources désactivées)
+	ES	Entradas ocultas (Fuentes desactivadas)
+	IT	Ingressi nascosti (Sorgenti disattivate)
+
+PLUGIN_MARANTZDENONAVRMANAGER_HIDDEN_SOURCES_DESC
+	EN	Semicolon-separated source codes to hide from Control UI and Zone dropdowns (e.g. DVD; AUX1; AUX2; PHONO). Filled automatically from your receiver's disabled inputs when fetching source names.
+	NL	Puntkomma-gescheiden broncodes die verborgen worden in het bedieningspaneel en de Zone-keuzelijsten (bijv. DVD; AUX1; AUX2; PHONO). Wordt automatisch gevuld met verwijderde/uitgeschakelde ingangen bij 'Ophalen van receiver'.
+	DE	Mit Semikolon getrennte Quellcodes, die in der Steuerung und den Zonen-Listen ausgeblendet werden (z.B. DVD; AUX1; AUX2; PHONO). Wird beim Abrufen vom Receiver automatisch befüllt.
+	FR	Codes sources séparés par des points-virgules à masquer de l'interface de contrôle et des listes de zones (ex. DVD; AUX1; AUX2; PHONO). Rempli automatiquement lors de la récupération depuis l'ampli.
+	ES	Códigos de fuente separados por punto y coma para ocultar del panel de control y listas de zona (ej. DVD; AUX1; AUX2; PHONO). Se completa automáticamente al obtener nombres del receptor.
+	IT	Codici sorgente separati da punto e virgola da nascondere dal pannello di controllo e dai menu zona (es. DVD; AUX1; AUX2; PHONO). Compilato automaticamente durante il recupero dal ricevitore.
+
+PLUGIN_MARANTZDENONAVRMANAGER_CUSTOM_AND_HIDDEN_LOADED
+	EN	renamed / hidden inputs loaded
+	NL	namen / verborgen ingangen opgehaald
+	DE	Namen / ausgeblendete Eingänge geladen
+	FR	noms / entrées masquées chargés
+	ES	nombres / entradas ocultas cargados
+	IT	nomi / ingressi nascosti caricati
+
+PLUGIN_MARANTZDENONAVRMANAGER_CONTROL_THEME_AUTO
+	EN	Theme: Auto
+	NL	Thema: Auto
+	DE	Design: Auto
+	FR	Thème : Auto
+	ES	Tema: Auto
+	IT	Tema: Auto
+
+PLUGIN_MARANTZDENONAVRMANAGER_CONTROL_THEME_DARK
+	EN	Theme: Dark
+	NL	Thema: Donker
+	DE	Design: Dunkel
+	FR	Thème : Sombre
+	ES	Tema: Oscuro
+	IT	Tema: Scuro
+
+PLUGIN_MARANTZDENONAVRMANAGER_CONTROL_THEME_LIGHT
+	EN	Theme: Light
+	NL	Thema: Licht
+	DE	Design: Hell
+	FR	Thème : Clair
+	ES	Tema: Claro
+	IT	Tema: Chiaro
+
+PLUGIN_MARANTZDENONAVRMANAGER_TAB_BACKUP
+	EN	Backup & Restore
+	NL	Backup & Restore
+	DE	Backup & Restore
+	FR	Sauvegarde & Restauration
+	ES	Copia y Restauración
+	IT	Backup e Ripristino
+
+PLUGIN_MARANTZDENONAVRMANAGER_BACKUP_SECTION
+	EN	Backup Plugin Settings
+	NL	Backup van Plugin-instellingen
+	DE	Plugin-Einstellungen sichern
+	FR	Sauvegarder les paramètres du plugin
+	ES	Copia de seguridad de ajustes del plugin
+	IT	Backup impostazioni plugin
+
+PLUGIN_MARANTZDENONAVRMANAGER_BACKUP_DESC
+	EN	Export all saved MarantzDenonAVRManager settings (both receivers, zones, custom input names, playlists, and presets) to a portable JSON file.
+	NL	Exporteer alle opgeslagen MarantzDenonAVRManager-instellingen (beide receivers, zones, bronnamen, afspeellijsten en presets) naar een JSON-bestand.
+	DE	Exportieren Sie alle gespeicherten MarantzDenonAVRManager-Einstellungen (beide Receiver, Zonen, Quellennamen, Wiedergabelisten und Presets) in eine JSON-Datei.
+	FR	Exportez tous les paramètres MarantzDenonAVRManager enregistrés (les deux amplis, zones, noms d'entrées, playlists et préréglages) dans un fichier JSON.
+	ES	Exporte todos los ajustes guardados de MarantzDenonAVRManager (ambos receptores, zonas, nombres de entrada, listas y preajustes) a un archivo JSON.
+	IT	Esporta tutte le impostazioni salvate di MarantzDenonAVRManager (entrambi i ricevitori, zone, nomi ingressi, playlist e preset) in un file JSON.
+
+PLUGIN_MARANTZDENONAVRMANAGER_BACKUP_DOWNLOAD
+	EN	Download Backup (.json)
+	NL	Backup downloaden (.json)
+	DE	Backup herunterladen (.json)
+	FR	Télécharger la sauvegarde (.json)
+	ES	Descargar copia (.json)
+	IT	Scarica backup (.json)
+
+PLUGIN_MARANTZDENONAVRMANAGER_BACKUP_REFRESH
+	EN	Refresh Preview
+	NL	Voorbeeld vernieuwen
+	DE	Vorschau aktualisieren
+	FR	Actualiser l'aperçu
+	ES	Actualizar vista previa
+	IT	Aggiorna anteprima
+
+PLUGIN_MARANTZDENONAVRMANAGER_BACKUP_COPY
+	EN	Copy JSON
+	NL	JSON kopiëren
+	DE	JSON kopieren
+	FR	Copier JSON
+	ES	Copiar JSON
+	IT	Copia JSON
+
+PLUGIN_MARANTZDENONAVRMANAGER_BACKUP_PREVIEW
+	EN	Current Saved Settings (JSON)
+	NL	Huidige opgeslagen instellingen (JSON)
+	DE	Aktuell gespeicherte Einstellungen (JSON)
+	FR	Paramètres enregistrés actuels (JSON)
+	ES	Ajustes guardados actuales (JSON)
+	IT	Impostazioni salvate correnti (JSON)
+
+PLUGIN_MARANTZDENONAVRMANAGER_BACKUP_COPIED
+	EN	Backup JSON copied to clipboard
+	NL	Backup-JSON gekopieerd naar klembord
+	DE	Backup-JSON in die Zwischenablage kopiert
+	FR	JSON de sauvegarde copié dans le presse-papiers
+	ES	JSON de copia copiado al portapapeles
+	IT	JSON di backup copiato negli appunti
+
+PLUGIN_MARANTZDENONAVRMANAGER_BACKUP_DOWNLOADED
+	EN	Backup downloaded
+	NL	Backup gedownload
+	DE	Backup heruntergeladen
+	FR	Sauvegarde téléchargée
+	ES	Copia descargada
+	IT	Backup scaricato
+
+PLUGIN_MARANTZDENONAVRMANAGER_BACKUP_ERROR
+	EN	Failed to load backup from server
+	NL	Kon backup niet ophalen van server
+	DE	Backup konnte nicht vom Server geladen werden
+	FR	Impossible de charger la sauvegarde depuis le serveur
+	ES	No se pudo cargar la copia desde el servidor
+	IT	Impossibile caricare il backup dal server
+
+PLUGIN_MARANTZDENONAVRMANAGER_RESTORE_SECTION
+	EN	Restore Plugin Settings
+	NL	Instellingen terugzetten (Restore)
+	DE	Plugin-Einstellungen wiederherstellen
+	FR	Restaurer les paramètres du plugin
+	ES	Restaurar ajustes del plugin
+	IT	Ripristina impostazioni plugin
+
+PLUGIN_MARANTZDENONAVRMANAGER_RESTORE_DESC
+	EN	Select a previously exported MarantzDenonAVRManager JSON file or paste the JSON content below. Restored settings are applied and saved immediately.
+	NL	Selecteer een eerder geëxporteerd MarantzDenonAVRManager JSON-bestand of plak de JSON-inhoud hieronder. Herstelde instellingen worden direct opgeslagen en toegepast.
+	DE	Wählen Sie eine zuvor exportierte MarantzDenonAVRManager-JSON-Datei oder fügen Sie den JSON-Inhalt unten ein. Wiederhergestellte Einstellungen werden sofort gespeichert.
+	FR	Sélectionnez un fichier JSON MarantzDenonAVRManager exporté ou collez le contenu JSON ci-dessous. Les paramètres restaurés sont enregistrés et appliqués immédiatement.
+	ES	Seleccione un archivo JSON de MarantzDenonAVRManager exportado anteriormente o pegue el contenido JSON abajo. Los ajustes se guardan y aplican al instante.
+	IT	Seleziona un file JSON MarantzDenonAVRManager esportato in precedenza o incolla il contenuto JSON qui sotto. Le impostazioni ripristinate vengono salvate subito.
+
+PLUGIN_MARANTZDENONAVRMANAGER_RESTORE_FILE
+	EN	Backup file (.json)
+	NL	Backupbestand (.json)
+	DE	Backup-Datei (.json)
+	FR	Fichier de sauvegarde (.json)
+	ES	Archivo de copia (.json)
+	IT	File di backup (.json)
+
+PLUGIN_MARANTZDENONAVRMANAGER_RESTORE_PASTE
+	EN	Backup JSON content
+	NL	Backup JSON-inhoud
+	DE	Backup-JSON-Inhalt
+	FR	Contenu JSON de sauvegarde
+	ES	Contenido JSON de copia
+	IT	Contenuto JSON di backup
+
+PLUGIN_MARANTZDENONAVRMANAGER_RESTORE_BTN
+	EN	Restore Settings
+	NL	Instellingen terugzetten
+	DE	Einstellungen wiederherstellen
+	FR	Restaurer les paramètres
+	ES	Restaurar ajustes
+	IT	Ripristina impostazioni
+
+PLUGIN_MARANTZDENONAVRMANAGER_RESTORE_EMPTY
+	EN	Please select a backup file or paste JSON first
+	NL	Selecteer eerst een backupbestand of plak geldige JSON
+	DE	Bitte wählen Sie zuerst eine Backup-Datei oder fügen Sie JSON ein
+	FR	Veuillez d'abord sélectionner un fichier ou coller le JSON
+	ES	Seleccione primero un archivo de copia o pegue el JSON
+	IT	Seleziona prima un file di backup o incolla il JSON
+
+PLUGIN_MARANTZDENONAVRMANAGER_RESTORE_INVALID_JSON
+	EN	Invalid JSON format
+	NL	Ongeldig JSON-formaat
+	DE	Ungültiges JSON-Format
+	FR	Format JSON invalide
+	ES	Formato JSON no válido
+	IT	Formato JSON non valido
+
+PLUGIN_MARANTZDENONAVRMANAGER_RESTORE_SUCCESS
+	EN	Settings restored and applied
+	NL	Instellingen hersteld en opgeslagen
+	DE	Einstellungen wiederhergestellt und gespeichert
+	FR	Paramètres restaurés et appliqués
+	ES	Ajustes restaurados y guardados
+	IT	Impostazioni ripristinate e applicate
+
+PLUGIN_MARANTZDENONAVRMANAGER_RESTORE_ERROR
+	EN	Restore failed
+	NL	Terugzetten mislukt
+	DE	Wiederherstellung fehlgeschlagen
+	FR	Échec de la restauration
+	ES	Error al restaurar
+	IT	Ripristino non riuscito
+
