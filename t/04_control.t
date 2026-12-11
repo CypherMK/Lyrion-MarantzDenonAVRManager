@@ -50,6 +50,7 @@ our @WEB_LINKS;
 our @CLI_DISPATCHES;
 our @JIVE_MENUS;
 our @TEMPLATE_CALLS;
+our @MATERIAL_ACTIONS;
 
 BEGIN {
     $INC{'Slim/Plugin/Base.pm'} = __FILE__;
@@ -463,6 +464,104 @@ $INC{'Plugins/MarantzDenonAVRManager/Control.pm'}  = "$plugin_root/MarantzDenonA
     close $cfh;
     ok($chtml =~ m{plugins/MarantzDenonAVRManager/settings/basic\.html} && $chtml !~ m{settings/plugins/MarantzDenonAVRManager/basic\.html},
         'control.html Instellingen button links to valid plugins/MarantzDenonAVRManager/settings/basic.html route');
+    ok($chtml =~ /syncParentMaterialVars/,
+        'control.html syncs parent Material Skin CSS variables when embedded as custom action');
+}
+
+# --------------------------------------------------------------------------
+# 5. Material Skin Icon, Custom Actions & Denon Naming (v2.6.4)
+# --------------------------------------------------------------------------
+{
+    ok(scalar(grep {
+        $_->{category} eq 'icons'
+        && ($_->{links}{PLUGIN_MARANTZDENONAVRMANAGER_CONTROL_MENU} || '') eq 'plugins/MarantzDenonAVRManager/html/images/avr_control_svg.png'
+    } @WEB_LINKS) >= 1, 'Control::register() registers Extras icon link with _svg.png suffix');
+
+    my $svg_path = "$plugin_root/MarantzDenonAVRManager/HTML/EN/plugins/MarantzDenonAVRManager/html/images/avr_control.svg";
+    my $png_path = "$plugin_root/MarantzDenonAVRManager/HTML/EN/plugins/MarantzDenonAVRManager/html/images/avr_control_svg.png";
+    ok(-f $svg_path, 'avr_control.svg asset exists');
+    ok(-f $png_path, 'avr_control_svg.png asset exists');
+
+    open my $sfh, '<', $svg_path or die "Cannot open $svg_path: $!";
+    local $/;
+    my $svg_raw = <$sfh>;
+    close $sfh;
+    ok($svg_raw =~ /<svg\b/ && $svg_raw =~ /#000/, 'avr_control.svg uses #000 monochrome fill for Material recoloring');
+
+    open my $pfh, '<:raw', $png_path or die "Cannot open $png_path: $!";
+    my $png_sig = '';
+    read($pfh, $png_sig, 8);
+    close $pfh;
+    is($png_sig, "\x89PNG\r\n\x1a\n", 'avr_control_svg.png has valid PNG signature');
+
+    # Simulate MaterialSkin loading AFTER MarantzDenonAVRManager::initPlugin (alphabetical order in LMS)
+    @MATERIAL_ACTIONS = ();
+    $INC{'Plugins/MaterialSkin/Plugin.pm'} = __FILE__;
+    {
+        no strict 'refs';
+        *{'Plugins::MaterialSkin::Plugin::registerCustomAction'} = sub {
+            my ($section, $action) = @_;
+            push @main::MATERIAL_ACTIONS, { section => $section, action => $action };
+        };
+    }
+    Plugins::MarantzDenonAVRManager::Plugin->postinitPlugin();
+
+    my ($settings_act) = grep { $_->{section} eq 'settings' } @MATERIAL_ACTIONS;
+    ok(!defined $settings_act, 'postinitPlugin omits duplicate Material Skin settings custom action');
+
+    my ($players_act) = grep { $_->{section} eq 'players' } @MATERIAL_ACTIONS;
+    ok(defined $players_act && !exists($players_act->{action}{players}),
+        'postinitPlugin registers Material players action without player filter (always visible in top section)');
+    is($players_act->{action}{iframe}, 'plugins/MarantzDenonAVRManager/control.html',
+        'Material players action opens control.html without ?player= (hides player selector)');
+    is($players_act->{action}{svg}, 'plugins/MarantzDenonAVRManager/html/images/avr_control.svg',
+        'Material players action uses custom avr_control.svg icon');
+    ok(defined $players_act->{action}{toolbar}{title} && $players_act->{action}{toolbar}{title} =~ /Denon/,
+        'Material players toolbar title includes Denon');
+
+    my ($r1_mac_act) = grep { $_->{section} eq 'aa:bb:cc:dd:ee:01' } @MATERIAL_ACTIONS;
+    ok(defined $r1_mac_act, 'postinitPlugin registers per-player custom action for bound R1 MV MAC');
+    is($r1_mac_act->{action}{iframe}, 'plugins/MarantzDenonAVRManager/control.html?rec=1&zone=MV',
+        'Bound player action targets rec=1&zone=MV without ?player=');
+
+    my $before_count = scalar(@MATERIAL_ACTIONS);
+    Plugins::MarantzDenonAVRManager::Plugin->postinitPlugin();
+    is(scalar(@MATERIAL_ACTIONS), $before_count, 'Repeated postinitPlugin call does not duplicate Material actions');
+
+    open my $str_fh, '<', "$plugin_root/MarantzDenonAVRManager/strings.txt"
+        or die "Cannot open strings.txt: $!";
+    local $/;
+    my $strings_raw = <$str_fh>;
+    close $str_fh;
+    ok($strings_raw =~ /PLUGIN_MARANTZDENONAVRMANAGER_CONTROL_MENU\s+EN\s+Marantz & Denon AVR Control/,
+        'strings.txt CONTROL_MENU EN title includes Marantz & Denon');
+
+    open my $bfh, '<', "$plugin_root/MarantzDenonAVRManager/HTML/EN/plugins/MarantzDenonAVRManager/settings/basic.html"
+        or die "Cannot open basic.html: $!";
+    local $/;
+    my $basic_html = <$bfh>;
+    close $bfh;
+    ok($basic_html =~ /id="marantzSettingsWrap"/ && $basic_html =~ /body\.theme--dark\s+#marantzSettingsWrap/,
+        'basic.html scopes CSS under #marantzSettingsWrap and supports Material theme--dark');
+    ok($basic_html =~ /syncMarantzSettingsTheme\(/ && $basic_html =~ /--ms-legend-bg/,
+        'basic.html defines syncMarantzSettingsTheme and legend background variables');
+    ok($basic_html !~ /\.marantz-group\s*\{[^}]*background:\s*#ffffff\s*!important/s,
+        'basic.html does not force hardcoded white card background in dark mode');
+    ok($basic_html !~ /input\[type="checkbox"\]\s*\{[^}]*width:\s*16px/s,
+        'basic.html does not clip Material Skin checkboxes to 16px');
+    open my $cfh2, '<', "$plugin_root/MarantzDenonAVRManager/HTML/EN/plugins/MarantzDenonAVRManager/control.html"
+        or die "Cannot read control.html: $!";
+    local $/;
+    my $ctrl_html = <$cfh2>;
+    close $cfh2;
+    ok($ctrl_html =~ /--popup-background-color/ && $ctrl_html =~ /marantz-ctrl-dark-page/,
+        'control.html syncs Material --popup-background-color and dark outer page class');
+    ok($ctrl_html =~ /--m-synced-dark-text/ && $ctrl_html !~ /--m-text:\s*var\(--text-color/,
+        'control.html validates dark-mode text luminance and does not blindly bind --m-text to raw --text-color');
+    ok($basic_html =~ /--ms-synced-dark-text/ && $basic_html !~ /--ms-text:\s*var\(--text-color/,
+        'basic.html validates dark-mode text luminance and does not blindly bind --ms-text to raw --text-color');
+    ok($basic_html =~ /initMarantzInfoButtons\(/ && $basic_html =~ /toggleMarantzInfoHint\(/ && $basic_html =~ /marantz-inline-help/,
+        'basic.html provides tappable inline info hints for mobile and desktop');
 }
 
 print "1..$test_num\n";

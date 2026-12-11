@@ -1016,7 +1016,7 @@ sub _buildBackupPayload {
 
     my @t = gmtime(time());
     my $iso = sprintf('%04d-%02d-%02dT%02d:%02d:%02dZ', $t[5] + 1900, $t[4] + 1, $t[3], $t[2], $t[1], $t[0]);
-    my $ver = '2.6.3';
+    my $ver = '2.6.4';
     eval {
         no warnings 'once';
         $ver = $Plugins::MarantzDenonAVRManager::Plugin::VERSION if defined $Plugins::MarantzDenonAVRManager::Plugin::VERSION;

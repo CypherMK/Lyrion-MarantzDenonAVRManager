@@ -7,12 +7,12 @@ PLUGIN_MARANTZDENONAVRMANAGER
 	IT	Marantz & Denon AVR Manager
 
 PLUGIN_MARANTZDENONAVRMANAGER_IP
-	EN	Marantz IP address
-	NL	Marantz IP-adres
-	DE	Marantz IP-Adresse
-	FR	Adresse IP Marantz
-	ES	Dirección IP de Marantz
-	IT	Indirizzo IP Marantz
+	EN	Marantz / Denon IP address
+	NL	Marantz / Denon IP-adres
+	DE	Marantz / Denon IP-Adresse
+	FR	Adresse IP Marantz / Denon
+	ES	Dirección IP de Marantz / Denon
+	IT	Indirizzo IP Marantz / Denon
 
 PLUGIN_MARANTZDENONAVRMANAGER_IP_DESC
 	EN	Example: 192.168.1.93
@@ -23,12 +23,12 @@ PLUGIN_MARANTZDENONAVRMANAGER_IP_DESC
 	IT	Esempio: 192.168.1.93
 
 PLUGIN_MARANTZDENONAVRMANAGER_PORT
-	EN	Marantz Port
-	NL	Marantz Poort
-	DE	Marantz Port
-	FR	Port Marantz
-	ES	Puerto Marantz
-	IT	Porta Marantz
+	EN	Marantz / Denon Port
+	NL	Marantz / Denon Poort
+	DE	Marantz / Denon Port
+	FR	Port Marantz / Denon
+	ES	Puerto Marantz / Denon
+	IT	Porta Marantz / Denon
 
 PLUGIN_MARANTZDENONAVRMANAGER_PORT_DESC
 	EN	Default: 8080 (try 80 for older pre-HEOS AVRs)
@@ -135,12 +135,12 @@ PLUGIN_MARANTZDENONAVRMANAGER_SOURCE_Z1
 	IT	Sorgente di ingresso (Zona principale)
 
 PLUGIN_MARANTZDENONAVRMANAGER_SOURCE_Z1_DESC
-	EN	Select input source for Main Zone (fetched automatically from Marantz receiver)
-	NL	Selecteer ingangsbron voor Hoofdzone (automatisch opgehaald van Marantz receiver)
-	DE	Eingangsquelle für Hauptzone auswählen (wird automatisch vom Marantz-Receiver abgerufen)
-	FR	Sélectionnez la source d'entrée pour la zone principale (récupérée automatiquement de l'ampli Marantz)
-	ES	Seleccionar fuente de entrada para Zona Principal (obtenida automáticamente del receptor Marantz)
-	IT	Seleziona la sorgente di ingresso per la Zona Principale (recuperata automaticamente dal sintoamplificatore Marantz)
+	EN	Select input source for Main Zone (fetched automatically from Marantz / Denon receiver)
+	NL	Selecteer ingangsbron voor Hoofdzone (automatisch opgehaald van Marantz / Denon receiver)
+	DE	Eingangsquelle für Hauptzone auswählen (wird automatisch vom Marantz / Denon-Receiver abgerufen)
+	FR	Sélectionnez la source d'entrée pour la zone principale (récupérée automatiquement de l'ampli Marantz / Denon)
+	ES	Seleccionar fuente de entrada para Zona Principal (obtenida automáticamente del receptor Marantz / Denon)
+	IT	Seleziona la sorgente di ingresso per la Zona Principale (recuperata automaticamente dal sintoamplificatore Marantz / Denon)
 
 PLUGIN_MARANTZDENONAVRMANAGER_SET_VOLUME_ON_POWER_Z1
 	EN	Set Volume upon Power-On (Main Zone)
@@ -247,12 +247,12 @@ PLUGIN_MARANTZDENONAVRMANAGER_SOURCE_Z2
 	IT	Sorgente di ingresso (Zone 2)
 
 PLUGIN_MARANTZDENONAVRMANAGER_SOURCE_Z2_DESC
-	EN	Select input source for Zone 2 (fetched automatically from Marantz receiver)
-	NL	Selecteer ingangsbron voor Zone 2 (automatisch opgehaald van Marantz receiver)
-	DE	Eingangsquelle für Zone 2 auswählen (wird automatisch vom Marantz-Receiver abgerufen)
-	FR	Sélectionnez la source d'entrée pour la Zone 2 (récupérée automatiquement de l'ampli Marantz)
-	ES	Seleccionar fuente de entrada para Zona 2 (obtenida automáticamente del receptor Marantz)
-	IT	Seleziona la sorgente di ingresso per la Zona 2 (recuperata automaticamente dal sintoamplificatore Marantz)
+	EN	Select input source for Zone 2 (fetched automatically from Marantz / Denon receiver)
+	NL	Selecteer ingangsbron voor Zone 2 (automatisch opgehaald van Marantz / Denon receiver)
+	DE	Eingangsquelle für Zone 2 auswählen (wird automatisch vom Marantz / Denon-Receiver abgerufen)
+	FR	Sélectionnez la source d'entrée pour la Zone 2 (récupérée automatiquement de l'ampli Marantz / Denon)
+	ES	Seleccionar fuente de entrada para Zona 2 (obtenida automáticamente del receptor Marantz / Denon)
+	IT	Seleziona la sorgente di ingresso per la Zona 2 (recuperata automaticamente dal sintoamplificatore Marantz / Denon)
 
 PLUGIN_MARANTZDENONAVRMANAGER_SET_VOLUME_ON_POWER_Z2
 	EN	Set Volume upon Power-On (Zone 2)
@@ -504,14 +504,14 @@ PLUGIN_MARANTZDENONAVRMANAGER_POWER_VOLUME_LABEL
 
 PLUGIN_MARANTZDENONAVRMANAGER_SECTION_PLAYLIST_STARTUP
 	EN	Playlist on Receiver Startup
-	NL	Playlist bij Opstarten Marantz
+	NL	Playlist bij Opstarten Receiver
 	DE	Playlist beim Einschalten des Receivers
 	FR	Playlist au démarrage de l'ampli
 	ES	Lista de reproducción al encender
 	IT	Playlist all'accensione del sintoamplificatore
 
 PLUGIN_MARANTZDENONAVRMANAGER_PLAY_PLAYLIST_ON_POWER
-	EN	Play playlist when Marantz turns on
+	EN	Play playlist when receiver turns on
 	NL	Speel een playlist uit de playlist map bij opstarten
 	DE	Playlist aus dem Playlist-Ordner beim Einschalten abspielen
 	FR	Jouer une playlist du dossier playlist à l'allumage
@@ -528,7 +528,7 @@ PLUGIN_MARANTZDENONAVRMANAGER_PLAYLIST_SELECT
 
 PLUGIN_MARANTZDENONAVRMANAGER_PLAYLIST_DESC
 	EN	Select a playlist from your LMS playlist folder to play automatically when the receiver turns on.
-	NL	Selecteer een playlist uit de LMS playlist map die automatisch afgespeeld wordt zodra de Marantz inschakelt.
+	NL	Selecteer een playlist uit de LMS playlist map die automatisch afgespeeld wordt zodra de receiver inschakelt.
 	DE	Wählen Sie eine Playlist aus Ihrem LMS-Playlist-Ordner, die beim Einschalten automatisch gestartet wird.
 	FR	Sélectionnez une playlist de votre dossier LMS à lancer automatiquement lorsque l'ampli s'allume.
 	ES	Seleccione una lista de reproducción de su carpeta LMS para reproducir automáticamente cuando se encienda.
@@ -704,7 +704,7 @@ PLUGIN_MARANTZDENONAVRMANAGER_SET_SOUND_MODE_ON_POWER_Z1
 
 PLUGIN_MARANTZDENONAVRMANAGER_SET_SOUND_MODE_ON_POWER_Z1_DESC
 	EN	Automatically set receiver to a specific sound mode (Stereo, Direct, Pure Direct, Multi Ch Stereo, etc.) when Main Zone turns on.
-	NL	Schakel de Marantz automatisch naar een specifieke geluidsmodus (Stereo, Direct, Pure Direct, Multi Ch Stereo, etc.) bij het inschakelen van de Hoofdzone.
+	NL	Schakel de receiver automatisch naar een specifieke geluidsmodus (Stereo, Direct, Pure Direct, Multi Ch Stereo, etc.) bij het inschakelen van de Hoofdzone.
 	DE	Schaltet den Receiver beim Einschalten der Hauptzone automatisch in einen bestimmten Klangmodus (Stereo, Direct, Pure Direct, Multi Ch Stereo usw.).
 	FR	Règle automatiquement l'ampli sur un mode sonore spécifique (Stereo, Direct, Pure Direct, Multi Ch Stereo, etc.) lors de l'allumage.
 	ES	Ajusta automáticamente el receptor a un modo de sonido específico (Stereo, Direct, Pure Direct, Multi Ch Stereo, etc.) al encender.
@@ -776,7 +776,7 @@ PLUGIN_MARANTZDENONAVRMANAGER_SET_ROOM_PRESET_ON_POWER_Z1
 
 PLUGIN_MARANTZDENONAVRMANAGER_SET_ROOM_PRESET_ON_POWER_Z1_DESC
 	EN	Automatically enforce a specific Dirac Live slot (Slot 1, Slot 2, Slot 3), Speaker Preset (Preset 1 / Preset 2), or Audyssey MultEQ curve when Main Zone turns on.
-	NL	Schakel de Marantz automatisch naar een specifieke Dirac Live slot (Slot 1, 2, 3), Speaker Preset (Preset 1 / 2) of Audyssey MultEQ curve bij het inschakelen van de Hoofdzone.
+	NL	Schakel de receiver automatisch naar een specifieke Dirac Live slot (Slot 1, 2, 3), Speaker Preset (Preset 1 / 2) of Audyssey MultEQ curve bij het inschakelen van de Hoofdzone.
 	DE	Schaltet den Receiver beim Einschalten der Hauptzone automatisch in einen bestimmten Dirac Live Slot (Slot 1, 2, 3), Speaker Preset (Preset 1 / 2) oder eine Audyssey MultEQ Kurve.
 	FR	Règle automatiquement l'ampli sur un emplacement Dirac Live (Slot 1, 2, 3), un préréglage d'enceintes (Preset 1 / 2) ou une courbe Audyssey MultEQ lors de l'allumage.
 	ES	Ajusta automáticamente el receptor a una ranura Dirac Live (Slot 1, 2, 3), ajuste de altavoces (Preset 1 / 2) o curva Audyssey MultEQ al encender.
@@ -1132,12 +1132,12 @@ PLUGIN_MARANTZDENONAVRMANAGER_QUICK_SELECT_OVERRIDE_HINT_Z2
 	IT	Suggerimento: disattiva Volume all'accensione qui sotto se Smart/Quick Select lo gestisce già.
 
 PLUGIN_MARANTZDENONAVRMANAGER_CONTROL_MENU
-	EN	Marantz Receiver Control
-	NL	Marantz Receiver Bediening
-	DE	Marantz Receiver Steuerung
-	FR	Contrôle Ampli Marantz
-	ES	Control de Receptor Marantz
-	IT	Controllo Sintoamplificatore Marantz
+	EN	Marantz & Denon AVR Control
+	NL	Marantz & Denon AVR Bediening
+	DE	Marantz & Denon AVR Steuerung
+	FR	Contrôle Ampli Marantz & Denon
+	ES	Control de Receptor Marantz & Denon
+	IT	Controllo Sintoamplificatore Marantz & Denon
 
 PLUGIN_MARANTZDENONAVRMANAGER_OPEN_CONTROL_MENU
 	EN	Open Receiver Control Menu

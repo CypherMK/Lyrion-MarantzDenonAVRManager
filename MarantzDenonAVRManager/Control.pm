@@ -13,6 +13,7 @@ my $prefs = preferences('plugin.marantzdenonavrmanager');
 my $log   = eval { logger('plugin.marantzdenonavrmanager') } || eval { Slim::Utils::Log->logger('plugin.marantzdenonavrmanager') };
 
 my $registered = 0;
+my $material_registered = 0;
 
 sub _str {
     my ($key, $fallback) = @_;
@@ -33,6 +34,9 @@ sub register {
         }
         Slim::Web::Pages->addPageLinks('plugins', {
             'PLUGIN_MARANTZDENONAVRMANAGER_CONTROL_MENU' => 'plugins/MarantzDenonAVRManager/control.html',
+        });
+        Slim::Web::Pages->addPageLinks('icons', {
+            'PLUGIN_MARANTZDENONAVRMANAGER_CONTROL_MENU' => 'plugins/MarantzDenonAVRManager/html/images/avr_control_svg.png',
         });
     };
 
@@ -58,7 +62,7 @@ sub register {
         require Slim::Control::Jive;
         if (Slim::Control::Jive->can('registerPluginMenu')) {
             Slim::Control::Jive::registerPluginMenu([{
-                text    => _str('PLUGIN_MARANTZDENONAVRMANAGER_CONTROL_MENU', 'Marantz Receiver Control'),
+                text    => _str('PLUGIN_MARANTZDENONAVRMANAGER_CONTROL_MENU', 'Marantz & Denon AVR Control'),
                 id      => 'marantzdenonavrmanagerControlMenu',
                 node    => 'extras',
                 weight  => 85,
@@ -71,6 +75,82 @@ sub register {
             }], 'extras');
         }
     };
+
+    # 4. Material Skin Custom Actions (only if MaterialSkin is already loaded;
+    #    otherwise Plugin::postinitPlugin invokes registerMaterialActions once all plugins load)
+    registerMaterialActions();
+}
+
+sub _formatColonMac {
+    my $raw = lc(defined $_[0] ? $_[0] : '');
+    $raw =~ s/[^a-f0-9]//g;
+    return '' unless length($raw) == 12;
+    return join(':', ($raw =~ /../g));
+}
+
+sub _materialTitleFields {
+    my $active = _str('PLUGIN_MARANTZDENONAVRMANAGER_CONTROL_MENU', 'Marantz & Denon AVR Control');
+    return (
+        title      => $active,
+        'title-en' => 'Marantz & Denon AVR Control',
+        'title-nl' => 'Marantz & Denon AVR Bediening',
+        'title-de' => 'Marantz & Denon AVR Steuerung',
+        'title-fr' => 'Contrôle Ampli Marantz & Denon',
+        'title-es' => 'Control de Receptor Marantz & Denon',
+        'title-it' => 'Controllo Sintoamplificatore Marantz & Denon',
+    );
+}
+
+sub registerMaterialActions {
+    return if $material_registered;
+    my $loaded = $INC{'Plugins/MaterialSkin/Plugin.pm'} || eval { Plugins::MaterialSkin::Plugin->can('registerCustomAction') };
+    return unless $loaded && eval { Plugins::MaterialSkin::Plugin->can('registerCustomAction') };
+    $material_registered = 1;
+
+    my %titles  = _materialTitleFields();
+    my $svg_rel = 'plugins/MarantzDenonAVRManager/html/images/avr_control.svg';
+
+    # Top-level AVR Control entry in Material Skin's Players drawer section:
+    # Registered without a 'players' filter so it stays visible regardless of which
+    # player is currently selected, and omits the duplicate 'settings' entry below.
+    # Opening control.html without ?player= suppresses Material's player selector.
+    eval {
+        Plugins::MaterialSkin::Plugin::registerCustomAction('players', {
+            %titles,
+            iframe  => 'plugins/MarantzDenonAVRManager/control.html',
+            svg     => $svg_rel,
+            toolbar => { %titles },
+        });
+    };
+
+    # Also expose a direct per-player action in Material's Manage Players menu
+    # for players bound to an AVR zone.
+    my %seen_macs;
+    my @bindings = (
+        [1, 'MV', $prefs->get('mac_z1')],
+        [1, 'Z2', $prefs->get('mac_z2')],
+    );
+    if ($prefs->get('r2_enabled')) {
+        push @bindings,
+            [2, 'MV', $prefs->get('r2_mac_z1')],
+            [2, 'Z2', $prefs->get('r2_mac_z2')];
+    }
+
+    for my $b (@bindings) {
+        my ($rec, $zone, $raw_mac) = @$b;
+        my $mac = _formatColonMac($raw_mac);
+        next unless $mac && !$seen_macs{$mac}++;
+
+        my $zone_url = "plugins/MarantzDenonAVRManager/control.html?rec=$rec&zone=$zone";
+        eval {
+            Plugins::MaterialSkin::Plugin::registerCustomAction($mac, {
+                %titles,
+                iframe  => $zone_url,
+                svg     => $svg_rel,
+                toolbar => { %titles },
+            });
+        };
+    }
 }
 
 sub _resolveTargetRecZone {

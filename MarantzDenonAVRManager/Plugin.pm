@@ -9,7 +9,7 @@ use Slim::Utils::Log;
 use Slim::Utils::Prefs;
 use Scalar::Util ();
 
-our $VERSION = '2.6.3';
+our $VERSION = '2.6.4';
 
 my @RECEIVERS = (1, 2);
 my @ZONES     = ('MV', 'Z2');
@@ -507,6 +507,14 @@ sub initPlugin {
 
     syncTelnetConnections();
     checkAndManagePolling();
+}
+
+sub postinitPlugin {
+    my $class = shift;
+    eval {
+        require Plugins::MarantzDenonAVRManager::Control;
+        Plugins::MarantzDenonAVRManager::Control::registerMaterialActions();
+    };
 }
 
 sub _clearReceiverDetectionCache {

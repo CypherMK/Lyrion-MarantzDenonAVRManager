@@ -12,11 +12,14 @@
     --m-border-soft: #e2e8f0;
     --m-text: #0f172a;
     --m-text-muted: #475569;
-    --m-accent: var(--active-color, #0284c7);
+    --m-accent: var(--m-synced-light-accent, #0284c7);
     --m-accent-fg: #ffffff;
     --m-power-on: #15803d;
     --m-power-off: #b91c1c;
     --m-mute-on: #b45309;
+    --m-power-on-text: #15803d;
+    --m-power-off-text: #b91c1c;
+    --m-toast-err: #dc2626;
     --m-shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
 
     max-width: 960px !important;
@@ -33,21 +36,32 @@
     transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
 }
 #marantzCtrlWrap.marantz-dark {
-    --m-bg: var(--primary-background-color, #1e2025);
-    --m-surface: var(--secondary-background-color, #252830);
-    --m-card: var(--secondary-background-color, #252830);
-    --m-btn-bg: #2e333d;
-    --m-btn-hover: #3b424f;
-    --m-border: #3a404d;
-    --m-border-soft: #323743;
-    --m-text: var(--text-color, #f1f5f9);
-    --m-text-muted: #94a3b8;
-    --m-accent: var(--active-color, #38bdf8);
+    --m-bg: var(--m-synced-dark-bg, #1c1f24);
+    --m-surface: var(--m-synced-dark-surface, #272b33);
+    --m-card: var(--m-synced-dark-card, #272b33);
+    --m-btn-bg: #383e47;
+    --m-btn-hover: #48505c;
+    --m-border: #555f6e;
+    --m-border-soft: rgba(255, 255, 255, 0.14);
+    --m-text: var(--m-synced-dark-text, #f3f6fa);
+    --m-text-muted: #c0cad6;
+    --m-accent: var(--m-synced-dark-accent, #38bdf8);
     --m-accent-fg: #0b1120;
     --m-power-on: #16a34a;
     --m-power-off: #dc2626;
     --m-mute-on: #d97706;
-    --m-shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
+    --m-power-on-text: #4ade80;
+    --m-power-off-text: #f87171;
+    --m-toast-err: #f87171;
+    --m-shadow: 0 4px 18px rgba(0, 0, 0, 0.40);
+}
+body.marantz-ctrl-dark-page {
+    background-color: var(--m-synced-dark-bg, #212121) !important;
+    color: var(--m-synced-dark-text, #f3f6fa) !important;
+}
+body.marantz-ctrl-light-page {
+    background-color: #ffffff !important;
+    color: #0f172a !important;
 }
 #marantzCtrlWrap .marantz-ctrl-header {
     display: flex !important;
@@ -124,10 +138,16 @@
     box-shadow: 0 1px 6px rgba(2, 132, 199, 0.28) !important;
 }
 #marantzCtrlWrap button.marantz-ctrl-btn.power-on-hint {
-    border-color: rgba(21, 128, 61, 0.45) !important;
+    border-color: rgba(21, 128, 61, 0.5) !important;
 }
 #marantzCtrlWrap button.marantz-ctrl-btn.power-off-hint {
-    border-color: rgba(185, 28, 28, 0.4) !important;
+    border-color: rgba(185, 28, 28, 0.45) !important;
+}
+#marantzCtrlWrap.marantz-dark button.marantz-ctrl-btn.power-on-hint {
+    border-color: rgba(74, 222, 128, 0.55) !important;
+}
+#marantzCtrlWrap.marantz-dark button.marantz-ctrl-btn.power-off-hint {
+    border-color: rgba(248, 113, 113, 0.55) !important;
 }
 #marantzCtrlWrap button.marantz-ctrl-btn.active-power-on,
 #marantzCtrlWrap button.marantz-ctrl-btn.active-power-on:hover {
@@ -182,6 +202,12 @@
     font-weight: 700 !important;
     color: var(--m-text) !important;
     font-variant-numeric: tabular-nums !important;
+}
+#marantzCtrlWrap .marantz-stat-value.is-power-on {
+    color: var(--m-power-on-text) !important;
+}
+#marantzCtrlWrap .marantz-stat-value.is-power-standby {
+    color: var(--m-power-off-text) !important;
 }
 #marantzCtrlWrap .marantz-ctrl-section {
     border: 1px solid var(--m-border-soft) !important;
@@ -238,6 +264,9 @@
     font-weight: 600 !important;
     min-height: 18px !important;
     color: var(--m-accent) !important;
+}
+#marantzCtrlWrap .marantz-toast.is-error {
+    color: var(--m-toast-err) !important;
 }
 #marantzCtrlWrap .marantz-hidden {
     display: none !important;
@@ -364,12 +393,126 @@
     var webroot = "[% webroot %]" || "/";
     if (webroot.charAt(webroot.length - 1) !== '/') webroot += '/';
 
-    function isColorDark(bg) {
-        if (!bg || bg === 'transparent' || bg === 'rgba(0, 0, 0, 0)') return null;
+    function parseRgbColor(bg) {
+        if (!bg || bg === 'transparent') return null;
+        var rgba0 = bg.match(/^rgba\(\s*\d+\s*,\s*\d+\s*,\s*\d+\s*,\s*0(?:\.0+)?\s*\)$/i);
+        if (rgba0) return null;
         var m = bg.match(/rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/i);
-        if (!m) return null;
-        var lum = (0.299 * Number(m[1]) + 0.587 * Number(m[2]) + 0.114 * Number(m[3])) / 255;
-        return lum < 0.45;
+        if (m) return [Number(m[1]), Number(m[2]), Number(m[3])];
+        var h = bg.replace(/^\s+|\s+$/g, '').match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i);
+        if (h) {
+            var hex = h[1];
+            if (hex.length === 3) hex = hex[0]+hex[0]+hex[1]+hex[1]+hex[2]+hex[2];
+            return [parseInt(hex.slice(0,2), 16), parseInt(hex.slice(2,4), 16), parseInt(hex.slice(4,6), 16)];
+        }
+        return null;
+    }
+
+    function colorLuminance(bg) {
+        var rgb = parseRgbColor(bg);
+        if (!rgb) return null;
+        return (0.299 * rgb[0] + 0.587 * rgb[1] + 0.114 * rgb[2]) / 255;
+    }
+
+    function isColorDark(bg) {
+        var lum = colorLuminance(bg);
+        return (lum === null) ? null : (lum < 0.45);
+    }
+
+    function getParentStyleNodes() {
+        var nodes = [];
+        try {
+            if (window.parent && window.parent !== window && window.parent.document) {
+                var pDoc = window.parent.document;
+                var candidates = [
+                    pDoc.getElementById('iframe-page'),
+                    pDoc.querySelector('.v-application, #app, .theme--dark, .theme--light'),
+                    pDoc.body,
+                    pDoc.documentElement
+                ];
+                for (var i = 0; i < candidates.length; i++) {
+                    if (candidates[i]) nodes.push(candidates[i]);
+                }
+            }
+        } catch(e) {}
+        return nodes;
+    }
+
+    function readMaterialVar(name) {
+        try {
+            var pNodes = getParentStyleNodes();
+            for (var i = 0; i < pNodes.length; i++) {
+                var val = window.getComputedStyle(pNodes[i]).getPropertyValue(name);
+                if (val && val.trim()) return val.trim();
+            }
+        } catch(e) {}
+        try {
+            if (document.body) {
+                var bVal = window.getComputedStyle(document.body).getPropertyValue(name);
+                if (bVal && bVal.trim()) return bVal.trim();
+            }
+            var rVal = window.getComputedStyle(document.documentElement).getPropertyValue(name);
+            if (rVal && rVal.trim()) return rVal.trim();
+        } catch(e) {}
+        return '';
+    }
+
+    function setOrClearProp(styleObj, name, val) {
+        if (!styleObj) return;
+        if (val) {
+            if (styleObj.getPropertyValue(name) !== val) styleObj.setProperty(name, val);
+        } else {
+            if (styleObj.getPropertyValue(name)) styleObj.removeProperty(name);
+        }
+    }
+
+    function syncParentMaterialVars(useDark) {
+        try {
+            var wrap = document.getElementById('marantzCtrlWrap');
+            var rootStyle = document.documentElement ? document.documentElement.style : null;
+            var bgVal = readMaterialVar('--background-color') || readMaterialVar('--std-background-color') || readMaterialVar('--primary-background-color');
+            var surfVal = readMaterialVar('--popup-background-color') || readMaterialVar('--secondary-background-color');
+            var txtVal = readMaterialVar('--text-color');
+            var actVal = readMaterialVar('--active-color') || readMaterialVar('--accent-color');
+
+            var bgLum = colorLuminance(bgVal);
+            var surfLum = colorLuminance(surfVal);
+            var txtLum = colorLuminance(txtVal);
+            var actLum = colorLuminance(actVal);
+
+            var validDarkBg = (bgLum !== null && bgLum < 0.30) ? bgVal : '';
+            var validDarkSurf = (surfLum !== null && surfLum < 0.35) ? surfVal : '';
+            var validDarkTxt = (txtLum !== null && txtLum >= 0.72) ? txtVal : '';
+            var validDarkAct = (actLum !== null && actLum >= 0.38) ? actVal : '';
+            var validLightAct = (actLum !== null && actLum <= 0.55) ? actVal : '';
+
+            if (wrap) {
+                setOrClearProp(wrap.style, '--m-synced-dark-bg', useDark ? validDarkBg : '');
+                setOrClearProp(wrap.style, '--m-synced-dark-surface', useDark ? validDarkSurf : '');
+                setOrClearProp(wrap.style, '--m-synced-dark-card', useDark ? validDarkSurf : '');
+                setOrClearProp(wrap.style, '--m-synced-dark-text', useDark ? validDarkTxt : '');
+                setOrClearProp(wrap.style, '--m-synced-dark-accent', useDark ? validDarkAct : '');
+                setOrClearProp(wrap.style, '--m-synced-light-accent', useDark ? '' : validLightAct);
+            }
+            if (rootStyle) {
+                setOrClearProp(rootStyle, '--m-synced-dark-bg', useDark ? validDarkBg : '');
+                setOrClearProp(rootStyle, '--m-synced-dark-text', useDark ? validDarkTxt : '');
+                if (useDark) {
+                    setOrClearProp(rootStyle, '--text-color', validDarkTxt || '#f3f6fa');
+                    if (validDarkBg) setOrClearProp(rootStyle, '--background-color', validDarkBg);
+                } else {
+                    var compRoot = window.getComputedStyle(document.documentElement);
+                    var curTxtLum = colorLuminance(compRoot.getPropertyValue('--text-color'));
+                    if (curTxtLum !== null && curTxtLum >= 0.65) {
+                        setOrClearProp(rootStyle, '--text-color', '#0f172a');
+                    }
+                    var curBgLum = colorLuminance(compRoot.getPropertyValue('--background-color'));
+                    if (curBgLum !== null && curBgLum < 0.45) {
+                        setOrClearProp(rootStyle, '--background-color', '#ffffff');
+                    }
+                }
+            }
+        } catch(e) {}
     }
 
     function detectAutoDark() {
@@ -381,13 +524,28 @@
         } catch(e) {}
         try {
             var matTheme = localStorage.getItem('lms-material::theme') || '';
-            if (matTheme && matTheme.toLowerCase().indexOf('dark') !== -1) return true;
-            if (matTheme && matTheme.toLowerCase().indexOf('light') !== -1) return false;
+            if (matTheme) {
+                var lt = matTheme.toLowerCase();
+                if (lt.indexOf('dark') !== -1 || lt.indexOf('black') !== -1 || lt.indexOf('oled') !== -1) return true;
+                if (lt.indexOf('light') !== -1) return false;
+            }
         } catch(e) {}
         try {
-            var bodyBg = window.getComputedStyle(document.body).backgroundColor;
-            var d = isColorDark(bodyBg);
-            if (d !== null) return d;
+            if (document.body && document.body.classList && document.body.classList.contains('theme--dark')) return true;
+        } catch(e) {}
+        try {
+            var pNodes = getParentStyleNodes();
+            for (var i = 0; i < pNodes.length; i++) {
+                if (pNodes[i].classList) {
+                    if (pNodes[i].classList.contains('theme--dark')) return true;
+                    if (pNodes[i].classList.contains('theme--light')) return false;
+                }
+            }
+        } catch(e) {}
+        try {
+            var pBgVar = readMaterialVar('--background-color');
+            var pvd = isColorDark(pBgVar);
+            if (pvd !== null) return pvd;
         } catch(e) {}
         try {
             if (window.parent && window.parent !== window && window.parent.document && window.parent.document.body) {
@@ -396,25 +554,80 @@
                 if (pd !== null) return pd;
             }
         } catch(e) {}
+        try {
+            var bodyBg = window.getComputedStyle(document.body).backgroundColor;
+            var d = isColorDark(bodyBg);
+            if (d !== null) return d;
+        } catch(e) {}
         return false;
     }
 
+    var ctrlThemeSyncing = false;
+    var ctrlThemeTimer = null;
     function applyControlTheme(pref) {
-        var wrap = document.getElementById('marantzCtrlWrap');
-        var btn = document.getElementById('btn_theme_toggle');
-        if (!wrap) return;
-        wrap.classList.remove('marantz-dark', 'marantz-light');
-        if (pref === 'dark') {
-            wrap.classList.add('marantz-dark');
-            if (btn) btn.innerText = '[% "PLUGIN_MARANTZDENONAVRMANAGER_CONTROL_THEME_DARK" | string %]';
-        } else if (pref === 'light') {
-            wrap.classList.add('marantz-light');
-            if (btn) btn.innerText = '[% "PLUGIN_MARANTZDENONAVRMANAGER_CONTROL_THEME_LIGHT" | string %]';
-        } else {
-            if (detectAutoDark()) wrap.classList.add('marantz-dark');
-            else wrap.classList.add('marantz-light');
-            if (btn) btn.innerText = '[% "PLUGIN_MARANTZDENONAVRMANAGER_CONTROL_THEME_AUTO" | string %]';
+        if (ctrlThemeSyncing) return;
+        ctrlThemeSyncing = true;
+        try {
+            var wrap = document.getElementById('marantzCtrlWrap');
+            var btn = document.getElementById('btn_theme_toggle');
+            if (!wrap) return;
+            var useDark = false;
+            var btnLabel = '[% "PLUGIN_MARANTZDENONAVRMANAGER_CONTROL_THEME_AUTO" | string %]';
+            if (pref === 'dark') {
+                useDark = true;
+                btnLabel = '[% "PLUGIN_MARANTZDENONAVRMANAGER_CONTROL_THEME_DARK" | string %]';
+            } else if (pref === 'light') {
+                useDark = false;
+                btnLabel = '[% "PLUGIN_MARANTZDENONAVRMANAGER_CONTROL_THEME_LIGHT" | string %]';
+            } else {
+                useDark = detectAutoDark();
+            }
+            syncParentMaterialVars(useDark);
+            if (btn && btn.innerText !== btnLabel) btn.innerText = btnLabel;
+            if (useDark) {
+                if (wrap.classList.contains('marantz-light')) wrap.classList.remove('marantz-light');
+                if (!wrap.classList.contains('marantz-dark')) wrap.classList.add('marantz-dark');
+            } else {
+                if (wrap.classList.contains('marantz-dark')) wrap.classList.remove('marantz-dark');
+                if (!wrap.classList.contains('marantz-light')) wrap.classList.add('marantz-light');
+            }
+            try {
+                if (document.body) {
+                    var inIframe = (window.parent && window.parent !== window);
+                    var wantDarkPage = !!(useDark && (inIframe || pref === 'dark'));
+                    var wantLightPage = !!(!useDark && (inIframe || pref === 'light' || document.body.classList.contains('theme--dark')));
+                    if (wantDarkPage && !document.body.classList.contains('marantz-ctrl-dark-page')) {
+                        document.body.classList.add('marantz-ctrl-dark-page');
+                    } else if (!wantDarkPage && document.body.classList.contains('marantz-ctrl-dark-page')) {
+                        document.body.classList.remove('marantz-ctrl-dark-page');
+                    }
+                    if (wantLightPage && !document.body.classList.contains('marantz-ctrl-light-page')) {
+                        document.body.classList.add('marantz-ctrl-light-page');
+                    } else if (!wantLightPage && document.body.classList.contains('marantz-ctrl-light-page')) {
+                        document.body.classList.remove('marantz-ctrl-light-page');
+                    }
+                }
+            } catch(e) {}
+            try {
+                var accentCol = window.getComputedStyle(wrap).getPropertyValue('--m-accent');
+                var ad = isColorDark(accentCol);
+                if (ad !== null) {
+                    var targetFg = ad ? '#ffffff' : '#0b1120';
+                    if (wrap.style.getPropertyValue('--m-accent-fg') !== targetFg) {
+                        wrap.style.setProperty('--m-accent-fg', targetFg);
+                    }
+                }
+            } catch(e) {}
+        } finally {
+            ctrlThemeSyncing = false;
         }
+    }
+    function scheduleControlThemeSync() {
+        if (ctrlThemeTimer) return;
+        ctrlThemeTimer = setTimeout(function() {
+            ctrlThemeTimer = null;
+            try { applyControlTheme(localStorage.getItem('marantz_ctrl_theme') || 'auto'); } catch(e) {}
+        }, 30);
     }
 
     window.cycleMarantzControlTheme = function() {
@@ -501,7 +714,10 @@
         var pwrState = String(snap.power || 'UNKNOWN').toUpperCase();
         var statPower = document.getElementById('stat_power');
         statPower.innerText = pwrState;
-        statPower.style.color = (pwrState === 'ON') ? '#16a34a' : (pwrState === 'STANDBY' ? '#ef4444' : '');
+        statPower.style.color = '';
+        statPower.className = (pwrState === 'ON')
+            ? 'marantz-stat-value is-power-on'
+            : ((pwrState === 'STANDBY' || pwrState === 'OFF') ? 'marantz-stat-value is-power-standby' : 'marantz-stat-value');
 
         document.getElementById('stat_source').innerText = snap.source_label || snap.source || '-';
         document.getElementById('stat_surround').innerText = snap.surround || (activeZone === 'Z2' ? 'Zone 2' : '-');
@@ -684,7 +900,8 @@
     function showToast(msg, isErr) {
         var el = document.getElementById('ctrl_toast');
         if (!el) return;
-        el.style.color = isErr ? '#ef4444' : '';
+        el.style.color = '';
+        el.className = isErr ? 'marantz-toast is-error' : 'marantz-toast';
         el.innerText = msg || '';
     }
 
@@ -745,10 +962,20 @@
             .catch(function() { showToast('Network error', true); });
     };
 
+    try {
+        if (typeof MutationObserver !== 'undefined') {
+            var ctrlThemeObserver = new MutationObserver(function() { scheduleControlThemeSync(); });
+            if (document.documentElement) ctrlThemeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'style'] });
+            if (document.body) ctrlThemeObserver.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+        }
+    } catch(e) {}
+
     window.addEventListener('load', function() {
         try {
             applyControlTheme(localStorage.getItem('marantz_ctrl_theme') || 'auto');
         } catch(e) {}
+        setTimeout(function() { try { applyControlTheme(localStorage.getItem('marantz_ctrl_theme') || 'auto'); } catch(e) {} }, 60);
+        setTimeout(function() { try { applyControlTheme(localStorage.getItem('marantz_ctrl_theme') || 'auto'); } catch(e) {} }, 300);
         refreshMarantzControl();
         if (pollTimer) clearInterval(pollTimer);
         pollTimer = setInterval(function() {

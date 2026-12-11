@@ -1,50 +1,159 @@
 [% PROCESS settings/header.html %]
 
 <style type="text/css">
-.marantz-settings {
-    max-width: 960px;
-    font-size: 12px;
-    color: #111827;
+#marantzSettingsWrap {
+    --ms-bg: transparent;
+    --ms-card: #ffffff;
+    --ms-subcard: #f8fafc;
+    --ms-legend-bg: #f1f5f9;
+    --ms-legend-border: #cbd5e1;
+    --ms-border: #cbd5e1;
+    --ms-border-soft: #e2e8f0;
+    --ms-text: #0f172a;
+    --ms-text-muted: #475569;
+    --ms-accent: var(--ms-synced-light-accent, #0284c7);
+    --ms-accent-fg: #ffffff;
+    --ms-tab-bg: #f1f5f9;
+    --ms-tab-hover: #e2e8f0;
+    --ms-tab-text: #475569;
+    --ms-badge-bg: #e2e8f0;
+    --ms-badge-text: #334155;
+    --ms-input-bg: #ffffff;
+    --ms-input-border: #94a3b8;
+    --ms-btn-bg: #f8fafc;
+    --ms-btn-hover: #e2e8f0;
+    --ms-btn-border: #cbd5e1;
+    --ms-btn-text: #0f172a;
+    --ms-action-bg: #f0f9ff;
+    --ms-action-hover: #e0f2fe;
+    --ms-action-border: #0284c7;
+    --ms-action-text: #0369a1;
+    --ms-note-bg: #f8fafc;
+    --ms-note-border: #cbd5e1;
+    --ms-note-text: #475569;
+    --ms-info-bg: #64748b;
+    --ms-info-hover: #475569;
+    --ms-info-fg: #ffffff;
+    --ms-ok: #15803d;
+    --ms-warn: #b45309;
+    --ms-err: #dc2626;
+
+    max-width: 980px !important;
+    font-family: Roboto, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif !important;
+    font-size: 13px !important;
+    line-height: 1.4 !important;
+    color: var(--ms-text) !important;
+    box-sizing: border-box !important;
+}
+body.theme--dark #marantzSettingsWrap,
+#marantzSettingsWrap.marantz-dark {
+    --ms-card: var(--ms-synced-dark-card, #2b2e35);
+    --ms-subcard: rgba(255, 255, 255, 0.045);
+    --ms-legend-bg: #363a43;
+    --ms-legend-border: #525968;
+    --ms-border: #4e5564;
+    --ms-border-soft: rgba(255, 255, 255, 0.14);
+    --ms-text: var(--ms-synced-dark-text, #f3f6fa);
+    --ms-text-muted: #c0cad6;
+    --ms-accent: var(--ms-synced-dark-accent, #38bdf8);
+    --ms-accent-fg: #0b1120;
+    --ms-tab-bg: #272b32;
+    --ms-tab-hover: #343943;
+    --ms-tab-text: #d6deea;
+    --ms-badge-bg: #3f4654;
+    --ms-badge-text: #f1f5f9;
+    --ms-input-bg: #1b1e23;
+    --ms-input-border: #555e6e;
+    --ms-btn-bg: #373c46;
+    --ms-btn-hover: #464d59;
+    --ms-btn-border: #5c6576;
+    --ms-btn-text: var(--ms-synced-dark-text, #f3f6fa);
+    --ms-action-bg: rgba(56, 189, 248, 0.12);
+    --ms-action-hover: rgba(56, 189, 248, 0.22);
+    --ms-action-border: var(--ms-accent);
+    --ms-action-text: var(--ms-accent);
+    --ms-note-bg: rgba(255, 255, 255, 0.06);
+    --ms-note-border: rgba(255, 255, 255, 0.16);
+    --ms-note-text: #d6deea;
+    --ms-info-bg: #4b5563;
+    --ms-info-hover: #64748b;
+    --ms-info-fg: #f8fafc;
+    --ms-ok: #4ade80;
+    --ms-warn: #fbbf24;
+    --ms-err: #f87171;
+}
+body.marantz-settings-dark-page {
+    background-color: var(--ms-synced-dark-bg, #212121) !important;
+    color: var(--ms-synced-dark-text, #f3f6fa) !important;
+}
+#marantzSettingsWrap * {
+    box-sizing: border-box;
 }
 
 /* Tab Bar */
-.marantz-tab-nav {
+#marantzSettingsWrap .marantz-tab-nav {
     display: flex !important;
-    gap: 8px !important;
-    margin-bottom: 16px !important;
-    border-bottom: 2px solid #cbd5e1 !important;
+    flex-wrap: wrap !important;
+    justify-content: space-between !important;
+    align-items: flex-end !important;
+    gap: 10px !important;
+    margin-bottom: 18px !important;
+    border-bottom: 2px solid var(--ms-border) !important;
     padding-bottom: 0 !important;
+    background: transparent !important;
+    background-color: transparent !important;
 }
-.marantz-tab-btn {
+#marantzSettingsWrap .marantz-tab-left,
+#marantzSettingsWrap .marantz-tab-right {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 8px !important;
+    align-items: center !important;
+    background: transparent !important;
+    background-color: transparent !important;
+}
+#marantzSettingsWrap .marantz-tab-right {
+    padding-bottom: 6px !important;
+}
+#marantzSettingsWrap button.marantz-tab-btn {
     appearance: none !important;
     -webkit-appearance: none !important;
-    background: #f1f5f9 !important;
-    border: 1px solid #cbd5e1 !important;
+    background: var(--ms-tab-bg) !important;
+    background-color: var(--ms-tab-bg) !important;
+    background-image: none !important;
+    border: 1px solid var(--ms-border) !important;
     border-bottom: none !important;
     border-radius: 8px 8px 0 0 !important;
-    padding: 8px 18px !important;
+    padding: 8px 16px !important;
     font-size: 13px !important;
     font-weight: 600 !important;
-    color: #475569 !important;
+    line-height: 1.25 !important;
+    color: var(--ms-tab-text) !important;
+    -webkit-text-fill-color: var(--ms-tab-text) !important;
     cursor: pointer !important;
     display: inline-flex !important;
     align-items: center !important;
     gap: 8px !important;
-    margin-bottom: -2px !important;
-    transition: all 0.15s ease !important;
+    margin: 0 0 -2px 0 !important;
+    box-shadow: none !important;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease !important;
 }
-.marantz-tab-btn:hover {
-    background: #e2e8f0 !important;
-    color: #1e293b !important;
+#marantzSettingsWrap button.marantz-tab-btn:hover {
+    background: var(--ms-tab-hover) !important;
+    background-color: var(--ms-tab-hover) !important;
+    color: var(--ms-text) !important;
+    -webkit-text-fill-color: var(--ms-text) !important;
 }
-.marantz-tab-btn.active {
-    background: #ffffff !important;
-    color: #0f172a !important;
-    border-color: #cbd5e1 !important;
-    border-bottom: 2px solid #ffffff !important;
-    box-shadow: 0 -2px 5px rgba(0,0,0,0.04) !important;
+#marantzSettingsWrap button.marantz-tab-btn.active {
+    background: var(--ms-card) !important;
+    background-color: var(--ms-card) !important;
+    color: var(--ms-text) !important;
+    -webkit-text-fill-color: var(--ms-text) !important;
+    border-color: var(--ms-border) !important;
+    border-bottom: 2px solid var(--ms-card) !important;
+    box-shadow: 0 -2px 6px rgba(0, 0, 0, 0.08) !important;
 }
-.marantz-tab-badge {
+#marantzSettingsWrap .marantz-tab-badge {
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
@@ -53,153 +162,449 @@
     border-radius: 50% !important;
     font-size: 11px !important;
     font-weight: 700 !important;
-    background: #e2e8f0 !important;
-    color: #334155 !important;
+    background: var(--ms-badge-bg) !important;
+    color: var(--ms-badge-text) !important;
 }
-.marantz-tab-btn.active .marantz-tab-badge {
-    background: #0284c7 !important;
-    color: #ffffff !important;
+#marantzSettingsWrap button.marantz-tab-btn.active .marantz-tab-badge {
+    background: var(--ms-accent) !important;
+    color: var(--ms-accent-fg) !important;
 }
 
-.marantz-tab-panel {
+#marantzSettingsWrap .marantz-tab-panel {
     display: block;
+    background: transparent !important;
+    background-color: transparent !important;
 }
 
-.marantz-group {
-    border: 1px solid #7a848e !important;
+/* Fieldset Cards & Legends */
+#marantzSettingsWrap fieldset.marantz-group {
+    border: 1px solid var(--ms-border) !important;
     border-radius: 10px !important;
-    padding: 10px 14px !important;
-    margin-bottom: 14px !important;
-    background: #ffffff !important;
+    padding: 14px 16px 12px 16px !important;
+    margin: 0 0 18px 0 !important;
+    background: var(--ms-card) !important;
+    background-color: var(--ms-card) !important;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08) !important;
 }
-.marantz-group > legend {
-    font-weight: bold !important;
+#marantzSettingsWrap fieldset.marantz-group > legend {
+    font-weight: 700 !important;
     font-size: 12px !important;
-    padding: 0 6px !important;
-    color: #111827 !important;
-}
-.marantz-subgroup {
-    border: 1px solid #9ba5af !important;
+    line-height: 1.3 !important;
+    padding: 3px 10px !important;
+    margin-left: 2px !important;
+    color: var(--ms-text) !important;
+    background: var(--ms-legend-bg) !important;
+    background-color: var(--ms-legend-bg) !important;
+    border: 1px solid var(--ms-legend-border) !important;
     border-radius: 6px !important;
-    padding: 8px 12px !important;
-    margin: 8px 0 !important;
-    background: #fafbfc !important;
 }
-.marantz-subgroup > legend {
-    font-weight: bold !important;
+#marantzSettingsWrap fieldset.marantz-subgroup {
+    border: 1px solid var(--ms-border-soft) !important;
+    border-radius: 8px !important;
+    padding: 10px 14px !important;
+    margin: 12px 0 6px 0 !important;
+    background: var(--ms-subcard) !important;
+    background-color: var(--ms-subcard) !important;
+}
+#marantzSettingsWrap fieldset.marantz-subgroup > legend {
+    font-weight: 700 !important;
     font-size: 11px !important;
-    padding: 0 4px !important;
-    color: #111827 !important;
+    line-height: 1.3 !important;
+    padding: 2px 8px !important;
+    margin-left: 2px !important;
+    color: var(--ms-text) !important;
+    background: var(--ms-card) !important;
+    background-color: var(--ms-card) !important;
+    border: 1px solid var(--ms-border-soft) !important;
+    border-radius: 5px !important;
 }
-.marantz-row {
+#marantzSettingsWrap fieldset.marantz-group div {
+    background-color: transparent !important;
+    color: var(--ms-text) !important;
+}
+
+/* Rows & Labels */
+#marantzSettingsWrap .marantz-row {
     display: flex !important;
     align-items: center !important;
-    min-height: 26px !important;
-    margin: 3px 0 !important;
+    min-height: 30px !important;
+    margin: 5px 0 !important;
+    gap: 6px !important;
 }
-.marantz-label {
-    width: 270px !important;
-    min-width: 250px !important;
+#marantzSettingsWrap .marantz-label {
+    width: 268px !important;
+    min-width: 240px !important;
     flex-shrink: 0 !important;
-    font-size: 12px !important;
-    color: #111827 !important;
-    font-weight: normal !important;
+    font-size: 13px !important;
+    line-height: 1.35 !important;
+    color: var(--ms-text) !important;
+    font-weight: 500 !important;
+    padding-right: 4px !important;
 }
-.marantz-label.sub {
-    padding-left: 12px !important;
-    color: #374151 !important;
+#marantzSettingsWrap .marantz-label.sub {
+    padding-left: 14px !important;
+    color: var(--ms-text-muted) !important;
+    font-weight: 400 !important;
 }
-.marantz-info-col {
+#marantzSettingsWrap .marantz-label.marantz-accent-label {
+    font-weight: 700 !important;
+    color: var(--ms-accent) !important;
+}
+#marantzSettingsWrap .marantz-info-col {
     width: 28px !important;
+    min-height: 28px !important;
     flex-shrink: 0 !important;
     display: flex !important;
     align-items: center !important;
+    justify-content: center !important;
+    cursor: pointer !important;
+    -webkit-tap-highlight-color: transparent !important;
 }
-.marantz-info-icon {
+#marantzSettingsWrap .marantz-info-icon {
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
-    width: 16px !important;
-    height: 16px !important;
-    border-radius: 3px !important;
-    background: #7c8895 !important;
-    color: #ffffff !important;
-    font-family: serif !important;
-    font-weight: bold !important;
+    width: 20px !important;
+    height: 20px !important;
+    border-radius: 50% !important;
+    background: var(--ms-info-bg) !important;
+    color: var(--ms-info-fg) !important;
+    -webkit-text-fill-color: var(--ms-info-fg) !important;
+    font-family: Georgia, serif !important;
+    font-weight: 700 !important;
     font-size: 11px !important;
     line-height: 1 !important;
-    cursor: help !important;
+    cursor: pointer !important;
     text-align: center !important;
     user-select: none !important;
+    touch-action: manipulation !important;
+    -webkit-tap-highlight-color: transparent !important;
+    transition: background-color 0.15s ease, transform 0.1s ease !important;
 }
-.marantz-info-icon:hover {
-    background: #5a6470 !important;
+#marantzSettingsWrap .marantz-info-icon:hover,
+#marantzSettingsWrap .marantz-info-icon:focus-visible {
+    background: var(--ms-info-hover) !important;
+    outline: none !important;
 }
-.marantz-control {
-    flex: 1 !important;
+#marantzSettingsWrap .marantz-info-icon.is-open,
+#marantzSettingsWrap .marantz-info-icon.is-open:hover {
+    background: var(--ms-accent) !important;
+    color: var(--ms-accent-fg) !important;
+    -webkit-text-fill-color: var(--ms-accent-fg) !important;
+}
+#marantzSettingsWrap fieldset.marantz-group div.marantz-inline-help,
+#marantzSettingsWrap .marantz-inline-help {
     display: flex !important;
-    align-items: center !important;
-}
-.marantz-control input[type="text"],
-.marantz-control input[type="number"],
-.marantz-control select {
-    border: 1px solid #a0aab4 !important;
-    border-radius: 4px !important;
-    padding: 3px 6px !important;
+    align-items: flex-start !important;
+    justify-content: space-between !important;
+    gap: 10px !important;
+    margin: 2px 0 8px 0 !important;
+    padding: 8px 12px !important;
+    background: var(--ms-note-bg) !important;
+    background-color: var(--ms-note-bg) !important;
+    border: 1px solid var(--ms-note-border) !important;
+    border-left: 3px solid var(--ms-accent) !important;
+    border-radius: 6px !important;
+    color: var(--ms-text) !important;
     font-size: 12px !important;
-    background: #ffffff !important;
-    color: #111827 !important;
-    box-shadow: inset 0 1px 2px rgba(0,0,0,0.06) !important;
+    line-height: 1.45 !important;
 }
-.marantz-control input[type="checkbox"] {
-    width: 16px !important;
-    height: 16px !important;
-    cursor: pointer !important;
-    margin: 0 !important;
+#marantzSettingsWrap .marantz-inline-help-text {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    color: var(--ms-note-text) !important;
 }
-.marantz-action-btn {
+#marantzSettingsWrap button.marantz-inline-help-close {
     appearance: none !important;
     -webkit-appearance: none !important;
+    background: transparent !important;
+    background-color: transparent !important;
+    border: none !important;
+    padding: 0 4px !important;
+    margin: -1px 0 0 0 !important;
+    font-size: 16px !important;
+    line-height: 1 !important;
+    font-weight: 700 !important;
+    color: var(--ms-text-muted) !important;
+    -webkit-text-fill-color: var(--ms-text-muted) !important;
+    cursor: pointer !important;
+    flex-shrink: 0 !important;
+}
+#marantzSettingsWrap button.marantz-inline-help-close:hover {
+    color: var(--ms-text) !important;
+    -webkit-text-fill-color: var(--ms-text) !important;
+}
+
+/* Controls & Inputs */
+#marantzSettingsWrap .marantz-control {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    gap: 8px !important;
+}
+#marantzSettingsWrap .marantz-control input[type="text"],
+#marantzSettingsWrap .marantz-control input[type="number"] {
+    border: 1px solid var(--ms-input-border) !important;
+    border-radius: 5px !important;
+    padding: 4px 8px !important;
+    font-size: 13px !important;
+    line-height: 1.35 !important;
+    min-height: 29px !important;
+    max-width: 100% !important;
+    background: var(--ms-input-bg) !important;
+    background-color: var(--ms-input-bg) !important;
+    color: var(--ms-text) !important;
+    box-shadow: none !important;
+}
+#marantzSettingsWrap .marantz-control select {
+    border: 1px solid var(--ms-input-border) !important;
+    border-radius: 5px !important;
+    padding: 4px 26px 4px 8px !important;
+    font-size: 13px !important;
+    line-height: 1.35 !important;
+    min-height: 29px !important;
+    max-width: 100% !important;
+    background-color: var(--ms-input-bg) !important;
+    color: var(--ms-text) !important;
+    box-shadow: none !important;
+}
+#marantzSettingsWrap .marantz-control input[type="text"]:focus,
+#marantzSettingsWrap .marantz-control input[type="number"]:focus,
+#marantzSettingsWrap .marantz-control select:focus {
+    border-color: var(--ms-accent) !important;
+    outline: none !important;
+}
+#marantzSettingsWrap .marantz-control input[type="checkbox"] {
+    cursor: pointer !important;
+    margin: 0 !important;
+    accent-color: var(--ms-accent) !important;
+    flex-shrink: 0 !important;
+}
+#marantzSettingsWrap .marantz-inline-wrap {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    max-width: 100%;
+}
+
+/* Standard Plugin Action Buttons (.stdbtn) */
+#marantzSettingsWrap input.stdbtn,
+#marantzSettingsWrap button.stdbtn {
+    appearance: none !important;
+    -webkit-appearance: none !important;
+    background: var(--ms-btn-bg) !important;
+    background-color: var(--ms-btn-bg) !important;
+    background-image: none !important;
+    color: var(--ms-btn-text) !important;
+    -webkit-text-fill-color: var(--ms-btn-text) !important;
+    border: 1px solid var(--ms-btn-border) !important;
+    border-radius: 6px !important;
     padding: 5px 12px !important;
+    font-size: 12px !important;
+    font-weight: 600 !important;
+    line-height: 1.3 !important;
+    min-height: 29px !important;
+    cursor: pointer !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+    transition: background-color 0.15s ease, border-color 0.15s ease !important;
+}
+#marantzSettingsWrap input.stdbtn:hover,
+#marantzSettingsWrap button.stdbtn:hover {
+    background: var(--ms-btn-hover) !important;
+    background-color: var(--ms-btn-hover) !important;
+    border-color: var(--ms-accent) !important;
+}
+#marantzSettingsWrap input.stdbtn:disabled,
+#marantzSettingsWrap button.stdbtn:disabled {
+    opacity: 0.6 !important;
+    cursor: wait !important;
+}
+
+/* Header Action Buttons (Backup & Restore / Open Control Menu) */
+#marantzSettingsWrap button.marantz-action-btn,
+#marantzSettingsWrap a.marantz-action-btn {
+    appearance: none !important;
+    -webkit-appearance: none !important;
+    padding: 6px 12px !important;
     text-decoration: none !important;
     font-family: inherit !important;
     font-size: 12px !important;
     font-weight: 600 !important;
-    line-height: 1.35 !important;
-    color: #0369a1 !important;
-    border: 1px solid #0284c7 !important;
+    line-height: 1.3 !important;
+    min-height: 30px !important;
+    color: var(--ms-action-text) !important;
+    -webkit-text-fill-color: var(--ms-action-text) !important;
+    border: 1px solid var(--ms-action-border) !important;
     border-radius: 6px !important;
-    background: #f0f9ff !important;
+    background: var(--ms-action-bg) !important;
+    background-color: var(--ms-action-bg) !important;
+    background-image: none !important;
     cursor: pointer !important;
     display: inline-flex !important;
     align-items: center !important;
     gap: 6px !important;
-    transition: all 0.15s ease !important;
+    box-shadow: none !important;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease !important;
 }
-.marantz-action-btn:hover {
-    background: #e0f2fe !important;
-    color: #075985 !important;
+#marantzSettingsWrap button.marantz-action-btn:hover,
+#marantzSettingsWrap a.marantz-action-btn:hover {
+    background: var(--ms-action-hover) !important;
+    background-color: var(--ms-action-hover) !important;
+    border-color: var(--ms-accent) !important;
 }
-.marantz-action-btn.active {
-    background: #0284c7 !important;
-    color: #ffffff !important;
-    border-color: #0369a1 !important;
+#marantzSettingsWrap button.marantz-action-btn.active,
+#marantzSettingsWrap button.marantz-action-btn.active:hover {
+    background: var(--ms-accent) !important;
+    background-color: var(--ms-accent) !important;
+    color: var(--ms-accent-fg) !important;
+    -webkit-text-fill-color: var(--ms-accent-fg) !important;
+    border-color: var(--ms-accent) !important;
 }
-.marantz-backup-textarea {
+
+/* Helper Texts, Notes, Discovery Box & Status Badges */
+#marantzSettingsWrap .marantz-hint {
+    font-size: 12px !important;
+    line-height: 1.4 !important;
+    color: var(--ms-text-muted) !important;
+}
+#marantzSettingsWrap .marantz-desc {
+    margin: 2px 0 10px 0 !important;
+    color: var(--ms-text-muted) !important;
+    font-size: 13px !important;
+    line-height: 1.45 !important;
+}
+#marantzSettingsWrap .marantz-sublabel {
+    margin-bottom: 4px !important;
+    font-size: 12px !important;
+    font-weight: 600 !important;
+    color: var(--ms-text) !important;
+}
+#marantzSettingsWrap .marantz-note-box {
+    margin-top: 8px !important;
+    padding: 8px 12px !important;
+    background: var(--ms-note-bg) !important;
+    background-color: var(--ms-note-bg) !important;
+    border: 1px solid var(--ms-note-border) !important;
+    border-radius: 6px !important;
+    color: var(--ms-note-text) !important;
+    font-size: 12px !important;
+    line-height: 1.45 !important;
+}
+#marantzSettingsWrap .marantz-discover-box {
+    margin: 4px 0 12px 298px !important;
+    padding: 8px 12px !important;
+    background: var(--ms-note-bg) !important;
+    background-color: var(--ms-note-bg) !important;
+    border: 1px solid var(--ms-note-border) !important;
+    border-radius: 6px !important;
+    font-size: 12px !important;
+    color: var(--ms-text) !important;
+}
+#marantzSettingsWrap .marantz-discover-row {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 10px !important;
+    padding: 5px 0 !important;
+}
+#marantzSettingsWrap .marantz-discover-row + .marantz-discover-row {
+    border-top: 1px solid var(--ms-border-soft) !important;
+}
+#marantzSettingsWrap .marantz-discover-info {
+    font-weight: 600 !important;
+    color: var(--ms-text) !important;
+}
+#marantzSettingsWrap .marantz-discover-empty {
+    color: var(--ms-text-muted) !important;
+}
+#marantzSettingsWrap .marantz-badge,
+#marantzSettingsWrap .marantz-status-badge {
+    font-size: 12px !important;
+    font-weight: 600 !important;
+}
+#marantzSettingsWrap .marantz-status-ok {
+    color: var(--ms-ok) !important;
+}
+#marantzSettingsWrap .marantz-status-warn {
+    color: var(--ms-warn) !important;
+}
+#marantzSettingsWrap .marantz-status-err {
+    color: var(--ms-err) !important;
+}
+#marantzSettingsWrap .marantz-btn-row {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 8px !important;
+    align-items: center !important;
+}
+#marantzSettingsWrap .marantz-file-input {
+    font-size: 12px !important;
+    color: var(--ms-text) !important;
+    max-width: 100% !important;
+}
+#marantzSettingsWrap .marantz-backup-textarea {
     width: 100% !important;
+    max-width: 100% !important;
     min-height: 150px !important;
     font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace !important;
-    font-size: 11px !important;
+    font-size: 12px !important;
     line-height: 1.45 !important;
-    border: 1px solid #a0aab4 !important;
-    border-radius: 4px !important;
-    padding: 8px !important;
-    background: #f8fafc !important;
-    color: #0f172a !important;
+    border: 1px solid var(--ms-input-border) !important;
+    border-radius: 6px !important;
+    padding: 10px !important;
+    background: var(--ms-input-bg) !important;
+    background-color: var(--ms-input-bg) !important;
+    color: var(--ms-text) !important;
     box-sizing: border-box !important;
     resize: vertical !important;
 }
 
+@media (max-width: 720px) {
+    #marantzSettingsWrap .marantz-tab-nav {
+        padding-bottom: 10px !important;
+        align-items: stretch !important;
+    }
+    #marantzSettingsWrap button.marantz-tab-btn,
+    #marantzSettingsWrap button.marantz-tab-btn.active {
+        border-radius: 8px !important;
+        border-bottom: 1px solid var(--ms-border) !important;
+        margin-bottom: 0 !important;
+    }
+    #marantzSettingsWrap button.marantz-tab-btn.active {
+        border-color: var(--ms-accent) !important;
+    }
+    #marantzSettingsWrap .marantz-tab-right {
+        padding-bottom: 0 !important;
+    }
+    #marantzSettingsWrap .marantz-row {
+        flex-wrap: wrap !important;
+        align-items: flex-start !important;
+        margin: 8px 0 !important;
+    }
+    #marantzSettingsWrap .marantz-label {
+        width: calc(100% - 34px) !important;
+        min-width: 0 !important;
+    }
+    #marantzSettingsWrap .marantz-label.sub {
+        padding-left: 8px !important;
+    }
+    #marantzSettingsWrap .marantz-control {
+        flex-basis: 100% !important;
+        width: 100% !important;
+    }
+    #marantzSettingsWrap .marantz-control input[type="text"],
+    #marantzSettingsWrap .marantz-control select {
+        max-width: 100% !important;
+    }
+    #marantzSettingsWrap .marantz-discover-box {
+        margin-left: 0 !important;
+    }
+}
 </style>
 
 [% BLOCK marantz_receiver_general %]
@@ -225,11 +630,11 @@
             </div>
             <div class="marantz-control">
                 <input type="text" class="stdedit" name="[% p_ip %]" id="[% r_prefix %]ip" value="[% prefs.$p_ip | html %]" placeholder="[% ip_placeholder %]" style="width: 200px;">
-                <input type="button" class="stdbtn" onclick="discoverReceiversForTab(this, '[% r_prefix %]')" value="[% 'PLUGIN_MARANTZDENONAVRMANAGER_DISCOVER_RECEIVERS' | string %]" style="cursor: pointer; padding: 2px 10px;">
-                <span id="[% r_prefix %]discover_badge" class="marantz-badge" style="display: none;"></span>
+                <input type="button" class="stdbtn" onclick="discoverReceiversForTab(this, '[% r_prefix %]')" value="[% 'PLUGIN_MARANTZDENONAVRMANAGER_DISCOVER_RECEIVERS' | string %]">
+                <span id="[% r_prefix %]discover_badge" class="marantz-badge marantz-status-badge" style="display: none;"></span>
             </div>
         </div>
-        <div id="[% r_prefix %]discover_results" class="marantz-discover-box" style="display: none; margin: 2px 0 12px 248px; padding: 8px 10px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 12px;"></div>
+        <div id="[% r_prefix %]discover_results" class="marantz-discover-box" style="display: none;"></div>
 
         <div class="marantz-row">
             <label class="marantz-label" for="[% r_prefix %]port">[% "PLUGIN_MARANTZDENONAVRMANAGER_PORT" | string %]</label>
@@ -306,10 +711,10 @@
             <div class="marantz-info-col">
                 <span class="marantz-info-icon" title="[% 'PLUGIN_MARANTZDENONAVRMANAGER_CUSTOM_NAMES_DESC' | string %]">i</span>
             </div>
-            <div class="marantz-control" style="flex-wrap: wrap; gap: 6px; align-items: center;">
+            <div class="marantz-control">
                 <input type="text" class="stdedit" name="[% p_custom_names %]" id="[% r_prefix %]custom_names" value="[% prefs.$p_custom_names | html %]" oninput="updateCustomSourceDropdowns('[% r_prefix %]')" placeholder="CBL/SAT=Lyrion; TV=OLED TV; GAME=PS5" style="width: 340px;">
-                <input type="button" class="stdbtn" onclick="fetchCustomNamesFromReceiver(this, [% IF r_prefix == 'r2_' %]2[% ELSE %]1[% END %])" value="[% 'PLUGIN_MARANTZDENONAVRMANAGER_FETCH_CUSTOM_NAMES' | string %]" style="cursor: pointer; padding: 2px 8px;">
-                <span id="[% r_prefix %]custom_names_badge" style="display: none; font-size: 11px; font-weight: bold; margin-left: 4px;"></span>
+                <input type="button" class="stdbtn" onclick="fetchCustomNamesFromReceiver(this, [% IF r_prefix == 'r2_' %]2[% ELSE %]1[% END %])" value="[% 'PLUGIN_MARANTZDENONAVRMANAGER_FETCH_CUSTOM_NAMES' | string %]">
+                <span id="[% r_prefix %]custom_names_badge" class="marantz-status-badge" style="display: none;"></span>
             </div>
         </div>
 
@@ -390,9 +795,9 @@
                         <option value="__MANUAL__">[% "PLUGIN_MARANTZDENONAVRMANAGER_ENTER_MANUALLY" | string %]</option>
                     </select>
                 </span>
-                <span id="mac_[% ui_prefix %]_manual_wrap" style="display: none; align-items: center;">
+                <span id="mac_[% ui_prefix %]_manual_wrap" class="marantz-inline-wrap" style="display: none;">
                     <input type="text" class="stdedit" id="mac_[% ui_prefix %]_input" value="[% prefs.$p_mac | html %]" placeholder="[% mac_placeholder %]" style="width: 180px;">
-                    <input type="button" class="stdbtn" onclick="cancelManualMac('[% ui_prefix %]', '[% p_mac %]')" value="[% 'PLUGIN_MARANTZDENONAVRMANAGER_CHOOSE_FROM_LIST' | string %]" style="margin-left: 5px;">
+                    <input type="button" class="stdbtn" onclick="cancelManualMac('[% ui_prefix %]', '[% p_mac %]')" value="[% 'PLUGIN_MARANTZDENONAVRMANAGER_CHOOSE_FROM_LIST' | string %]">
                 </span>
             </div>
         </div>
@@ -410,13 +815,13 @@
             <div class="marantz-row">
                 <label class="marantz-label" for="[% r_prefix %]source_[% z_suffix %]">[% "PLUGIN_MARANTZDENONAVRMANAGER_SOURCE_LABEL" | string %]</label>
                 <div class="marantz-info-col"></div>
-                <div class="marantz-control" style="flex-wrap: wrap; gap: 6px; align-items: center;">
+                <div class="marantz-control">
                     <select class="stdedit" name="[% p_src %]" id="[% r_prefix %]source_[% z_suffix %]" style="min-width: 150px;">
                         [% FOREACH src = sources_list %]
                             <option value="[% src.value | html %]" data-default-name="[% src.default_name || src.name | html %]" [% IF prefs.$p_src == src.value %]selected[% END %]>[% src.name | html %]</option>
                         [% END %]
                     </select>
-                    <span id="quick_select_src_hint_[% ui_prefix %]" style="display: none; font-size: 11px; color: #64748b;">([% "PLUGIN_MARANTZDENONAVRMANAGER_QUICK_SELECT_SRC_HINT" | string %])</span>
+                    <span id="quick_select_src_hint_[% ui_prefix %]" class="marantz-hint" style="display: none;">([% "PLUGIN_MARANTZDENONAVRMANAGER_QUICK_SELECT_SRC_HINT" | string %])</span>
                 </div>
             </div>
             <div class="marantz-row">
@@ -432,7 +837,7 @@
                                 <option value="[% qs.value | html %]" [% IF prefs.$p_qs == qs.value %]selected[% END %]>[% qs.name | html %]</option>
                             [% END %]
                         </select>
-                        <span id="quick_select_hint_[% ui_prefix %]" style="display: none; font-size: 11px; color: #64748b; line-height: 1.35;">[% IF is_main_zone %][% "PLUGIN_MARANTZDENONAVRMANAGER_QUICK_SELECT_OVERRIDE_HINT_Z1" | string %][% ELSE %][% "PLUGIN_MARANTZDENONAVRMANAGER_QUICK_SELECT_OVERRIDE_HINT_Z2" | string %][% END %]</span>
+                        <span id="quick_select_hint_[% ui_prefix %]" class="marantz-hint" style="display: none;">[% IF is_main_zone %][% "PLUGIN_MARANTZDENONAVRMANAGER_QUICK_SELECT_OVERRIDE_HINT_Z1" | string %][% ELSE %][% "PLUGIN_MARANTZDENONAVRMANAGER_QUICK_SELECT_OVERRIDE_HINT_Z2" | string %][% END %]</span>
                     </div>
                 </div>
             </div>
@@ -443,7 +848,7 @@
                 </div>
                 <div class="marantz-control">
                     <input type="number" min="0" max="15" step="0.1" class="stdedit" name="[% p_delay %]" id="[% r_prefix %]startup_delay_[% z_suffix %]" value="[% IF prefs.$p_delay.defined && prefs.$p_delay.length %][% prefs.$p_delay | html %][% ELSE %]1.2[% END %]" style="width: 75px;">
-                    <span style="margin-left: 6px; color: #64748b; font-size: 11px;">[% "PLUGIN_MARANTZDENONAVRMANAGER_SECONDS_UNIT" | string %]</span>
+                    <span class="marantz-hint">[% "PLUGIN_MARANTZDENONAVRMANAGER_SECONDS_UNIT" | string %]</span>
                 </div>
             </div>
         </fieldset>
@@ -466,15 +871,15 @@
                 <div class="marantz-info-col">
                     <span class="marantz-info-icon" title="[% 'PLUGIN_MARANTZDENONAVRMANAGER_SOUND_MODE_Z1_DESC' | string %]">i</span>
                 </div>
-                <div class="marantz-control" style="flex-wrap: wrap; gap: 6px; align-items: center;">
+                <div class="marantz-control">
                     <select class="stdedit" name="[% p_sm %]" id="sound_mode_[% ui_prefix %]" style="min-width: 250px;">
                         <option value="">-- [% "PLUGIN_MARANTZDENONAVRMANAGER_SOUND_MODE_KEEP_CURRENT" | string %] --</option>
                         [% FOREACH sm = sound_modes_list %]
                             <option value="[% sm.value | html %]" [% IF prefs.$p_sm == sm.value %]selected[% END %] title="[% sm.desc | html %]">[% sm.name | html %]</option>
                         [% END %]
                     </select>
-                    <input type="button" class="stdbtn" onclick="detectReceiverCapabilities(this, [% rec %])" value="[% detect_btn_key | string %]" style="cursor: pointer; padding: 2px 8px;">
-                    <span id="[% detect_badge_id %]" style="display: none; font-size: 11px; font-weight: bold; margin-left: 6px;"></span>
+                    <input type="button" class="stdbtn" onclick="detectReceiverCapabilities(this, [% rec %])" value="[% detect_btn_key | string %]">
+                    <span id="[% detect_badge_id %]" class="marantz-status-badge" style="display: none;"></span>
                 </div>
             </div>
         </fieldset>
@@ -496,7 +901,7 @@
                 <div class="marantz-info-col">
                     <span class="marantz-info-icon" title="[% 'PLUGIN_MARANTZDENONAVRMANAGER_ROOM_PRESET_Z1_DESC' | string %]">i</span>
                 </div>
-                <div class="marantz-control" style="flex-wrap: wrap; gap: 6px; align-items: center;">
+                <div class="marantz-control">
                     <select class="stdedit" name="[% p_rp %]" id="room_preset_[% ui_prefix %]" onchange="checkManualRoomPreset('[% ui_prefix %]', this.value, '[% p_rp %]')" style="min-width: 250px;">
                         <option value="">-- [% "PLUGIN_MARANTZDENONAVRMANAGER_ROOM_PRESET_KEEP_CURRENT" | string %] --</option>
                         [% FOREACH rp = room_presets_list %]
@@ -504,9 +909,9 @@
                         [% END %]
                         <option value="__CUSTOM__">[% "PLUGIN_MARANTZDENONAVRMANAGER_ENTER_ROOM_PRESET_MANUALLY" | string %]</option>
                     </select>
-                    <span id="room_preset_[% ui_prefix %]_custom_wrap" style="display: none; align-items: center;">
+                    <span id="room_preset_[% ui_prefix %]_custom_wrap" class="marantz-inline-wrap" style="display: none;">
                         <input type="text" class="stdedit" id="room_preset_[% ui_prefix %]_custom" value="[% prefs.$p_rp | html %]" placeholder="[% 'PLUGIN_MARANTZDENONAVRMANAGER_ROOM_PRESET_PLACEHOLDER' | string %]" style="width: 180px;">
-                        <input type="button" class="stdbtn" onclick="cancelCustomRoomPreset('[% ui_prefix %]', '[% p_rp %]')" value="[% 'PLUGIN_MARANTZDENONAVRMANAGER_CHOOSE_FROM_LIST' | string %]" style="margin-left: 5px;">
+                        <input type="button" class="stdbtn" onclick="cancelCustomRoomPreset('[% ui_prefix %]', '[% p_rp %]')" value="[% 'PLUGIN_MARANTZDENONAVRMANAGER_CHOOSE_FROM_LIST' | string %]">
                     </span>
                 </div>
             </div>
@@ -542,15 +947,15 @@
             <div class="marantz-row" id="standard_playlist_row_[% ui_prefix %]">
                 <label class="marantz-label" for="playlist_[% ui_prefix %]">[% "PLUGIN_MARANTZDENONAVRMANAGER_PLAYLIST_SELECT" | string %]</label>
                 <div class="marantz-info-col"></div>
-                <div class="marantz-control" style="flex-wrap: nowrap; gap: 6px; align-items: center;">
+                <div class="marantz-control">
                     <select class="stdedit" name="[% p_pl %]" id="playlist_[% ui_prefix %]" style="width: 320px;">
                         <option value="">-- [% "PLUGIN_MARANTZDENONAVRMANAGER_NONE" | string %] --</option>
                         [% FOREACH pl = available_playlists %]
                             <option value="[% pl.id | html %]" [% IF prefs.$p_pl == pl.id %]selected[% END %]>[% pl.title | html %]</option>
                         [% END %]
                     </select>
-                    <input type="button" class="stdbtn" onclick="refreshPlaylists(this)" value="[% 'PLUGIN_MARANTZDENONAVRMANAGER_UPDATE_PLAYLISTS' | string %]" style="cursor: pointer; padding: 2px 8px;">
-                    <span id="playlist_status_badge_[% ui_prefix %]" style="display: none; color: #15803d; font-size: 11px; font-weight: bold; margin-left: 6px;"></span>
+                    <input type="button" class="stdbtn" onclick="refreshPlaylists(this)" value="[% 'PLUGIN_MARANTZDENONAVRMANAGER_UPDATE_PLAYLISTS' | string %]">
+                    <span id="playlist_status_badge_[% ui_prefix %]" class="marantz-status-badge marantz-status-ok" style="display: none;"></span>
                 </div>
             </div>
 
@@ -559,7 +964,7 @@
                 <div class="marantz-info-col">
                     <span class="marantz-info-icon" title="[% 'PLUGIN_MARANTZDENONAVRMANAGER_DYNAMIC_PLAYLIST_DESC' | string %]">i</span>
                 </div>
-                <div class="marantz-control" style="flex-wrap: nowrap; gap: 6px; align-items: center;">
+                <div class="marantz-control">
                     <select class="stdedit" name="[% p_dpl %]" id="dynamic_playlist_[% ui_prefix %]" onchange="checkManualDynamicPl('[% ui_prefix %]', this.value, '[% p_dpl %]')" style="width: 320px;">
                         <option value="">-- [% "PLUGIN_MARANTZDENONAVRMANAGER_NONE" | string %] --</option>
                         [% FOREACH dpl = available_dynamic_playlists %]
@@ -567,12 +972,12 @@
                         [% END %]
                         <option value="__CUSTOM__">[% "PLUGIN_MARANTZDENONAVRMANAGER_ENTER_DYNAMIC_MANUALLY" | string %]</option>
                     </select>
-                    <span id="dynamic_playlist_[% ui_prefix %]_custom_wrap" style="display: none; align-items: center;">
+                    <span id="dynamic_playlist_[% ui_prefix %]_custom_wrap" class="marantz-inline-wrap" style="display: none;">
                         <input type="text" class="stdedit" id="dynamic_playlist_[% ui_prefix %]_custom" placeholder="[% 'PLUGIN_MARANTZDENONAVRMANAGER_DYNAMIC_PL_PLACEHOLDER' | string %]" style="width: 220px;">
-                        <input type="button" class="stdbtn" onclick="cancelCustomDynamicPl('[% ui_prefix %]', '[% p_dpl %]')" value="[% 'PLUGIN_MARANTZDENONAVRMANAGER_CHOOSE_FROM_LIST' | string %]" style="margin-left: 5px;">
+                        <input type="button" class="stdbtn" onclick="cancelCustomDynamicPl('[% ui_prefix %]', '[% p_dpl %]')" value="[% 'PLUGIN_MARANTZDENONAVRMANAGER_CHOOSE_FROM_LIST' | string %]">
                     </span>
-                    <input type="button" class="stdbtn" onclick="refreshDynamicPlaylists(this)" value="[% 'PLUGIN_MARANTZDENONAVRMANAGER_UPDATE_DYNAMIC_PLAYLISTS' | string %]" style="cursor: pointer; padding: 2px 8px;">
-                    <span id="dynamic_status_badge_[% ui_prefix %]" style="display: none; color: #15803d; font-size: 11px; font-weight: bold; margin-left: 6px;"></span>
+                    <input type="button" class="stdbtn" onclick="refreshDynamicPlaylists(this)" value="[% 'PLUGIN_MARANTZDENONAVRMANAGER_UPDATE_DYNAMIC_PLAYLISTS' | string %]">
+                    <span id="dynamic_status_badge_[% ui_prefix %]" class="marantz-status-badge marantz-status-ok" style="display: none;"></span>
                 </div>
             </div>
 
@@ -658,8 +1063,8 @@
                 </div>
                 <div class="marantz-control">
                     <input type="number" min="0" max="98" class="stdedit" name="[% p_vol %]" id="[% r_prefix %]power_volume_[% z_suffix %]" value="[% IF prefs.$p_vol.defined && prefs.$p_vol.length %][% prefs.$p_vol | html %][% ELSE %][% default_power_vol | html %][% END %]" oninput="updatePowerVolumeDb('[% ui_prefix %]')" onchange="updatePowerVolumeDb('[% ui_prefix %]')" style="width: 70px;">
-                    <span id="power_volume_db_[% ui_prefix %]" style="margin-left: 8px; color: #475569; font-size: 11px; font-weight: bold;"></span>
-                    <span id="max_volume_warn_[% ui_prefix %]" style="display: none; margin-left: 8px; color: #b45309; font-size: 11px;">([% "PLUGIN_MARANTZDENONAVRMANAGER_MAX_VOLUME_CLAMP_NOTE" | string %])</span>
+                    <span id="power_volume_db_[% ui_prefix %]" class="marantz-hint" style="font-weight: 700;"></span>
+                    <span id="max_volume_warn_[% ui_prefix %]" class="marantz-status-badge marantz-status-warn" style="display: none;">([% "PLUGIN_MARANTZDENONAVRMANAGER_MAX_VOLUME_CLAMP_NOTE" | string %])</span>
                 </div>
             </div>
             <div class="marantz-row">
@@ -681,9 +1086,238 @@
     </fieldset>
 [% END %]
 
-<div class="marantz-settings">
+<div class="marantz-settings" id="marantzSettingsWrap">
     <script type="text/javascript">
     var MARANTZ_ZONE_PREFIXES = ['z1', 'z2', 'r2_z1', 'r2_z2'];
+
+    function _parseRgbColor(bg) {
+        if (!bg || bg === 'transparent') return null;
+        var rgba0 = bg.match(/^rgba\(\s*\d+\s*,\s*\d+\s*,\s*\d+\s*,\s*0(?:\.0+)?\s*\)$/i);
+        if (rgba0) return null;
+        var m = bg.match(/rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/i);
+        if (m) return [Number(m[1]), Number(m[2]), Number(m[3])];
+        var h = bg.replace(/^\s+|\s+$/g, '').match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i);
+        if (h) {
+            var hex = h[1];
+            if (hex.length === 3) hex = hex[0]+hex[0]+hex[1]+hex[1]+hex[2]+hex[2];
+            return [parseInt(hex.slice(0,2), 16), parseInt(hex.slice(2,4), 16), parseInt(hex.slice(4,6), 16)];
+        }
+        return null;
+    }
+
+    function _colorLum(bg) {
+        var rgb = _parseRgbColor(bg);
+        if (!rgb) return null;
+        return (0.299 * rgb[0] + 0.587 * rgb[1] + 0.114 * rgb[2]) / 255;
+    }
+
+    function _isColorDark(bg) {
+        var lum = _colorLum(bg);
+        return (lum === null) ? null : (lum < 0.45);
+    }
+
+    function _getParentStyleNodes() {
+        var nodes = [];
+        try {
+            if (window.parent && window.parent !== window && window.parent.document) {
+                var pDoc = window.parent.document;
+                var candidates = [
+                    pDoc.getElementById('iframe-page'),
+                    pDoc.querySelector('.v-application, #app, .theme--dark, .theme--light'),
+                    pDoc.body,
+                    pDoc.documentElement
+                ];
+                for (var i = 0; i < candidates.length; i++) {
+                    if (candidates[i]) nodes.push(candidates[i]);
+                }
+            }
+        } catch(e) {}
+        return nodes;
+    }
+
+    function _readMaterialVar(name) {
+        try {
+            var pNodes = _getParentStyleNodes();
+            for (var i = 0; i < pNodes.length; i++) {
+                var val = window.getComputedStyle(pNodes[i]).getPropertyValue(name);
+                if (val && val.trim()) return val.trim();
+            }
+        } catch(e) {}
+        try {
+            if (document.body) {
+                var bVal = window.getComputedStyle(document.body).getPropertyValue(name);
+                if (bVal && bVal.trim()) return bVal.trim();
+            }
+            var rVal = window.getComputedStyle(document.documentElement).getPropertyValue(name);
+            if (rVal && rVal.trim()) return rVal.trim();
+        } catch(e) {}
+        return '';
+    }
+
+    function _setOrClearProp(styleObj, name, val) {
+        if (!styleObj) return;
+        if (val) {
+            if (styleObj.getPropertyValue(name) !== val) styleObj.setProperty(name, val);
+        } else {
+            if (styleObj.getPropertyValue(name)) styleObj.removeProperty(name);
+        }
+    }
+
+    function _syncParentMaterialVars(dark) {
+        try {
+            var wrap = document.getElementById('marantzSettingsWrap');
+            var rootStyle = document.documentElement ? document.documentElement.style : null;
+            var bgVal = _readMaterialVar('--background-color') || _readMaterialVar('--std-background-color') || _readMaterialVar('--primary-background-color');
+            var cardVal = _readMaterialVar('--popup-background-color') || _readMaterialVar('--secondary-background-color');
+            var txtVal = _readMaterialVar('--text-color');
+            var actVal = _readMaterialVar('--active-color') || _readMaterialVar('--accent-color');
+
+            var bgLum = _colorLum(bgVal);
+            var cardLum = _colorLum(cardVal);
+            var txtLum = _colorLum(txtVal);
+            var actLum = _colorLum(actVal);
+
+            var validDarkBg = (bgLum !== null && bgLum < 0.30) ? bgVal : '';
+            var validDarkCard = (cardLum !== null && cardLum < 0.35) ? cardVal : '';
+            var validDarkTxt = (txtLum !== null && txtLum >= 0.72) ? txtVal : '';
+            var validDarkAct = (actLum !== null && actLum >= 0.38) ? actVal : '';
+            var validLightAct = (actLum !== null && actLum <= 0.55) ? actVal : '';
+
+            if (wrap) {
+                _setOrClearProp(wrap.style, '--ms-synced-dark-card', dark ? validDarkCard : '');
+                _setOrClearProp(wrap.style, '--ms-synced-dark-text', dark ? validDarkTxt : '');
+                _setOrClearProp(wrap.style, '--ms-synced-dark-accent', dark ? validDarkAct : '');
+                _setOrClearProp(wrap.style, '--ms-synced-light-accent', dark ? '' : validLightAct);
+            }
+            if (rootStyle) {
+                _setOrClearProp(rootStyle, '--ms-synced-dark-bg', dark ? validDarkBg : '');
+                _setOrClearProp(rootStyle, '--ms-synced-dark-text', dark ? validDarkTxt : '');
+                if (dark) {
+                    var curTxtLum = _colorLum(window.getComputedStyle(document.documentElement).getPropertyValue('--text-color'));
+                    if (curTxtLum === null || curTxtLum < 0.72) {
+                        _setOrClearProp(rootStyle, '--text-color', validDarkTxt || '#edece7');
+                    }
+                    if (validDarkBg) _setOrClearProp(rootStyle, '--background-color', validDarkBg);
+                } else {
+                    var compRoot = window.getComputedStyle(document.documentElement);
+                    var curLightTxtLum = _colorLum(compRoot.getPropertyValue('--text-color'));
+                    if (curLightTxtLum !== null && curLightTxtLum >= 0.65) {
+                        _setOrClearProp(rootStyle, '--text-color', '#333333');
+                    }
+                    var curBgLum = _colorLum(compRoot.getPropertyValue('--background-color'));
+                    if (curBgLum !== null && curBgLum < 0.45) {
+                        _setOrClearProp(rootStyle, '--background-color', '#ffffff');
+                    }
+                }
+            }
+        } catch(e) {}
+    }
+
+    function _detectMaterialDark() {
+        try {
+            var params = new URLSearchParams(window.location.search || '');
+            var t = (params.get('theme') || '').toLowerCase();
+            if (t.indexOf('dark') !== -1 || t.indexOf('black') !== -1 || t.indexOf('oled') !== -1) return true;
+            if (t.indexOf('light') !== -1) return false;
+        } catch(e) {}
+        try {
+            var matTheme = localStorage.getItem('lms-material::theme') || '';
+            if (matTheme) {
+                var lt = matTheme.toLowerCase();
+                if (lt.indexOf('dark') !== -1 || lt.indexOf('black') !== -1 || lt.indexOf('oled') !== -1) return true;
+                if (lt.indexOf('light') !== -1) return false;
+            }
+        } catch(e) {}
+        try {
+            if (document.body && document.body.classList && document.body.classList.contains('theme--dark')) return true;
+            if (document.documentElement && document.documentElement.classList && document.documentElement.classList.contains('theme--dark')) return true;
+        } catch(e) {}
+        try {
+            var pNodes = _getParentStyleNodes();
+            for (var i = 0; i < pNodes.length; i++) {
+                if (pNodes[i].classList) {
+                    if (pNodes[i].classList.contains('theme--dark')) return true;
+                    if (pNodes[i].classList.contains('theme--light')) return false;
+                }
+            }
+        } catch(e) {}
+        try {
+            var rootBgVar = _readMaterialVar('--background-color');
+            var vd = _isColorDark(rootBgVar);
+            if (vd !== null) return vd;
+        } catch(e) {}
+        try {
+            if (window.parent && window.parent !== window && window.parent.document && window.parent.document.body) {
+                var pd = _isColorDark(window.getComputedStyle(window.parent.document.body).backgroundColor);
+                if (pd !== null) return pd;
+            }
+        } catch(e) {}
+        try {
+            if (document.body) {
+                var bd = _isColorDark(window.getComputedStyle(document.body).backgroundColor);
+                if (bd !== null) return bd;
+            }
+        } catch(e) {}
+        return false;
+    }
+
+    var _marantzThemeSyncing = false;
+    var _marantzThemeTimer = null;
+    function syncMarantzSettingsTheme() {
+        if (_marantzThemeSyncing) return;
+        _marantzThemeSyncing = true;
+        try {
+            var wrap = document.getElementById('marantzSettingsWrap');
+            if (!wrap) return;
+            var dark = _detectMaterialDark();
+            _syncParentMaterialVars(dark);
+            if (dark) {
+                if (!wrap.classList.contains('marantz-dark')) wrap.classList.add('marantz-dark');
+            } else {
+                if (wrap.classList.contains('marantz-dark')) wrap.classList.remove('marantz-dark');
+            }
+            try {
+                if (document.body) {
+                    var inIframe = (window.parent && window.parent !== window);
+                    var wantDarkPage = !!(dark && inIframe && !document.body.classList.contains('theme--dark'));
+                    if (wantDarkPage && !document.body.classList.contains('marantz-settings-dark-page')) {
+                        document.body.classList.add('marantz-settings-dark-page');
+                    } else if (!wantDarkPage && document.body.classList.contains('marantz-settings-dark-page')) {
+                        document.body.classList.remove('marantz-settings-dark-page');
+                    }
+                }
+            } catch(e) {}
+            try {
+                var accentCol = window.getComputedStyle(wrap).getPropertyValue('--ms-accent');
+                var ad = _isColorDark(accentCol);
+                if (ad !== null) {
+                    var targetFg = ad ? '#ffffff' : '#0b1120';
+                    if (wrap.style.getPropertyValue('--ms-accent-fg') !== targetFg) {
+                        wrap.style.setProperty('--ms-accent-fg', targetFg);
+                    }
+                }
+            } catch(e) {}
+        } finally {
+            _marantzThemeSyncing = false;
+        }
+    }
+    function _scheduleSettingsThemeSync() {
+        if (_marantzThemeTimer) return;
+        _marantzThemeTimer = setTimeout(function() {
+            _marantzThemeTimer = null;
+            syncMarantzSettingsTheme();
+        }, 30);
+    }
+
+    function _setMarantzBadge(badge, msg, status) {
+        if (!badge) return;
+        badge.classList.remove('marantz-status-ok', 'marantz-status-warn', 'marantz-status-err');
+        if (status === 'ok') badge.classList.add('marantz-status-ok');
+        else if (status === 'warn') badge.classList.add('marantz-status-warn');
+        else if (status === 'err') badge.classList.add('marantz-status-err');
+        badge.style.display = 'inline-block';
+        badge.innerText = msg;
+    }
 
     function getMarantzWebroot() {
         var webroot = "[% webroot %]" || "";
@@ -857,13 +1491,10 @@
         for (var b = 0; b < badgeIds.length; b++) {
             var badge = document.getElementById(badgeIds[b]);
             if (!badge) continue;
-            badge.style.display = 'inline-block';
             if (count > 0) {
-                badge.style.color = '#15803d';
-                badge.innerText = count + ' ' + foundText;
+                _setMarantzBadge(badge, count + ' ' + foundText, 'ok');
             } else {
-                badge.style.color = '#b45309';
-                badge.innerText = emptyText;
+                _setMarantzBadge(badge, emptyText, 'warn');
             }
             (function(el) {
                 setTimeout(function() { if (el) el.style.display = 'none'; }, 5000);
@@ -1126,9 +1757,7 @@
 
         var badge = document.getElementById(rPrefix + 'discover_badge');
         if (badge) {
-            badge.style.display = 'inline-block';
-            badge.style.color = '#15803d';
-            badge.innerText = '\u2713 ' + (model || ip) + ' (' + ip + ':' + (port || '8080') + ') [% "PLUGIN_MARANTZDENONAVRMANAGER_DISCOVER_APPLIED" | string %]';
+            _setMarantzBadge(badge, '\u2713 ' + (model || ip) + ' (' + ip + ':' + (port || '8080') + ') [% "PLUGIN_MARANTZDENONAVRMANAGER_DISCOVER_APPLIED" | string %]', 'ok');
         }
     }
 
@@ -1164,9 +1793,7 @@
                 var list = (data && data.receivers) ? data.receivers : [];
                 if (data && data.success && list.length > 0) {
                     if (badge) {
-                        badge.style.display = 'inline-block';
-                        badge.style.color = '#15803d';
-                        badge.innerText = '\u2713 ' + list.length + ' [% "PLUGIN_MARANTZDENONAVRMANAGER_DISCOVER_FOUND" | string %]';
+                        _setMarantzBadge(badge, '\u2713 ' + list.length + ' [% "PLUGIN_MARANTZDENONAVRMANAGER_DISCOVER_FOUND" | string %]', 'ok');
                     }
                     if (list.length === 1 && ipInput && !ipInput.value.replace(/^\s+|\s+$/g, '')) {
                         var only = list[0];
@@ -1178,19 +1805,13 @@
                         for (var i = 0; i < list.length; i++) {
                             (function(item) {
                                 var row = document.createElement('div');
-                                row.style.display = 'flex';
-                                row.style.alignItems = 'center';
-                                row.style.justifyContent = 'space-between';
-                                row.style.gap = '10px';
-                                row.style.padding = '4px 0';
-                                if (i > 0) row.style.borderTop = '1px solid #e2e8f0';
+                                row.className = 'marantz-discover-row';
 
                                 var info = document.createElement('span');
+                                info.className = 'marantz-discover-info';
                                 var brandTag = item.brand ? ('[' + item.brand.toUpperCase() + '] ') : '';
                                 var pwrTag = (item.power && item.power !== 'UNKNOWN') ? (' \u00b7 ' + item.power) : '';
                                 info.innerText = brandTag + (item.label || (item.ip + ':' + item.port)) + pwrTag;
-                                info.style.fontWeight = '600';
-                                info.style.color = '#1e293b';
 
                                 var useBtn = document.createElement('button');
                                 useBtn.type = 'button';
@@ -1210,14 +1831,15 @@
                     }
                 } else {
                     if (badge) {
-                        badge.style.display = 'inline-block';
-                        badge.style.color = '#b45309';
-                        badge.innerText = (data && data.error) ? ('\u2715 ' + data.error) : '0 [% "PLUGIN_MARANTZDENONAVRMANAGER_DISCOVER_FOUND" | string %]';
+                        _setMarantzBadge(badge, (data && data.error) ? ('\u2715 ' + data.error) : '0 [% "PLUGIN_MARANTZDENONAVRMANAGER_DISCOVER_FOUND" | string %]', 'warn');
                     }
                     if (box) {
                         box.style.display = 'block';
-                        box.style.color = '#475569';
-                        box.innerText = '[% "PLUGIN_MARANTZDENONAVRMANAGER_DISCOVER_NONE" | string %]';
+                        var emptySpan = document.createElement('span');
+                        emptySpan.className = 'marantz-discover-empty';
+                        emptySpan.innerText = '[% "PLUGIN_MARANTZDENONAVRMANAGER_DISCOVER_NONE" | string %]';
+                        box.innerHTML = '';
+                        box.appendChild(emptySpan);
                     }
                 }
             })
@@ -1227,9 +1849,7 @@
                     btn.value = origVal;
                 }
                 if (badge) {
-                    badge.style.display = 'inline-block';
-                    badge.style.color = '#dc2626';
-                    badge.innerText = '\u2715 [% "PLUGIN_MARANTZDENONAVRMANAGER_DISCOVER_FAILED" | string %]';
+                    _setMarantzBadge(badge, '\u2715 [% "PLUGIN_MARANTZDENONAVRMANAGER_DISCOVER_FAILED" | string %]', 'err');
                 }
             });
     }
@@ -1262,10 +1882,8 @@
                 }
                 if (data && data.success) {
                     if (badge) {
-                        badge.style.display = 'inline-block';
-                        badge.style.color = '#15803d';
                         var telnetNote = (data.telnet_status && data.telnet_status !== 'disabled') ? ' | Telnet: ' + data.telnet_status : '';
-                        badge.innerText = '\u2713 ' + (data.model || 'Receiver ' + recIdx) + ' ' + "[% 'PLUGIN_MARANTZDENONAVRMANAGER_RECEIVER_DETECTED' | string %] " + (data.current_sound_mode || 'STEREO') + ')' + telnetNote;
+                        _setMarantzBadge(badge, '\u2713 ' + (data.model || 'Receiver ' + recIdx) + ' ' + "[% 'PLUGIN_MARANTZDENONAVRMANAGER_RECEIVER_DETECTED' | string %] " + (data.current_sound_mode || 'STEREO') + ')' + telnetNote, 'ok');
                     }
                     var brandSel = document.getElementById(rPrefix + 'receiver_brand');
                     if (data.detected_brand && (!brandSel || brandSel.value === 'auto')) {
@@ -1306,9 +1924,7 @@
                         }
                     }
                 } else if (badge) {
-                    badge.style.display = 'inline-block';
-                    badge.style.color = '#dc2626';
-                    badge.innerText = '\u2715 ' + ((data && data.error) || '[% "PLUGIN_MARANTZDENONAVRMANAGER_RECEIVER_NOT_REACHABLE" | string %]');
+                    _setMarantzBadge(badge, '\u2715 ' + ((data && data.error) || '[% "PLUGIN_MARANTZDENONAVRMANAGER_RECEIVER_NOT_REACHABLE" | string %]'), 'err');
                 }
                 setTimeout(function() { if (badge) badge.style.display = 'none'; }, 6000);
             })
@@ -1318,9 +1934,7 @@
                     btn.value = originalText;
                 }
                 if (badge) {
-                    badge.style.display = 'inline-block';
-                    badge.style.color = '#b45309';
-                    badge.innerText = '[% "PLUGIN_MARANTZDENONAVRMANAGER_RECEIVER_NOT_REACHABLE" | string %]';
+                    _setMarantzBadge(badge, '[% "PLUGIN_MARANTZDENONAVRMANAGER_RECEIVER_NOT_REACHABLE" | string %]', 'warn');
                     setTimeout(function() { if (badge) badge.style.display = 'none'; }, 5000);
                 }
             });
@@ -1485,23 +2099,17 @@
                     if (renamed.length > 0 || deleted.length > 0) {
                         updateCustomSourceDropdowns(rPrefix);
                         if (badge) {
-                            badge.style.display = 'inline-block';
-                            badge.style.color = '#15803d';
                             if (deleted.length > 0) {
-                                badge.innerText = '\u2713 ' + renamed.length + ' / ' + deleted.length + ' [% "PLUGIN_MARANTZDENONAVRMANAGER_CUSTOM_AND_HIDDEN_LOADED" | string %] (' + (data.method || 'AVR') + ')';
+                                _setMarantzBadge(badge, '\u2713 ' + renamed.length + ' / ' + deleted.length + ' [% "PLUGIN_MARANTZDENONAVRMANAGER_CUSTOM_AND_HIDDEN_LOADED" | string %] (' + (data.method || 'AVR') + ')', 'ok');
                             } else {
-                                badge.innerText = '\u2713 ' + renamed.length + ' [% "PLUGIN_MARANTZDENONAVRMANAGER_CUSTOM_NAMES_LOADED" | string %] (' + (data.method || 'AVR') + ')';
+                                _setMarantzBadge(badge, '\u2713 ' + renamed.length + ' [% "PLUGIN_MARANTZDENONAVRMANAGER_CUSTOM_NAMES_LOADED" | string %] (' + (data.method || 'AVR') + ')', 'ok');
                             }
                         }
                     } else if (badge) {
-                        badge.style.display = 'inline-block';
-                        badge.style.color = '#b45309';
-                        badge.innerText = (data.total_sources || 0) + ' [% "PLUGIN_MARANTZDENONAVRMANAGER_CUSTOM_NAMES_NONE" | string %] (' + (data.method || 'AVR') + ')';
+                        _setMarantzBadge(badge, (data.total_sources || 0) + ' [% "PLUGIN_MARANTZDENONAVRMANAGER_CUSTOM_NAMES_NONE" | string %] (' + (data.method || 'AVR') + ')', 'warn');
                     }
                 } else if (badge) {
-                    badge.style.display = 'inline-block';
-                    badge.style.color = '#dc2626';
-                    badge.innerText = '\u2715 ' + ((data && data.error) || '[% "PLUGIN_MARANTZDENONAVRMANAGER_CUSTOM_NAMES_FAILED" | string %]');
+                    _setMarantzBadge(badge, '\u2715 ' + ((data && data.error) || '[% "PLUGIN_MARANTZDENONAVRMANAGER_CUSTOM_NAMES_FAILED" | string %]'), 'err');
                 }
                 if (badge) setTimeout(function() { badge.style.display = 'none'; }, 7000);
             })
@@ -1511,9 +2119,7 @@
                     btn.value = origVal;
                 }
                 if (badge) {
-                    badge.style.display = 'inline-block';
-                    badge.style.color = '#b45309';
-                    badge.innerText = '[% "PLUGIN_MARANTZDENONAVRMANAGER_CUSTOM_NAMES_FAILED" | string %]';
+                    _setMarantzBadge(badge, '[% "PLUGIN_MARANTZDENONAVRMANAGER_CUSTOM_NAMES_FAILED" | string %]', 'warn');
                     setTimeout(function() { badge.style.display = 'none'; }, 6000);
                 }
             });
@@ -1522,9 +2128,7 @@
     function _setBackupStatusBadge(badgeId, msg, isError) {
         var badge = document.getElementById(badgeId);
         if (!badge) return;
-        badge.style.display = 'inline-block';
-        badge.style.color = isError ? '#dc2626' : '#15803d';
-        badge.innerText = msg;
+        _setMarantzBadge(badge, msg, isError ? 'err' : 'ok');
         if (badge._hideTimer) clearTimeout(badge._hideTimer);
         badge._hideTimer = setTimeout(function() {
             if (badge) badge.style.display = 'none';
@@ -1752,17 +2356,114 @@
         });
     }
 
+    syncMarantzSettingsTheme();
+    try {
+        if (typeof MutationObserver !== 'undefined') {
+            var themeObserver = new MutationObserver(function() { _scheduleSettingsThemeSync(); });
+            if (document.documentElement) themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'style'] });
+            if (document.body) themeObserver.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+        }
+    } catch(e) {}
+
+    function _findInfoRow(el) {
+        var cur = el;
+        while (cur && cur !== document.body) {
+            if (cur.classList && cur.classList.contains('marantz-row')) return cur;
+            cur = cur.parentElement;
+        }
+        return null;
+    }
+
+    function toggleMarantzInfoHint(icon) {
+        if (!icon) return;
+        var hint = icon.getAttribute('data-hint') || icon.getAttribute('title') || '';
+        hint = hint.replace(/^\s+|\s+$/g, '');
+        if (!hint) return;
+        var row = _findInfoRow(icon);
+        if (!row || !row.parentNode) return;
+        var next = row.nextElementSibling;
+        if (next && next.classList && next.classList.contains('marantz-inline-help')) {
+            next.parentNode.removeChild(next);
+            icon.classList.remove('is-open');
+            icon.setAttribute('aria-expanded', 'false');
+            return;
+        }
+        var box = document.createElement('div');
+        box.className = 'marantz-inline-help';
+        box.setAttribute('role', 'note');
+        var txt = document.createElement('div');
+        txt.className = 'marantz-inline-help-text';
+        txt.textContent = hint;
+        var closeBtn = document.createElement('button');
+        closeBtn.type = 'button';
+        closeBtn.className = 'marantz-inline-help-close';
+        closeBtn.setAttribute('aria-label', 'Close');
+        closeBtn.innerHTML = '&times;';
+        closeBtn.onclick = function(ev) {
+            if (ev) {
+                ev.preventDefault();
+                ev.stopPropagation();
+            }
+            if (box.parentNode) box.parentNode.removeChild(box);
+            icon.classList.remove('is-open');
+            icon.setAttribute('aria-expanded', 'false');
+        };
+        box.appendChild(txt);
+        box.appendChild(closeBtn);
+        row.parentNode.insertBefore(box, row.nextSibling);
+        icon.classList.add('is-open');
+        icon.setAttribute('aria-expanded', 'true');
+    }
+
+    function initMarantzInfoButtons() {
+        var icons = document.querySelectorAll('#marantzSettingsWrap .marantz-info-icon');
+        for (var i = 0; i < icons.length; i++) {
+            (function(icon) {
+                if (icon.getAttribute('data-marantz-info-bound') === '1') return;
+                var hint = icon.getAttribute('title') || '';
+                if (!hint) return;
+                icon.setAttribute('data-marantz-info-bound', '1');
+                icon.setAttribute('data-hint', hint);
+                icon.setAttribute('role', 'button');
+                icon.setAttribute('tabindex', '0');
+                icon.setAttribute('aria-expanded', 'false');
+                var target = (icon.parentNode && icon.parentNode.classList && icon.parentNode.classList.contains('marantz-info-col')) ? icon.parentNode : icon;
+                target.addEventListener('click', function(ev) {
+                    if (ev) {
+                        ev.preventDefault();
+                        ev.stopPropagation();
+                    }
+                    toggleMarantzInfoHint(icon);
+                });
+                icon.addEventListener('keydown', function(ev) {
+                    if (ev && (ev.key === 'Enter' || ev.key === ' ')) {
+                        ev.preventDefault();
+                        ev.stopPropagation();
+                        toggleMarantzInfoHint(icon);
+                    }
+                });
+            })(icons[i]);
+        }
+    }
+
     if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', function() {
+            syncMarantzSettingsTheme();
+            initMarantzInfoButtons();
             updateCustomSourceDropdowns('');
             updateCustomSourceDropdowns('r2_');
         });
     } else {
+        initMarantzInfoButtons();
         updateCustomSourceDropdowns('');
         updateCustomSourceDropdowns('r2_');
     }
 
     window.addEventListener('load', function() {
+        syncMarantzSettingsTheme();
+        initMarantzInfoButtons();
+        setTimeout(syncMarantzSettingsTheme, 60);
+        setTimeout(syncMarantzSettingsTheme, 300);
         updateCustomSourceDropdowns('');
         updateCustomSourceDropdowns('r2_');
         for (var i = 0; i < MARANTZ_ZONE_PREFIXES.length; i++) {
@@ -1784,16 +2485,16 @@
     <input type="hidden" id="active_marantz_tab" name="active_marantz_tab" value="r1">
 
     <!-- TAB NAVIGATION BAR -->
-    <div class="marantz-tab-nav" style="justify-content: space-between; align-items: center;">
-        <div style="display: flex; gap: 6px;">
-        <button type="button" class="marantz-tab-btn active" id="tab_btn_r1" onclick="switchMarantzTab('r1')">
-            <span class="marantz-tab-badge">1</span> [% "PLUGIN_MARANTZDENONAVRMANAGER_TAB_RECEIVER_1" | string %]
-        </button>
-        <button type="button" class="marantz-tab-btn" id="tab_btn_r2" onclick="switchMarantzTab('r2')">
-            <span class="marantz-tab-badge">2</span> [% "PLUGIN_MARANTZDENONAVRMANAGER_TAB_RECEIVER_2" | string %]
-        </button>
+    <div class="marantz-tab-nav">
+        <div class="marantz-tab-left">
+            <button type="button" class="marantz-tab-btn active" id="tab_btn_r1" onclick="switchMarantzTab('r1')">
+                <span class="marantz-tab-badge">1</span> [% "PLUGIN_MARANTZDENONAVRMANAGER_TAB_RECEIVER_1" | string %]
+            </button>
+            <button type="button" class="marantz-tab-btn" id="tab_btn_r2" onclick="switchMarantzTab('r2')">
+                <span class="marantz-tab-badge">2</span> [% "PLUGIN_MARANTZDENONAVRMANAGER_TAB_RECEIVER_2" | string %]
+            </button>
         </div>
-        <div style="display: flex; gap: 8px; align-items: center;">
+        <div class="marantz-tab-right">
             <button type="button" class="marantz-action-btn" id="tab_btn_backup" onclick="switchMarantzTab('backup')">[% "PLUGIN_MARANTZDENONAVRMANAGER_TAB_BACKUP" | string %]</button>
             <a href="[% webroot %]plugins/MarantzDenonAVRManager/control.html" class="stdbtn marantz-action-btn">[% "PLUGIN_MARANTZDENONAVRMANAGER_OPEN_CONTROL_MENU" | string %]</a>
         </div>
@@ -1851,16 +2552,16 @@
         <fieldset class="marantz-group">
             <legend>[% "PLUGIN_MARANTZDENONAVRMANAGER_RECEIVER_2_ACTIVATION" | string %]</legend>
             <div class="marantz-row">
-                <label class="marantz-label" for="r2_enabled" style="font-weight: bold; color: #0369a1;">[% "PLUGIN_MARANTZDENONAVRMANAGER_RECEIVER_2_ENABLE" | string %]</label>
+                <label class="marantz-label marantz-accent-label" for="r2_enabled">[% "PLUGIN_MARANTZDENONAVRMANAGER_RECEIVER_2_ENABLE" | string %]</label>
                 <div class="marantz-info-col">
                     <span class="marantz-info-icon" title="[% 'PLUGIN_MARANTZDENONAVRMANAGER_RECEIVER_2_ENABLE_DESC' | string %]">i</span>
                 </div>
                 <div class="marantz-control">
                     <input name="pref_r2_enabled" id="r2_enabled" value="1" type="checkbox" [% IF prefs.pref_r2_enabled %] checked [% END %] onchange="var el = document.getElementById('r2_settings_area'); if (el) el.style.opacity = this.checked ? '1' : '0.6'; var note = document.getElementById('r2_disabled_note'); if (note) note.style.display = this.checked ? 'none' : 'block';">
-                    <span style="margin-left: 8px; color: #64748b; font-size: 11px;">[% "PLUGIN_MARANTZDENONAVRMANAGER_RECEIVER_2_ENABLE_DESC" | string %]</span>
+                    <span class="marantz-hint">[% "PLUGIN_MARANTZDENONAVRMANAGER_RECEIVER_2_ENABLE_DESC" | string %]</span>
                 </div>
             </div>
-            <div id="r2_disabled_note" style="margin-top: 6px; padding: 6px 10px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 4px; color: #475569; font-size: 11px; [% IF prefs.pref_r2_enabled %]display: none;[% END %]">
+            <div id="r2_disabled_note" class="marantz-note-box" style="[% IF prefs.pref_r2_enabled %]display: none;[% END %]">
                 [% "PLUGIN_MARANTZDENONAVRMANAGER_RECEIVER_2_DISABLED_NOTE" | string %]
             </div>
         </fieldset>
@@ -1916,16 +2617,16 @@
     <div id="tab_panel_backup" class="marantz-tab-panel" style="display: none;">
         <fieldset class="marantz-group">
             <legend>[% "PLUGIN_MARANTZDENONAVRMANAGER_BACKUP_SECTION" | string %]</legend>
-            <p style="margin: 2px 0 10px 0; color: #475569; font-size: 12px; line-height: 1.45;">
+            <p class="marantz-desc">
                 [% "PLUGIN_MARANTZDENONAVRMANAGER_BACKUP_DESC" | string %]
             </p>
-            <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px;">
-                <input type="button" class="stdbtn" onclick="downloadMarantzBackup(this)" value="[% 'PLUGIN_MARANTZDENONAVRMANAGER_BACKUP_DOWNLOAD' | string %]" style="cursor: pointer; padding: 4px 12px; font-weight: 600;">
-                <input type="button" class="stdbtn" onclick="loadBackupPreview(true)" value="[% 'PLUGIN_MARANTZDENONAVRMANAGER_BACKUP_REFRESH' | string %]" style="cursor: pointer; padding: 4px 10px;">
-                <input type="button" class="stdbtn" onclick="copyMarantzBackup()" value="[% 'PLUGIN_MARANTZDENONAVRMANAGER_BACKUP_COPY' | string %]" style="cursor: pointer; padding: 4px 10px;">
-                <span id="marantz_backup_badge" style="display: none; font-size: 11px; font-weight: bold;"></span>
+            <div class="marantz-btn-row" style="margin-bottom: 10px;">
+                <input type="button" class="stdbtn" onclick="downloadMarantzBackup(this)" value="[% 'PLUGIN_MARANTZDENONAVRMANAGER_BACKUP_DOWNLOAD' | string %]">
+                <input type="button" class="stdbtn" onclick="loadBackupPreview(true)" value="[% 'PLUGIN_MARANTZDENONAVRMANAGER_BACKUP_REFRESH' | string %]">
+                <input type="button" class="stdbtn" onclick="copyMarantzBackup()" value="[% 'PLUGIN_MARANTZDENONAVRMANAGER_BACKUP_COPY' | string %]">
+                <span id="marantz_backup_badge" class="marantz-status-badge" style="display: none;"></span>
             </div>
-            <div style="margin-bottom: 4px; font-size: 11px; font-weight: 600; color: #334155;">
+            <div class="marantz-sublabel">
                 <label for="marantz_backup_preview">[% "PLUGIN_MARANTZDENONAVRMANAGER_BACKUP_PREVIEW" | string %]</label>
             </div>
             <textarea id="marantz_backup_preview" class="marantz-backup-textarea" readonly="readonly"></textarea>
@@ -1933,23 +2634,23 @@
 
         <fieldset class="marantz-group">
             <legend>[% "PLUGIN_MARANTZDENONAVRMANAGER_RESTORE_SECTION" | string %]</legend>
-            <p style="margin: 2px 0 10px 0; color: #475569; font-size: 12px; line-height: 1.45;">
+            <p class="marantz-desc">
                 [% "PLUGIN_MARANTZDENONAVRMANAGER_RESTORE_DESC" | string %]
             </p>
             <div class="marantz-row" style="margin-bottom: 8px;">
                 <label class="marantz-label" for="marantz_restore_file">[% "PLUGIN_MARANTZDENONAVRMANAGER_RESTORE_FILE" | string %]</label>
                 <div class="marantz-info-col"></div>
                 <div class="marantz-control">
-                    <input type="file" id="marantz_restore_file" accept=".json,application/json" onchange="handleBackupFileSelect(this)" style="font-size: 12px;">
+                    <input type="file" id="marantz_restore_file" class="marantz-file-input" accept=".json,application/json" onchange="handleBackupFileSelect(this)">
                 </div>
             </div>
-            <div style="margin-bottom: 4px; font-size: 11px; font-weight: 600; color: #334155;">
+            <div class="marantz-sublabel">
                 <label for="marantz_restore_input">[% "PLUGIN_MARANTZDENONAVRMANAGER_RESTORE_PASTE" | string %]</label>
             </div>
             <textarea id="marantz_restore_input" class="marantz-backup-textarea" placeholder='{"plugin":"MarantzDenonAVRManager","prefs":{...}}'></textarea>
-            <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px;">
-                <input type="button" class="stdbtn" onclick="restoreMarantzBackup(this)" value="[% 'PLUGIN_MARANTZDENONAVRMANAGER_RESTORE_BTN' | string %]" style="cursor: pointer; padding: 4px 14px; font-weight: 600;">
-                <span id="marantz_restore_badge" style="display: none; font-size: 11px; font-weight: bold;"></span>
+            <div class="marantz-btn-row" style="margin-top: 10px;">
+                <input type="button" class="stdbtn" onclick="restoreMarantzBackup(this)" value="[% 'PLUGIN_MARANTZDENONAVRMANAGER_RESTORE_BTN' | string %]">
+                <span id="marantz_restore_badge" class="marantz-status-badge" style="display: none;"></span>
             </div>
         </fieldset>
     </div>
