@@ -1016,7 +1016,7 @@ sub _buildBackupPayload {
 
     my @t = gmtime(time());
     my $iso = sprintf('%04d-%02d-%02dT%02d:%02d:%02dZ', $t[5] + 1900, $t[4] + 1, $t[3], $t[2], $t[1], $t[0]);
-    my $ver = '2.6.4';
+    my $ver = '2.6.5';
     eval {
         no warnings 'once';
         $ver = $Plugins::MarantzDenonAVRManager::Plugin::VERSION if defined $Plugins::MarantzDenonAVRManager::Plugin::VERSION;
@@ -1295,9 +1295,24 @@ sub beforeRender {
     $params->{available_players} = \@players;
 }
 
+sub _normalizeBoolParam {
+    my $val = shift;
+    $val = $val->[-1] if ref($val) eq 'ARRAY';
+    return '0' unless defined $val;
+    my $s = lc("$val");
+    $s =~ s/^\s+|\s+$//g;
+    return ($s eq '' || $s eq '0' || $s eq 'false' || $s eq 'off' || $s eq 'no') ? '0' : '1';
+}
+
 sub _sanitizeSubmittedParams {
     my $params = shift;
     return unless $params && ref($params) eq 'HASH';
+
+    for my $k (_buildPrefNames()) {
+        next unless _isBoolPrefKey($k);
+        my $pk = "pref_$k";
+        $params->{$pk} = _normalizeBoolParam($params->{$pk}) if exists $params->{$pk};
+    }
 
     for my $rec (@RECEIVERS) {
         my $rp = _recPrefix($rec);
@@ -1373,6 +1388,21 @@ sub _sanitizeSubmittedParams {
             if (defined $params->{$mac_key}) {
                 $params->{$mac_key} =~ s/^\s+|\s+$//g;
                 $params->{$mac_key} = '' if $params->{$mac_key} eq '__MANUAL__';
+            }
+
+            for my $trim_prop (qw(source sound_mode playlist)) {
+                next if $trim_prop eq 'sound_mode' && $z ne 'z1';
+                my $tkey = "pref_${rp}${trim_prop}_${z}";
+                if (defined $params->{$tkey}) {
+                    $params->{$tkey} =~ s/^\s+|\s+$//g;
+                }
+            }
+
+            my $pt_key = "pref_${rp}playlist_type_${z}";
+            if (defined $params->{$pt_key}) {
+                my $pt = lc($params->{$pt_key});
+                $pt =~ s/^\s+|\s+$//g;
+                $params->{$pt_key} = ($pt eq 'dynamic') ? 'dynamic' : 'standard';
             }
 
             for my $custom_prop (qw(room_preset dynamic_playlist)) {
@@ -1467,18 +1497,19 @@ sub _sanitizeSubmittedParams {
 sub handler {
     my ($class, $client, $params, $callback, @args) = @_;
 
-    if ($params->{'saveSettings'}) {
-        for my $rec (@RECEIVERS) {
-            my $rp = _recPrefix($rec);
-            my $fvc_key = "pref_${rp}force_volume_control";
-            $params->{$fvc_key} = '0' unless defined $params->{$fvc_key};
+    my $is_save = ($params && ref($params) eq 'HASH' && $params->{'saveSettings'}) ? 1 : 0;
+    if ($is_save) {
+        for my $k (_buildPrefNames()) {
+            next unless _isBoolPrefKey($k);
+            my $pk = "pref_$k";
+            $params->{$pk} = _normalizeBoolParam($params->{$pk});
         }
         _sanitizeSubmittedParams($params);
     }
 
     my $res = $class->SUPER::handler($client, $params, $callback, @args);
 
-    if ($params->{'saveSettings'}) {
+    if ($is_save) {
         eval {
             require Plugins::MarantzDenonAVRManager::Plugin;
             Plugins::MarantzDenonAVRManager::Plugin::syncTelnetConnections();

@@ -9,7 +9,7 @@ use Slim::Utils::Log;
 use Slim::Utils::Prefs;
 use Scalar::Util ();
 
-our $VERSION = '2.6.4';
+our $VERSION = '2.6.5';
 
 my @RECEIVERS = (1, 2);
 my @ZONES     = ('MV', 'Z2');
@@ -1655,8 +1655,8 @@ sub _playConfiguredPlaylist {
     my $playlist = _getZonePref($rec, $zone, $playlist_type eq 'dynamic' ? 'dynamic_playlist' : 'playlist');
     return unless defined $playlist && $playlist ne '';
 
-    my $raw_shuffle = _getZonePref($rec, $zone, 'shuffle') // 0;
-    my $shuffle     = ($raw_shuffle == 1) ? 1 : 0;
+    my $raw_shuffle = _getZonePref($rec, $zone, 'shuffle');
+    my $shuffle     = (defined($raw_shuffle) && $raw_shuffle =~ /^\s*1\s*$/) ? 1 : 0;
     my $client_name = _clientName($client);
 
     if (_getZonePref($rec, $zone, 'play_only_if_empty')) {
