@@ -4,7 +4,7 @@
     <title lang="EN">Marantz &amp; Denon AVR Manager Repository</title>
   </details>
   <plugins>
-    <plugin name="MarantzDenonAVRManager" version="2.6.4" minTarget="8.0" maxTarget="*">
+    <plugin name="MarantzDenonAVRManager" version="2.6.5" minTarget="8.0" maxTarget="*">
       <title lang="EN">Marantz &amp; Denon AVR Manager</title>
       <title lang="NL">Marantz &amp; Denon AVR Manager</title>
       <desc lang="EN">Control Marantz and Denon AVRs via HTTP with volume sync, power management, sound modes and room presets.</desc>
@@ -12,8 +12,8 @@
       <category>hardware</category>
       <creator>CypherMK</creator>
       <link>https://forums.lyrion.org/forum/user-forums/3rd-party-software/1835219-announce-marantzhttp</link>
-      <url>https://github.com/CypherMK/Lyrion-MarantzDenonAVRManager/releases/download/v2.6.4/MarantzDenonAVRManager.v2.6.4.zip</url>
-      <sha>cde11f0ac80ae2cca9923bf58cb5c08f057d8226</sha>
+      <url>https://github.com/CypherMK/Lyrion-MarantzDenonAVRManager/releases/download/v2.6.5/MarantzDenonAVRManager.v2.6.5.zip</url>
+      <sha>6237dc5204ec6c3bed57afbf60fb2041fbc5a94a</sha>
     </plugin>
   </plugins>
 </extensions>
