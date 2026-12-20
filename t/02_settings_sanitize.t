@@ -76,7 +76,7 @@ BEGIN {
             $s =~ s/"/\\"/g;
             return '"' . $s . '"';
         }
-        sub encode_json { return _enc(shift); }
+        sub encode_json ($) { return _enc(shift); }
     }
 
     $INC{'Slim/Networking/SimpleAsyncHTTP.pm'} = __FILE__;

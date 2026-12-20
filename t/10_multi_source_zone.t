@@ -198,7 +198,7 @@ BEGIN {
             $s =~ s/\r/\\r/g;
             return '"' . $s . '"';
         }
-        sub encode_json { return _enc(shift); }
+        sub encode_json ($) { return _enc(shift); }
         sub _parse_val {
             my ($r) = @_;
             $$r =~ s/^\s+//;
@@ -259,7 +259,7 @@ BEGIN {
             die "Trailing data" if length($copy);
             return $val;
         }
-        sub decode_json { return __PACKAGE__->new->decode(shift); }
+        sub decode_json ($) { return __PACKAGE__->new->decode(shift); }
     }
 }
 
@@ -399,13 +399,13 @@ $INC{'Plugins/MarantzDenonAVRManager/Control.pm'}  = "$plugin_root/MarantzDenonA
         r2_enabled       => 0,
     );
     my $payload = Plugins::MarantzDenonAVRManager::Settings::_buildBackupPayload();
-    is($payload->{version}, '2.6.7', 'Backup payload reports version 2.6.7');
+    is($payload->{version}, '2.6.8', 'Backup payload reports version 2.6.8');
     is($payload->{prefs}{extra_sources_z1}, $MOCK_PREFS{extra_sources_z1}, 'Backup payload preserves extra_sources_z1');
 
     my $backup_json = JSON::PP::encode_json($payload);
     $MOCK_PREFS{extra_sources_z1} = '';
     my $restore_resp = Plugins::MarantzDenonAVRManager::Settings::restoreBackupAjax(undef, { backup_json => $backup_json }, sub { return ${ $_[2] }; });
-    ok(scalar($restore_resp =~ /"success"\s*:\s*(?:1|true)/), 'restoreBackupAjax succeeds on v2.6.7 backup');
+    ok(scalar($restore_resp =~ /"success"\s*:\s*(?:1|true)/), 'restoreBackupAjax succeeds on v2.6.8 backup');
     ok(scalar($MOCK_PREFS{extra_sources_z1} =~ /aa:bb:cc:dd:ee:02/) && scalar($MOCK_PREFS{extra_sources_z1} =~ /SITV/), 'restoreBackupAjax restores extra_sources_z1');
 }
 
@@ -752,18 +752,18 @@ $INC{'Plugins/MarantzDenonAVRManager/Control.pm'}  = "$plugin_root/MarantzDenonA
 }
 
 # --------------------------------------------------------------------------
-# 8. Version 2.6.7 parity & HTML assets checks
+# 8. Version 2.6.8 parity & HTML assets checks
 # --------------------------------------------------------------------------
 {
-    is($Plugins::MarantzDenonAVRManager::Plugin::VERSION, '2.6.7', 'Plugin.pm $VERSION is 2.6.7');
+    is($Plugins::MarantzDenonAVRManager::Plugin::VERSION, '2.6.8', 'Plugin.pm $VERSION is 2.6.8');
 
     open my $ix, '<', "$plugin_root/MarantzDenonAVRManager/install.xml" or die $!;
     local $/; my $ix_txt = <$ix>; close $ix;
-    ok(($ix_txt =~ m{<version>2\.6\.7</version>}) ? 1 : 0, 'install.xml version is 2.6.7');
+    ok(($ix_txt =~ m{<version>2\.6\.8</version>}) ? 1 : 0, 'install.xml version is 2.6.8');
 
     open my $rx, '<', "$plugin_root/repo.xml" or die $!;
     my $rx_txt = <$rx>; close $rx;
-    ok(($rx_txt =~ m{version="2\.6\.7"}) ? 1 : 0, 'repo.xml version is 2.6.7');
+    ok(($rx_txt =~ m{version="2\.6\.8"}) ? 1 : 0, 'repo.xml version is 2.6.8');
 
     open my $ch, '<:raw', "$plugin_root/MarantzDenonAVRManager/HTML/EN/plugins/MarantzDenonAVRManager/control.html" or die $!;
     my $ch_txt = <$ch>; close $ch;

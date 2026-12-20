@@ -1214,7 +1214,7 @@ sub _buildBackupPayload {
 
     my @t = gmtime(time());
     my $iso = sprintf('%04d-%02d-%02dT%02d:%02d:%02dZ', $t[5] + 1900, $t[4] + 1, $t[3], $t[2], $t[1], $t[0]);
-    my $ver = '2.6.5';
+    my $ver = '2.6.8';
     eval {
         no warnings 'once';
         $ver = $Plugins::MarantzDenonAVRManager::Plugin::VERSION if defined $Plugins::MarantzDenonAVRManager::Plugin::VERSION;
@@ -1574,7 +1574,9 @@ sub _sanitizeExtraFloatOpt {
     my $n = $s + 0;
     $n = $min if $n < $min;
     $n = $max if $n > $max;
-    return sprintf('%.1f', $n);
+    $n = ($n >= 0) ? (int($n * 10 + 0.5) / 10) : -(int(-$n * 10 + 0.5) / 10);
+    $n = 0 if $n == 0;
+    return "$n";
 }
 
 sub _sanitizeExtraSourcesParam {
@@ -1882,11 +1884,8 @@ sub _sanitizeSubmittedParams {
                 $dstr =~ s/,/./g;
                 $dstr =~ s/[^0-9.]//g;
                 if ($dstr =~ /^(\d+(?:\.\d+)?)/) {
-                    my $d = 0 + $1;
-                    $d = 0  if $d < 0;
-                    $d = 15 if $d > 15;
-                    $d = int($d * 10 + 0.5) / 10;
-                    $params->{$delay_key} = "$d";
+                    my $d = _sanitizeExtraFloatOpt($1, 0, 15);
+                    $params->{$delay_key} = defined $d ? $d : '1.2';
                 } else {
                     $params->{$delay_key} = '1.2';
                 }

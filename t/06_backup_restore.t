@@ -143,7 +143,7 @@ BEGIN {
             $s =~ s/"/\\"/g;
             return '"' . $s . '"';
         }
-        sub encode_json { return _enc(shift); }
+        sub encode_json ($) { return _enc(shift); }
         sub _parse_val {
             my ($r) = @_;
             $$r =~ s/^\s+//;
@@ -204,7 +204,7 @@ BEGIN {
             die "Trailing data" if length($copy);
             return $val;
         }
-        sub decode_json { return __PACKAGE__->new->decode(shift); }
+        sub decode_json ($) { return __PACKAGE__->new->decode(shift); }
     }
 }
 

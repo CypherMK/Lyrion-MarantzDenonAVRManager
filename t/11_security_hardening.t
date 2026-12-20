@@ -167,10 +167,10 @@ BEGIN {
             return "$v" if $v =~ /^-?(?:0|[1-9]\d*)(?:\.\d+)?$/ && !($v =~ /^0\d/);
             return _esc("$v");
         }
-        sub encode_json { return _enc($_[0]); }
+        sub encode_json ($) { return _enc($_[0]); }
         sub encode { return _enc($_[1]); }
         sub _parse_val;
-        sub decode_json {
+        sub decode_json ($) {
             my $s = shift;
             $s =~ s/^\s+|\s+$//g;
             my $pos = 0;

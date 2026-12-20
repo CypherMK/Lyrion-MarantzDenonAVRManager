@@ -180,7 +180,7 @@ BEGIN {
             $s =~ s/\r/\\r/g;
             return '"' . $s . '"';
         }
-        sub encode_json { return _enc(shift); }
+        sub encode_json ($) { return _enc(shift); }
     }
 }
 

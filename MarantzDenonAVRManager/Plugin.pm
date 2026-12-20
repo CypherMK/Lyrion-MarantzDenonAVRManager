@@ -9,7 +9,7 @@ use Slim::Utils::Log;
 use Slim::Utils::Prefs;
 use Scalar::Util ();
 
-our $VERSION = '2.6.7';
+our $VERSION = '2.6.8';
 
 my @RECEIVERS = (1, 2);
 my @ZONES     = ('MV', 'Z2');
