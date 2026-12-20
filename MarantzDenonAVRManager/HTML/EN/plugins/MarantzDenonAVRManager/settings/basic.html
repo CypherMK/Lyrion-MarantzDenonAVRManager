@@ -605,6 +605,119 @@ body.marantz-settings-dark-page {
         margin-left: 0 !important;
     }
 }
+
+#marantzSettingsWrap .marantz-extra-list {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 8px !important;
+    width: 100% !important;
+    margin-bottom: 8px !important;
+}
+#marantzSettingsWrap .marantz-extra-row {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    gap: 6px !important;
+    padding: 8px !important;
+    border: 1px solid var(--ms-border) !important;
+    border-radius: 6px !important;
+    background: var(--ms-card) !important;
+}
+#marantzSettingsWrap .marantz-extra-row select,
+#marantzSettingsWrap .marantz-extra-row input[type="text"] {
+    min-width: 145px !important;
+    max-width: 240px !important;
+}
+#marantzSettingsWrap .marantz-player-tabs {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    gap: 6px !important;
+    margin: 4px 0 12px 0 !important;
+    padding: 0 0 10px 0 !important;
+    border-bottom: 1px solid var(--ms-border-soft) !important;
+    background: transparent !important;
+}
+#marantzSettingsWrap button.marantz-player-tab {
+    appearance: none !important;
+    -webkit-appearance: none !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    padding: 6px 12px !important;
+    min-height: 32px !important;
+    border: 1px solid var(--ms-border) !important;
+    border-radius: 6px !important;
+    background: var(--ms-tab-bg) !important;
+    background-color: var(--ms-tab-bg) !important;
+    background-image: none !important;
+    color: var(--ms-tab-text) !important;
+    -webkit-text-fill-color: var(--ms-tab-text) !important;
+    font-size: 12px !important;
+    font-weight: 600 !important;
+    line-height: 1.2 !important;
+    cursor: pointer !important;
+    box-shadow: none !important;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease !important;
+}
+#marantzSettingsWrap button.marantz-player-tab:hover {
+    background: var(--ms-tab-hover) !important;
+    background-color: var(--ms-tab-hover) !important;
+    color: var(--ms-text) !important;
+    -webkit-text-fill-color: var(--ms-text) !important;
+}
+#marantzSettingsWrap button.marantz-player-tab.active {
+    background: var(--ms-accent) !important;
+    background-color: var(--ms-accent) !important;
+    border-color: var(--ms-accent) !important;
+    color: var(--ms-accent-fg) !important;
+    -webkit-text-fill-color: var(--ms-accent-fg) !important;
+}
+#marantzSettingsWrap button.marantz-player-tab.marantz-player-tab-add {
+    background: var(--ms-action-bg) !important;
+    background-color: var(--ms-action-bg) !important;
+    border: 1px dashed var(--ms-action-border) !important;
+    color: var(--ms-action-text) !important;
+    -webkit-text-fill-color: var(--ms-action-text) !important;
+}
+#marantzSettingsWrap button.marantz-player-tab.marantz-player-tab-add:hover {
+    background: var(--ms-action-hover) !important;
+    background-color: var(--ms-action-hover) !important;
+}
+#marantzSettingsWrap .marantz-player-tab-badge {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    min-width: 17px !important;
+    height: 17px !important;
+    padding: 0 4px !important;
+    border-radius: 999px !important;
+    font-size: 10px !important;
+    font-weight: 700 !important;
+    background: var(--ms-badge-bg) !important;
+    color: var(--ms-badge-text) !important;
+    -webkit-text-fill-color: var(--ms-badge-text) !important;
+}
+#marantzSettingsWrap button.marantz-player-tab.active .marantz-player-tab-badge {
+    background: rgba(255, 255, 255, 0.22) !important;
+    color: var(--ms-accent-fg) !important;
+    -webkit-text-fill-color: var(--ms-accent-fg) !important;
+}
+#marantzSettingsWrap .marantz-player-banner {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 10px !important;
+    margin: 0 0 12px 0 !important;
+    padding: 8px 12px !important;
+    border-radius: 6px !important;
+    background: var(--ms-note-bg) !important;
+    background-color: var(--ms-note-bg) !important;
+    border: 1px solid var(--ms-note-border) !important;
+    font-size: 12px !important;
+    color: var(--ms-note-text) !important;
+}
 </style>
 
 [% BLOCK marantz_receiver_general %]
@@ -754,6 +867,7 @@ body.marantz-settings-dark-page {
 
 [% BLOCK marantz_zone_config %]
     [% SET p_mac      = "pref_${r_prefix}mac_${z_suffix}" %]
+    [% SET p_extra    = "pref_${r_prefix}extra_sources_${z_suffix}" %]
     [% SET p_pwr      = "pref_${r_prefix}power_on_${z_suffix}" %]
     [% SET p_src      = "pref_${r_prefix}source_${z_suffix}" %]
     [% SET p_qs       = "pref_${r_prefix}quick_select_${z_suffix}" %]
@@ -779,7 +893,17 @@ body.marantz-settings-dark-page {
 
     <fieldset class="marantz-group">
         <legend>[% section_key | string %]</legend>
+        <input type="hidden" name="[% p_extra %]" id="[% r_prefix %]extra_sources_[% z_suffix %]" value="[% prefs.$p_extra | html %]">
 
+        <div class="marantz-player-tabs" id="player_tabs_[% ui_prefix %]" role="tablist">
+            <button type="button" class="marantz-player-tab active" id="player_tab_[% ui_prefix %]_0" role="tab" aria-selected="true" onclick="if (window.selectZonePlayerTab) window.selectZonePlayerTab('[% ui_prefix %]', 0);">
+                <span class="marantz-player-tab-badge">1</span>
+                <span class="marantz-player-tab-label">[% "PLUGIN_MARANTZDENONAVRMANAGER_PRIMARY_PLAYER_TAB" | string %]</span>
+            </button>
+            <button type="button" class="marantz-player-tab marantz-player-tab-add" id="player_tab_add_[% ui_prefix %]" onclick="if (window.addMarantzExtraSource) window.addMarantzExtraSource('[% ui_prefix %]');">+ [% "PLUGIN_MARANTZDENONAVRMANAGER_ADD_EXTRA_PLAYER" | string %]</button>
+        </div>
+
+        <div id="zone_primary_panel_[% ui_prefix %]">
         <div class="marantz-row">
             <label class="marantz-label" for="mac_[% ui_prefix %]_select">[% mac_label_key | string %]</label>
             <div class="marantz-info-col">
@@ -787,7 +911,7 @@ body.marantz-settings-dark-page {
             </div>
             <div class="marantz-control">
                 <span id="mac_[% ui_prefix %]_select_wrap">
-                    <select class="stdedit" name="[% p_mac %]" id="mac_[% ui_prefix %]_select" onchange="checkManualMac('[% ui_prefix %]', this.value, '[% p_mac %]')" style="min-width: 250px;">
+                    <select class="stdedit" name="[% p_mac %]" id="mac_[% ui_prefix %]_select" onchange="checkManualMac('[% ui_prefix %]', this.value, '[% p_mac %]'); if (window.renderZonePlayerTabs) window.renderZonePlayerTabs('[% ui_prefix %]');" style="min-width: 250px;">
                         <option value="">-- [% "PLUGIN_MARANTZDENONAVRMANAGER_NONE" | string %] --</option>
                         [% FOREACH player = available_players %]
                             <option value="[% player.id | html %]" [% IF player.$selected_key %]selected[% END %]>[% player.name | html %]</option>
@@ -796,7 +920,7 @@ body.marantz-settings-dark-page {
                     </select>
                 </span>
                 <span id="mac_[% ui_prefix %]_manual_wrap" class="marantz-inline-wrap" style="display: none;">
-                    <input type="text" class="stdedit" id="mac_[% ui_prefix %]_input" value="[% prefs.$p_mac | html %]" placeholder="[% mac_placeholder %]" style="width: 180px;">
+                    <input type="text" class="stdedit" id="mac_[% ui_prefix %]_input" value="[% prefs.$p_mac | html %]" placeholder="[% mac_placeholder %]" oninput="if (window.renderZonePlayerTabs) window.renderZonePlayerTabs('[% ui_prefix %]');" style="width: 180px;">
                     <input type="button" class="stdbtn" onclick="cancelManualMac('[% ui_prefix %]', '[% p_mac %]')" value="[% 'PLUGIN_MARANTZDENONAVRMANAGER_CHOOSE_FROM_LIST' | string %]">
                 </span>
             </div>
@@ -1083,12 +1207,99 @@ body.marantz-settings-dark-page {
             </div>
 
         </fieldset>
+        </div>
+        <div id="zone_extra_panel_[% ui_prefix %]" style="display: none;"></div>
     </fieldset>
 [% END %]
 
 <div class="marantz-settings" id="marantzSettingsWrap">
+    <div id="marantz_i18n" style="display:none;"
+        data-webroot="[% webroot | html %]"
+        data-primary-player-tab="[% "PLUGIN_MARANTZDENONAVRMANAGER_PRIMARY_PLAYER_TAB" | string | html %]"
+        data-player-tab-num="[% "PLUGIN_MARANTZDENONAVRMANAGER_PLAYER_TAB_NUM" | string | html %]"
+        data-add-extra-player="[% "PLUGIN_MARANTZDENONAVRMANAGER_ADD_EXTRA_PLAYER" | string | html %]"
+        data-remove-player="[% "PLUGIN_MARANTZDENONAVRMANAGER_REMOVE_PLAYER" | string | html %]"
+        data-extra-player-hint="[% "PLUGIN_MARANTZDENONAVRMANAGER_EXTRA_PLAYER_HINT" | string | html %]"
+        data-none="[% "PLUGIN_MARANTZDENONAVRMANAGER_NONE" | string | html %]"
+        data-choose-from-list="[% "PLUGIN_MARANTZDENONAVRMANAGER_CHOOSE_FROM_LIST" | string | html %]"
+        data-enter-manually="[% "PLUGIN_MARANTZDENONAVRMANAGER_ENTER_MANUALLY" | string | html %]"
+        data-same-as-zone-source="[% "PLUGIN_MARANTZDENONAVRMANAGER_SAME_AS_ZONE_SOURCE" | string | html %]"
+        data-zone-default="[% "PLUGIN_MARANTZDENONAVRMANAGER_ZONE_DEFAULT" | string | html %]"
+        data-qs-hint-z1="[% "PLUGIN_MARANTZDENONAVRMANAGER_QUICK_SELECT_OVERRIDE_HINT_Z1" | string | html %]"
+        data-qs-hint-z2="[% "PLUGIN_MARANTZDENONAVRMANAGER_QUICK_SELECT_OVERRIDE_HINT_Z2" | string | html %]"
+        data-seconds-unit="[% "PLUGIN_MARANTZDENONAVRMANAGER_SECONDS_UNIT" | string | html %]"
+        data-enter-room-preset-manually="[% "PLUGIN_MARANTZDENONAVRMANAGER_ENTER_ROOM_PRESET_MANUALLY" | string | html %]"
+        data-room-preset-placeholder="[% "PLUGIN_MARANTZDENONAVRMANAGER_ROOM_PRESET_PLACEHOLDER" | string | html %]"
+        data-playlist-type-standard="[% "PLUGIN_MARANTZDENONAVRMANAGER_PLAYLIST_TYPE_STANDARD" | string | html %]"
+        data-playlist-type-dynamic="[% "PLUGIN_MARANTZDENONAVRMANAGER_PLAYLIST_TYPE_DYNAMIC" | string | html %]"
+        data-enter-dynamic-manually="[% "PLUGIN_MARANTZDENONAVRMANAGER_ENTER_DYNAMIC_MANUALLY" | string | html %]"
+        data-dynamic-pl-placeholder="[% "PLUGIN_MARANTZDENONAVRMANAGER_DYNAMIC_PL_PLACEHOLDER" | string | html %]"
+        data-shuffle-off="[% "PLUGIN_MARANTZDENONAVRMANAGER_SHUFFLE_OFF" | string | html %]"
+        data-shuffle-songs="[% "PLUGIN_MARANTZDENONAVRMANAGER_SHUFFLE_SONGS" | string | html %]"
+        data-max-volume-clamp-note="[% "PLUGIN_MARANTZDENONAVRMANAGER_MAX_VOLUME_CLAMP_NOTE" | string | html %]"
+        data-custom="[% "PLUGIN_MARANTZDENONAVRMANAGER_CUSTOM" | string | html %]"
+        data-updating-playlists="[% "PLUGIN_MARANTZDENONAVRMANAGER_UPDATING_PLAYLISTS" | string | html %]"
+        data-playlists-updated="[% "PLUGIN_MARANTZDENONAVRMANAGER_PLAYLISTS_UPDATED" | string | html %]"
+        data-no-playlists-found="[% "PLUGIN_MARANTZDENONAVRMANAGER_NO_PLAYLISTS_FOUND" | string | html %]"
+        data-dynamic-playlists-updated="[% "PLUGIN_MARANTZDENONAVRMANAGER_DYNAMIC_PLAYLISTS_UPDATED" | string | html %]"
+        data-no-dynamic-playlists-found="[% "PLUGIN_MARANTZDENONAVRMANAGER_NO_DYNAMIC_PLAYLISTS_FOUND" | string | html %]"
+        data-discovering="[% "PLUGIN_MARANTZDENONAVRMANAGER_DISCOVERING" | string | html %]"
+        data-discover-applied="[% "PLUGIN_MARANTZDENONAVRMANAGER_DISCOVER_APPLIED" | string | html %]"
+        data-discover-found="[% "PLUGIN_MARANTZDENONAVRMANAGER_DISCOVER_FOUND" | string | html %]"
+        data-discover-use="[% "PLUGIN_MARANTZDENONAVRMANAGER_DISCOVER_USE" | string | html %]"
+        data-discover-none="[% "PLUGIN_MARANTZDENONAVRMANAGER_DISCOVER_NONE" | string | html %]"
+        data-discover-failed="[% "PLUGIN_MARANTZDENONAVRMANAGER_DISCOVER_FAILED" | string | html %]"
+        data-detecting-receiver="[% "PLUGIN_MARANTZDENONAVRMANAGER_DETECTING_RECEIVER" | string | html %]"
+        data-receiver-detected="[% "PLUGIN_MARANTZDENONAVRMANAGER_RECEIVER_DETECTED" | string | html %]"
+        data-sound-mode-keep-current="[% "PLUGIN_MARANTZDENONAVRMANAGER_SOUND_MODE_KEEP_CURRENT" | string | html %]"
+        data-detected-suffix="[% "PLUGIN_MARANTZDENONAVRMANAGER_DETECTED_SUFFIX" | string | html %]"
+        data-receiver-not-reachable="[% "PLUGIN_MARANTZDENONAVRMANAGER_RECEIVER_NOT_REACHABLE" | string | html %]"
+        data-fetching-custom-names="[% "PLUGIN_MARANTZDENONAVRMANAGER_FETCHING_CUSTOM_NAMES" | string | html %]"
+        data-custom-and-hidden-loaded="[% "PLUGIN_MARANTZDENONAVRMANAGER_CUSTOM_AND_HIDDEN_LOADED" | string | html %]"
+        data-custom-names-loaded="[% "PLUGIN_MARANTZDENONAVRMANAGER_CUSTOM_NAMES_LOADED" | string | html %]"
+        data-custom-names-none="[% "PLUGIN_MARANTZDENONAVRMANAGER_CUSTOM_NAMES_NONE" | string | html %]"
+        data-custom-names-failed="[% "PLUGIN_MARANTZDENONAVRMANAGER_CUSTOM_NAMES_FAILED" | string | html %]"
+        data-backup-error="[% "PLUGIN_MARANTZDENONAVRMANAGER_BACKUP_ERROR" | string | html %]"
+        data-backup-downloaded="[% "PLUGIN_MARANTZDENONAVRMANAGER_BACKUP_DOWNLOADED" | string | html %]"
+        data-backup-copied="[% "PLUGIN_MARANTZDENONAVRMANAGER_BACKUP_COPIED" | string | html %]"
+        data-restore-empty="[% "PLUGIN_MARANTZDENONAVRMANAGER_RESTORE_EMPTY" | string | html %]"
+        data-restore-invalid-json="[% "PLUGIN_MARANTZDENONAVRMANAGER_RESTORE_INVALID_JSON" | string | html %]"
+        data-restore-error="[% "PLUGIN_MARANTZDENONAVRMANAGER_RESTORE_ERROR" | string | html %]"
+        data-restore-success="[% "PLUGIN_MARANTZDENONAVRMANAGER_RESTORE_SUCCESS" | string | html %]">
+    </div>
     <script type="text/javascript">
     var MARANTZ_ZONE_PREFIXES = ['z1', 'z2', 'r2_z1', 'r2_z2'];
+
+    function _t(key, fallback) {
+        var el = document.getElementById('marantz_i18n');
+        if (el) {
+            var v = el.getAttribute('data-' + key);
+            if (v !== null && v !== undefined && v !== '') return v;
+        }
+        return (fallback !== undefined) ? fallback : key;
+    }
+
+    function _getPrimaryLabelText(prefix, base, fallback) {
+        var el = _zoneFieldEl(prefix, base);
+        if (el && el.id) {
+            var lbl = document.querySelector('label[for="' + el.id + '"]');
+            if (lbl && lbl.textContent) {
+                return lbl.textContent.replace(/^\s+|\s+$/g, '');
+            }
+        }
+        return fallback || '';
+    }
+
+    function _getPrimaryLegendText(panelId, index, fallback) {
+        var p = document.getElementById(panelId);
+        if (p) {
+            var legends = p.querySelectorAll('fieldset.marantz-subgroup > legend');
+            if (legends && legends[index] && legends[index].textContent) {
+                return legends[index].textContent.replace(/^\s+|\s+$/g, '');
+            }
+        }
+        return fallback || '';
+    }
 
     function _parseRgbColor(bg) {
         if (!bg || bg === 'transparent') return null;
@@ -1320,11 +1531,31 @@ body.marantz-settings-dark-page {
     }
 
     function getMarantzWebroot() {
-        var webroot = "[% webroot %]" || "";
+        var webroot = _t("webroot", "") || "";
         if (webroot && webroot.charAt(webroot.length - 1) !== '/') {
             webroot += "/";
         }
         return webroot;
+    }
+
+    function getMarantzCsrfToken() {
+        var csrfEl = document.querySelector('input[name="csrfToken"]');
+        return (csrfEl && csrfEl.value) ? csrfEl.value : '';
+    }
+
+    function appendMarantzCsrfParam(url) {
+        var tok = getMarantzCsrfToken();
+        if (!tok) return url;
+        return url + (url.indexOf('?') === -1 ? '?' : '&') + 'csrfToken=' + encodeURIComponent(tok);
+    }
+
+    function getMarantzFetchOpts(extra) {
+        var opts = extra || { cache: 'no-store' };
+        var tok = getMarantzCsrfToken();
+        if (tok) {
+            opts.headers = Object.assign({}, opts.headers || {}, { 'X-CSRF-Token': tok });
+        }
+        return opts;
     }
 
     function formatMarantzVolumeDb(val) {
@@ -1404,6 +1635,7 @@ body.marantz-settings-dark-page {
             }
         }
     }
+    window.switchMarantzTab = switchMarantzTab;
 
     function _resolveZonePrefName(baseProp, uiPrefix, explicitPrefName) {
         if (explicitPrefName) return explicitPrefName;
@@ -1422,6 +1654,7 @@ body.marantz-settings-dark-page {
             document.getElementById('mac_' + prefix + '_select').name = '';
             document.getElementById('mac_' + prefix + '_input').focus();
         }
+        if (typeof window.renderZonePlayerTabs === 'function') window.renderZonePlayerTabs(prefix);
     }
 
     function cancelManualMac(prefix, prefName) {
@@ -1431,6 +1664,7 @@ body.marantz-settings-dark-page {
         document.getElementById('mac_' + prefix + '_select').name = resolvedPref;
         document.getElementById('mac_' + prefix + '_input').name = '';
         document.getElementById('mac_' + prefix + '_select').value = '';
+        if (typeof window.renderZonePlayerTabs === 'function') window.renderZonePlayerTabs(prefix);
     }
 
     function _toggleCustomSelect(selectId, wrapId, inputId, prefName, enableCustom) {
@@ -1506,7 +1740,7 @@ body.marantz-settings-dark-page {
         var originalText = btn ? (btn.value || btn.innerHTML) : '';
         if (btn) {
             btn.disabled = true;
-            btn.value = "[% 'PLUGIN_MARANTZDENONAVRMANAGER_UPDATING_PLAYLISTS' | string %]";
+            btn.value = _t("updating-playlists", "Updating...");
         }
 
         var webroot = getMarantzWebroot();
@@ -1521,7 +1755,7 @@ body.marantz-settings-dark-page {
 
                 var defaultOpt = document.createElement('option');
                 defaultOpt.value = '';
-                defaultOpt.text = '-- [% "PLUGIN_MARANTZDENONAVRMANAGER_NONE" | string %] --';
+                defaultOpt.text = "-- " + _t("none", "None") + " --";
                 el.appendChild(defaultOpt);
 
                 if (playlists && playlists.length > 0) {
@@ -1541,7 +1775,11 @@ body.marantz-settings-dark-page {
             }
 
             var badges = ['playlist_status_badge'].concat(MARANTZ_ZONE_PREFIXES.map(function(p) { return 'playlist_status_badge_' + p; }));
-            _showZoneStatusBadges(badges, count, '[% "PLUGIN_MARANTZDENONAVRMANAGER_PLAYLISTS_UPDATED" | string %]', '[% "PLUGIN_MARANTZDENONAVRMANAGER_NO_PLAYLISTS_FOUND" | string %]');
+            _showZoneStatusBadges(badges, count, _t('playlists-updated', 'Playlists updated'), _t('no-playlists-found', 'No playlists found'));
+
+            if (typeof window.refreshAllExtraPlayerPanels === 'function') {
+                window.refreshAllExtraPlayerPanels();
+            }
 
             if (btn) {
                 btn.disabled = false;
@@ -1624,7 +1862,7 @@ body.marantz-settings-dark-page {
 
             var defaultOpt = document.createElement('option');
             defaultOpt.value = '';
-            defaultOpt.text = '-- [% "PLUGIN_MARANTZDENONAVRMANAGER_NONE" | string %] --';
+            defaultOpt.text = "-- " + _t("none", "None") + " --";
             el.appendChild(defaultOpt);
 
             var found = false;
@@ -1649,26 +1887,29 @@ body.marantz-settings-dark-page {
             if (curVal && curVal !== '' && curVal !== '__CUSTOM__' && !found) {
                 var customPrevOpt = document.createElement('option');
                 customPrevOpt.value = curVal;
-                customPrevOpt.text = curVal + ' ([% "PLUGIN_MARANTZDENONAVRMANAGER_CUSTOM" | string %])';
+                customPrevOpt.text = curVal + ' (' + _t('custom', 'Custom') + ')';
                 customPrevOpt.selected = true;
                 el.appendChild(customPrevOpt);
             }
 
             var customOpt = document.createElement('option');
             customOpt.value = '__CUSTOM__';
-            customOpt.text = '[% "PLUGIN_MARANTZDENONAVRMANAGER_ENTER_DYNAMIC_MANUALLY" | string %]';
+            customOpt.text = _t('enter-dynamic-manually', 'Enter manually...');
             el.appendChild(customOpt);
         }
 
+        if (typeof window.refreshAllExtraPlayerPanels === 'function') {
+            window.refreshAllExtraPlayerPanels();
+        }
         var badges = MARANTZ_ZONE_PREFIXES.map(function(p) { return 'dynamic_status_badge_' + p; });
-        _showZoneStatusBadges(badges, uniquePlaylists.length, '[% "PLUGIN_MARANTZDENONAVRMANAGER_DYNAMIC_PLAYLISTS_UPDATED" | string %]', '[% "PLUGIN_MARANTZDENONAVRMANAGER_NO_DYNAMIC_PLAYLISTS_FOUND" | string %]');
+        _showZoneStatusBadges(badges, uniquePlaylists.length, _t('dynamic-playlists-updated', 'Dynamic playlists updated'), _t('no-dynamic-playlists-found', 'No dynamic playlists found'));
     }
 
     function refreshDynamicPlaylists(btn) {
         var originalText = btn ? (btn.value || btn.innerHTML) : '';
         if (btn) {
             btn.disabled = true;
-            btn.value = "[% 'PLUGIN_MARANTZDENONAVRMANAGER_UPDATING_PLAYLISTS' | string %]";
+            btn.value = _t("updating-playlists", "Updating...");
         }
 
         fetch(getMarantzWebroot() + "plugins/MarantzDenonAVRManager/playlists.json", { cache: 'no-store' })
@@ -1714,6 +1955,11 @@ body.marantz-settings-dark-page {
                 }
             }
         }
+        if (typeof window.renderExtraSourcesForZone === 'function') {
+            var rp = rPrefix || '';
+            window.renderExtraSourcesForZone(rp + 'z1');
+            window.renderExtraSourcesForZone(rp + 'z2');
+        }
     }
 
     function filterRoomEqOptions(rPrefix, eqType) {
@@ -1737,6 +1983,9 @@ body.marantz-settings-dark-page {
                 opt.disabled = !isAud && !opt.selected;
             }
         }
+        if (typeof window.renderExtraSourcesForZone === 'function') {
+            window.renderExtraSourcesForZone(uiPrefix);
+        }
     }
 
     function selectDiscoveredReceiver(rPrefix, ip, port, brand, roomEq, model) {
@@ -1757,7 +2006,7 @@ body.marantz-settings-dark-page {
 
         var badge = document.getElementById(rPrefix + 'discover_badge');
         if (badge) {
-            _setMarantzBadge(badge, '\u2713 ' + (model || ip) + ' (' + ip + ':' + (port || '8080') + ') [% "PLUGIN_MARANTZDENONAVRMANAGER_DISCOVER_APPLIED" | string %]', 'ok');
+            _setMarantzBadge(badge, '\u2713 ' + (model || ip) + ' (' + ip + ':' + (port || '8080') + ') ' + _t('discover-applied', 'Applied'), 'ok');
         }
     }
 
@@ -1767,7 +2016,7 @@ body.marantz-settings-dark-page {
         var origVal = btn ? btn.value : '';
         if (btn) {
             btn.disabled = true;
-            btn.value = "[% 'PLUGIN_MARANTZDENONAVRMANAGER_DISCOVERING' | string %]";
+            btn.value = _t("discovering", "Discovering...");
         }
 
         var badge   = document.getElementById(rPrefix + 'discover_badge');
@@ -1779,8 +2028,8 @@ body.marantz-settings-dark-page {
         }
 
         var hintIp = ipInput ? ipInput.value.replace(/^\s+|\s+$/g, '') : '';
-        var url = getMarantzWebroot() + "plugins/MarantzDenonAVRManager/discover.json?rec=" + recIdx + (hintIp ? ("&ip=" + encodeURIComponent(hintIp)) : "");
-        fetch(url, { cache: 'no-store' })
+        var url = appendMarantzCsrfParam(getMarantzWebroot() + "plugins/MarantzDenonAVRManager/discover.json?rec=" + recIdx + (hintIp ? ("&ip=" + encodeURIComponent(hintIp)) : ""));
+        fetch(url, getMarantzFetchOpts({ cache: 'no-store' }))
             .then(function(res) {
                 if (!res.ok) throw new Error('HTTP ' + res.status);
                 return res.json();
@@ -1793,7 +2042,7 @@ body.marantz-settings-dark-page {
                 var list = (data && data.receivers) ? data.receivers : [];
                 if (data && data.success && list.length > 0) {
                     if (badge) {
-                        _setMarantzBadge(badge, '\u2713 ' + list.length + ' [% "PLUGIN_MARANTZDENONAVRMANAGER_DISCOVER_FOUND" | string %]', 'ok');
+                        _setMarantzBadge(badge, '\u2713 ' + list.length + ' ' + _t('discover-found', 'receiver(s) found'), 'ok');
                     }
                     if (list.length === 1 && ipInput && !ipInput.value.replace(/^\s+|\s+$/g, '')) {
                         var only = list[0];
@@ -1818,7 +2067,7 @@ body.marantz-settings-dark-page {
                                 useBtn.className = 'stdbtn';
                                 useBtn.style.cursor = 'pointer';
                                 useBtn.style.padding = '2px 10px';
-                                useBtn.innerText = '[% "PLUGIN_MARANTZDENONAVRMANAGER_DISCOVER_USE" | string %]';
+                                useBtn.innerText = _t('discover-use', 'Use');
                                 useBtn.onclick = function() {
                                     selectDiscoveredReceiver(rPrefix, item.ip, item.port, item.brand, item.room_eq, item.model);
                                 };
@@ -1831,13 +2080,13 @@ body.marantz-settings-dark-page {
                     }
                 } else {
                     if (badge) {
-                        _setMarantzBadge(badge, (data && data.error) ? ('\u2715 ' + data.error) : '0 [% "PLUGIN_MARANTZDENONAVRMANAGER_DISCOVER_FOUND" | string %]', 'warn');
+                        _setMarantzBadge(badge, (data && data.error) ? ('\u2715 ' + data.error) : ('0 ' + _t('discover-found', 'receiver(s) found')), 'warn');
                     }
                     if (box) {
                         box.style.display = 'block';
                         var emptySpan = document.createElement('span');
                         emptySpan.className = 'marantz-discover-empty';
-                        emptySpan.innerText = '[% "PLUGIN_MARANTZDENONAVRMANAGER_DISCOVER_NONE" | string %]';
+                        emptySpan.innerText = _t('discover-none', 'No receivers discovered.');
                         box.innerHTML = '';
                         box.appendChild(emptySpan);
                     }
@@ -1849,7 +2098,7 @@ body.marantz-settings-dark-page {
                     btn.value = origVal;
                 }
                 if (badge) {
-                    _setMarantzBadge(badge, '\u2715 [% "PLUGIN_MARANTZDENONAVRMANAGER_DISCOVER_FAILED" | string %]', 'err');
+                    _setMarantzBadge(badge, '\u2715 ' + _t('discover-failed', 'Discovery failed'), 'err');
                 }
             });
     }
@@ -1859,7 +2108,7 @@ body.marantz-settings-dark-page {
         var originalText = btn ? (btn.value || btn.innerHTML) : '';
         if (btn) {
             btn.disabled = true;
-            btn.value = "[% 'PLUGIN_MARANTZDENONAVRMANAGER_DETECTING_RECEIVER' | string %]";
+            btn.value = _t("detecting-receiver", "Detecting...");
         }
 
         var rPrefix = (recIdx === 2) ? 'r2_' : '';
@@ -1869,8 +2118,8 @@ body.marantz-settings-dark-page {
         var port = portInput ? portInput.value : '8080';
         var badge = document.getElementById(recIdx === 2 ? 'sound_mode_status_badge_r2' : 'sound_mode_status_badge');
 
-        var detectUrl = getMarantzWebroot() + "plugins/MarantzDenonAVRManager/detect.json?rec=" + recIdx + "&ip=" + encodeURIComponent(ip) + "&port=" + encodeURIComponent(port);
-        fetch(detectUrl, { cache: 'no-store' })
+        var detectUrl = appendMarantzCsrfParam(getMarantzWebroot() + "plugins/MarantzDenonAVRManager/detect.json?rec=" + recIdx + "&ip=" + encodeURIComponent(ip) + "&port=" + encodeURIComponent(port));
+        fetch(detectUrl, getMarantzFetchOpts({ cache: 'no-store' }))
             .then(function(res) {
                 if (!res.ok) throw new Error('HTTP ' + res.status);
                 return res.json();
@@ -1883,7 +2132,7 @@ body.marantz-settings-dark-page {
                 if (data && data.success) {
                     if (badge) {
                         var telnetNote = (data.telnet_status && data.telnet_status !== 'disabled') ? ' | Telnet: ' + data.telnet_status : '';
-                        _setMarantzBadge(badge, '\u2713 ' + (data.model || 'Receiver ' + recIdx) + ' ' + "[% 'PLUGIN_MARANTZDENONAVRMANAGER_RECEIVER_DETECTED' | string %] " + (data.current_sound_mode || 'STEREO') + ')' + telnetNote, 'ok');
+                        _setMarantzBadge(badge, '\u2713 ' + (data.model || 'Receiver ' + recIdx) + ' ' + _t('receiver-detected', 'detected') + ' (' + (data.current_sound_mode || 'STEREO') + ')' + telnetNote, 'ok');
                     }
                     var brandSel = document.getElementById(rPrefix + 'receiver_brand');
                     if (data.detected_brand && (!brandSel || brandSel.value === 'auto')) {
@@ -1900,7 +2149,7 @@ body.marantz-settings-dark-page {
                         smSelect.options.length = 0;
                         var defaultOpt = document.createElement('option');
                         defaultOpt.value = '';
-                        defaultOpt.text = '-- [% "PLUGIN_MARANTZDENONAVRMANAGER_SOUND_MODE_KEEP_CURRENT" | string %] --';
+                        defaultOpt.text = '-- ' + _t('sound-mode-keep-current', 'Keep current') + ' --';
                         smSelect.appendChild(defaultOpt);
 
                         var foundDetected = false;
@@ -1918,13 +2167,13 @@ body.marantz-settings-dark-page {
                         if (curVal && !foundDetected) {
                             var extraOpt = document.createElement('option');
                             extraOpt.value = curVal;
-                            extraOpt.text = curVal + ' ([% "PLUGIN_MARANTZDENONAVRMANAGER_DETECTED_SUFFIX" | string %])';
+                            extraOpt.text = curVal + ' (' + _t('detected-suffix', 'detected') + ')';
                             extraOpt.selected = true;
                             smSelect.appendChild(extraOpt);
                         }
                     }
                 } else if (badge) {
-                    _setMarantzBadge(badge, '\u2715 ' + ((data && data.error) || '[% "PLUGIN_MARANTZDENONAVRMANAGER_RECEIVER_NOT_REACHABLE" | string %]'), 'err');
+                    _setMarantzBadge(badge, '\u2715 ' + ((data && data.error) || _t('receiver-not-reachable', 'Receiver unreachable')), 'err');
                 }
                 setTimeout(function() { if (badge) badge.style.display = 'none'; }, 6000);
             })
@@ -1934,7 +2183,7 @@ body.marantz-settings-dark-page {
                     btn.value = originalText;
                 }
                 if (badge) {
-                    _setMarantzBadge(badge, '[% "PLUGIN_MARANTZDENONAVRMANAGER_RECEIVER_NOT_REACHABLE" | string %]', 'warn');
+                    _setMarantzBadge(badge, _t('receiver-not-reachable', 'Receiver unreachable'), 'warn');
                     setTimeout(function() { if (badge) badge.style.display = 'none'; }, 5000);
                 }
             });
@@ -2030,6 +2279,10 @@ body.marantz-settings-dark-page {
                 sel.appendChild(opt);
             }
         }
+        if (typeof window.renderExtraSourcesForZone === 'function') {
+            window.renderExtraSourcesForZone(rPrefix + 'z1');
+            window.renderExtraSourcesForZone(rPrefix + 'z2');
+        }
     }
 
     function fetchCustomNamesFromReceiver(btn, recIdx) {
@@ -2038,19 +2291,19 @@ body.marantz-settings-dark-page {
         var origVal = btn ? btn.value : '';
         if (btn) {
             btn.disabled = true;
-            btn.value = "[% 'PLUGIN_MARANTZDENONAVRMANAGER_FETCHING_CUSTOM_NAMES' | string %]";
+            btn.value = _t("fetching-custom-names", "Fetching...");
         }
         var ipInput    = document.getElementById(rPrefix + 'ip');
         var portInput  = document.getElementById(rPrefix + 'port');
         var tportInput = document.getElementById(rPrefix + 'telnet_port');
         var cnInput    = document.getElementById(rPrefix + 'custom_names');
         var badge      = document.getElementById(rPrefix + 'custom_names_badge');
-        var url = getMarantzWebroot() + "plugins/MarantzDenonAVRManager/customnames.json?rec=" + recIdx
+        var url = appendMarantzCsrfParam(getMarantzWebroot() + "plugins/MarantzDenonAVRManager/customnames.json?rec=" + recIdx
             + "&ip=" + encodeURIComponent(ipInput ? ipInput.value : '')
             + "&port=" + encodeURIComponent(portInput ? portInput.value : '8080')
-            + "&telnet_port=" + encodeURIComponent(tportInput ? tportInput.value : '23');
+            + "&telnet_port=" + encodeURIComponent(tportInput ? tportInput.value : '23'));
 
-        fetch(url, { cache: 'no-store' })
+        fetch(url, getMarantzFetchOpts({ cache: 'no-store' }))
             .then(function(res) {
                 if (!res.ok) throw new Error('HTTP ' + res.status);
                 return res.json();
@@ -2100,16 +2353,16 @@ body.marantz-settings-dark-page {
                         updateCustomSourceDropdowns(rPrefix);
                         if (badge) {
                             if (deleted.length > 0) {
-                                _setMarantzBadge(badge, '\u2713 ' + renamed.length + ' / ' + deleted.length + ' [% "PLUGIN_MARANTZDENONAVRMANAGER_CUSTOM_AND_HIDDEN_LOADED" | string %] (' + (data.method || 'AVR') + ')', 'ok');
+                                _setMarantzBadge(badge, '\u2713 ' + renamed.length + ' / ' + deleted.length + ' ' + _t('custom-and-hidden-loaded', 'custom and hidden sources loaded') + ' (' + (data.method || 'AVR') + ')', 'ok');
                             } else {
-                                _setMarantzBadge(badge, '\u2713 ' + renamed.length + ' [% "PLUGIN_MARANTZDENONAVRMANAGER_CUSTOM_NAMES_LOADED" | string %] (' + (data.method || 'AVR') + ')', 'ok');
+                                _setMarantzBadge(badge, '\u2713 ' + renamed.length + ' ' + _t('custom-names-loaded', 'custom names loaded') + ' (' + (data.method || 'AVR') + ')', 'ok');
                             }
                         }
                     } else if (badge) {
-                        _setMarantzBadge(badge, (data.total_sources || 0) + ' [% "PLUGIN_MARANTZDENONAVRMANAGER_CUSTOM_NAMES_NONE" | string %] (' + (data.method || 'AVR') + ')', 'warn');
+                        _setMarantzBadge(badge, (data.total_sources || 0) + ' ' + _t('custom-names-none', 'custom names found') + ' (' + (data.method || 'AVR') + ')', 'warn');
                     }
                 } else if (badge) {
-                    _setMarantzBadge(badge, '\u2715 ' + ((data && data.error) || '[% "PLUGIN_MARANTZDENONAVRMANAGER_CUSTOM_NAMES_FAILED" | string %]'), 'err');
+                    _setMarantzBadge(badge, '\u2715 ' + ((data && data.error) || _t('custom-names-failed', 'Failed')), 'err');
                 }
                 if (badge) setTimeout(function() { badge.style.display = 'none'; }, 7000);
             })
@@ -2119,7 +2372,7 @@ body.marantz-settings-dark-page {
                     btn.value = origVal;
                 }
                 if (badge) {
-                    _setMarantzBadge(badge, '[% "PLUGIN_MARANTZDENONAVRMANAGER_CUSTOM_NAMES_FAILED" | string %]', 'warn');
+                    _setMarantzBadge(badge, _t('custom-names-failed', 'Failed'), 'warn');
                     setTimeout(function() { badge.style.display = 'none'; }, 6000);
                 }
             });
@@ -2137,8 +2390,8 @@ body.marantz-settings-dark-page {
 
     function loadBackupPreview(showBadge) {
         var preview = document.getElementById('marantz_backup_preview');
-        var url = getMarantzWebroot() + 'plugins/MarantzDenonAVRManager/backup.json';
-        return fetch(url, { cache: 'no-store' })
+        var url = appendMarantzCsrfParam(getMarantzWebroot() + 'plugins/MarantzDenonAVRManager/backup.json');
+        return fetch(url, getMarantzFetchOpts({ cache: 'no-store' }))
             .then(function(res) {
                 if (!res.ok) throw new Error('HTTP ' + res.status);
                 return res.json();
@@ -2154,7 +2407,7 @@ body.marantz-settings-dark-page {
             })
             .catch(function(err) {
                 if (showBadge) {
-                    _setBackupStatusBadge('marantz_backup_badge', '\u2715 [% "PLUGIN_MARANTZDENONAVRMANAGER_BACKUP_ERROR" | string %]', true);
+                    _setBackupStatusBadge('marantz_backup_badge', '\u2715 ' + _t('backup-error', 'Backup error'), true);
                 }
                 throw err;
             });
@@ -2177,10 +2430,10 @@ body.marantz-settings-dark-page {
                 a.click();
                 document.body.removeChild(a);
                 setTimeout(function() { URL.revokeObjectURL(a.href); }, 1000);
-                _setBackupStatusBadge('marantz_backup_badge', '\u2713 [% "PLUGIN_MARANTZDENONAVRMANAGER_BACKUP_DOWNLOADED" | string %]', false);
+                _setBackupStatusBadge('marantz_backup_badge', '\u2713 ' + _t('backup-downloaded', 'Backup downloaded'), false);
             })
             .catch(function() {
-                _setBackupStatusBadge('marantz_backup_badge', '\u2715 [% "PLUGIN_MARANTZDENONAVRMANAGER_BACKUP_ERROR" | string %]', true);
+                _setBackupStatusBadge('marantz_backup_badge', '\u2715 ' + _t('backup-error', 'Backup error'), true);
             })
             .finally(function() {
                 if (btn) {
@@ -2206,10 +2459,10 @@ body.marantz-settings-dark-page {
         ensureText
             .then(function(txt) { return doCopy(txt); })
             .then(function() {
-                _setBackupStatusBadge('marantz_backup_badge', '\u2713 [% "PLUGIN_MARANTZDENONAVRMANAGER_BACKUP_COPIED" | string %]', false);
+                _setBackupStatusBadge('marantz_backup_badge', '\u2713 ' + _t('backup-copied', 'Copied'), false);
             })
             .catch(function() {
-                _setBackupStatusBadge('marantz_backup_badge', '\u2715 [% "PLUGIN_MARANTZDENONAVRMANAGER_BACKUP_ERROR" | string %]', true);
+                _setBackupStatusBadge('marantz_backup_badge', '\u2715 ' + _t('backup-error', 'Backup error'), true);
             });
     }
 
@@ -2293,6 +2546,7 @@ body.marantz-settings-dark-page {
             if (plEl) togglePlaylistType(p, plEl.value);
             updatePowerVolumeDb(p);
             updateQuickSelectHint(p);
+            renderExtraSourcesForZone(p, null, true);
         }
     }
 
@@ -2300,7 +2554,7 @@ body.marantz-settings-dark-page {
         var ta = document.getElementById('marantz_restore_input');
         var raw = ta ? ta.value.replace(/^\s+|\s+$/g, '') : '';
         if (!raw) {
-            _setBackupStatusBadge('marantz_restore_badge', '\u2715 [% "PLUGIN_MARANTZDENONAVRMANAGER_RESTORE_EMPTY" | string %]', true);
+            _setBackupStatusBadge('marantz_restore_badge', '\u2715 ' + _t('restore-empty', 'Empty'), true);
             return;
         }
 
@@ -2308,11 +2562,11 @@ body.marantz-settings-dark-page {
         try {
             parsed = JSON.parse(raw);
         } catch(e) {
-            _setBackupStatusBadge('marantz_restore_badge', '\u2715 [% "PLUGIN_MARANTZDENONAVRMANAGER_RESTORE_INVALID_JSON" | string %]', true);
+            _setBackupStatusBadge('marantz_restore_badge', '\u2715 ' + _t('restore-invalid-json', 'Invalid JSON'), true);
             return;
         }
         if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
-            _setBackupStatusBadge('marantz_restore_badge', '\u2715 [% "PLUGIN_MARANTZDENONAVRMANAGER_RESTORE_INVALID_JSON" | string %]', true);
+            _setBackupStatusBadge('marantz_restore_badge', '\u2715 ' + _t('restore-invalid-json', 'Invalid JSON'), true);
             return;
         }
 
@@ -2326,27 +2580,27 @@ body.marantz-settings-dark-page {
             bodyParams.set('csrfToken', csrfEl.value);
         }
 
-        fetch(getMarantzWebroot() + 'plugins/MarantzDenonAVRManager/restore.json', {
+        fetch(getMarantzWebroot() + 'plugins/MarantzDenonAVRManager/restore.json', getMarantzFetchOpts({
             method: 'POST',
             headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8' },
             body: bodyParams.toString()
-        })
+        }))
         .then(function(res) {
             if (!res.ok) throw new Error('HTTP ' + res.status);
             return res.json();
         })
         .then(function(data) {
             if (!data || !data.success) {
-                throw new Error((data && data.error) || '[% "PLUGIN_MARANTZDENONAVRMANAGER_RESTORE_ERROR" | string %]');
+                throw new Error((data && data.error) || _t('restore-error', 'Restore error'));
             }
             if (data.prefs) {
                 _applyRestoredPrefsToDom(data.prefs);
             }
             loadBackupPreview(false).catch(function() {});
-            _setBackupStatusBadge('marantz_restore_badge', '\u2713 [% "PLUGIN_MARANTZDENONAVRMANAGER_RESTORE_SUCCESS" | string %] (' + (data.restored_count || 0) + ')', false);
+            _setBackupStatusBadge('marantz_restore_badge', '\u2713 ' + _t('restore-success', 'Restore success') + ' (' + (data.restored_count || 0) + ')', false);
         })
         .catch(function(err) {
-            _setBackupStatusBadge('marantz_restore_badge', '\u2715 ' + (err && err.message ? err.message : '[% "PLUGIN_MARANTZDENONAVRMANAGER_RESTORE_ERROR" | string %]'), true);
+            _setBackupStatusBadge('marantz_restore_badge', '\u2715 ' + (err && err.message ? err.message : _t('restore-error', 'Restore error')), true);
         })
         .finally(function() {
             if (btn) {
@@ -2364,6 +2618,863 @@ body.marantz-settings-dark-page {
             if (document.body) themeObserver.observe(document.body, { attributes: true, attributeFilter: ['class'] });
         }
     } catch(e) {}
+
+    var _extraSourcesCache = {};
+    var _activeZonePlayerTab = {};
+    var _EXTRA_BOOL_KEYS = [
+        'power_on', 'set_sound_mode_on_power', 'set_room_preset_on_power',
+        'play_playlist_on_power', 'play_only_if_empty', 'pause_on_off_or_source',
+        'resume_on_source', 'power_off_on_standby', 'power_off_on_idle',
+        'set_volume_on_power'
+    ];
+
+    function _zoneFieldEl(prefix, base) {
+        var id;
+        if (base === 'mac_select') id = 'mac_' + prefix + '_select';
+        else if (base === 'mac_input') id = 'mac_' + prefix + '_input';
+        else if (base === 'set_sound_mode_on_power' || base === 'sound_mode' ||
+                 base === 'set_room_preset_on_power' || base === 'room_preset' ||
+                 base === 'playlist_type' || base === 'playlist' ||
+                 base === 'dynamic_playlist' || base === 'max_volume') {
+            id = base + '_' + prefix;
+        } else {
+            id = (prefix && prefix.indexOf('r2_') === 0)
+                ? ('r2_' + base + '_' + prefix.slice(3))
+                : (base + '_' + prefix);
+        }
+        return document.getElementById(id);
+    }
+
+    function _extraHiddenEl(prefix) {
+        return _zoneFieldEl(prefix, 'extra_sources');
+    }
+
+    function _zoneSourceEl(prefix) {
+        return _zoneFieldEl(prefix, 'source');
+    }
+
+    function _zoneQuickSelectEl(prefix) {
+        return _zoneFieldEl(prefix, 'quick_select');
+    }
+
+    function _parseExtraSourcesFromHidden(prefix) {
+        var hidden = _extraHiddenEl(prefix);
+        if (!hidden || !hidden.value) return [];
+        try {
+            var parsed = JSON.parse(hidden.value);
+            return Array.isArray(parsed) ? parsed : [];
+        } catch(e) {
+            return [];
+        }
+    }
+
+    function _getExtraSourcesList(prefix) {
+        if (!Object.prototype.hasOwnProperty.call(_extraSourcesCache, prefix)) {
+            _extraSourcesCache[prefix] = _parseExtraSourcesFromHidden(prefix);
+        }
+        return _extraSourcesCache[prefix];
+    }
+
+    function _buildCleanExtraPayload(item, isMain) {
+        var it = item || {};
+        var mac = String(it.mac || '').replace(/^\s+|\s+$/g, '');
+        var out = {
+            mac: mac,
+            source: String(it.source || ''),
+            quick_select: String(it.quick_select || ''),
+            sound_mode: isMain ? String(it.sound_mode || '') : ''
+        };
+        if (isMain && it.room_preset !== undefined && String(it.room_preset) !== '') {
+            out.room_preset = String(it.room_preset);
+        }
+        for (var b = 0; b < _EXTRA_BOOL_KEYS.length; b++) {
+            var bk = _EXTRA_BOOL_KEYS[b];
+            if (!isMain && (bk === 'set_sound_mode_on_power' || bk === 'set_room_preset_on_power')) continue;
+            if (it[bk] !== undefined && it[bk] !== null && String(it[bk]) !== '') {
+                out[bk] = (it[bk] === true || it[bk] === 1 || String(it[bk]) === '1') ? '1' : '0';
+            }
+        }
+        var numKeys = ['startup_delay', 'idle_timeout', 'power_volume', 'max_volume'];
+        for (var n = 0; n < numKeys.length; n++) {
+            var nk = numKeys[n];
+            if (it[nk] !== undefined && it[nk] !== null && String(it[nk]).replace(/^\s+|\s+$/g, '') !== '') {
+                out[nk] = String(it[nk]).replace(/^\s+|\s+$/g, '');
+            }
+        }
+        if (it.playlist_type !== undefined && String(it.playlist_type) !== '') {
+            out.playlist_type = (String(it.playlist_type).toLowerCase() === 'dynamic') ? 'dynamic' : 'standard';
+        }
+        if (it.shuffle !== undefined && it.shuffle !== null && String(it.shuffle) !== '') {
+            out.shuffle = (String(it.shuffle) === '1' || it.shuffle === 1 || it.shuffle === true) ? '1' : '0';
+        }
+        if (it.playlist !== undefined && String(it.playlist) !== '') {
+            out.playlist = String(it.playlist);
+        }
+        if (it.dynamic_playlist !== undefined && String(it.dynamic_playlist) !== '') {
+            out.dynamic_playlist = String(it.dynamic_playlist);
+        }
+        return out;
+    }
+
+    function _writeExtraSources(prefix, items) {
+        var isMain = (prefix === 'z1' || prefix === 'r2_z1');
+        var nextList = [];
+        for (var i = 0; i < (items || []).length; i++) {
+            nextList.push(_buildCleanExtraPayload(items[i], isMain));
+        }
+        _extraSourcesCache[prefix] = nextList;
+        var hidden = _extraHiddenEl(prefix);
+        if (!hidden) return;
+        var nonEmpty = nextList.filter(function(c) { return c.mac !== ''; });
+        hidden.value = nonEmpty.length ? JSON.stringify(nonEmpty) : '';
+    }
+
+    function _readPrimaryVal(prefix, key, fallback) {
+        var el = _zoneFieldEl(prefix, key);
+        if (!el) return fallback;
+        if (el.type === 'checkbox') return el.checked ? '1' : '0';
+        return (el.value !== undefined && el.value !== null && el.value !== '') ? String(el.value) : fallback;
+    }
+
+    function _effectiveExtraProp(prefix, item, key, fallback) {
+        if (item && item[key] !== undefined && item[key] !== null && String(item[key]) !== '') {
+            return String(item[key]);
+        }
+        return _readPrimaryVal(prefix, key, fallback);
+    }
+
+    function _makeExtraDefaultFromPrimary(prefix) {
+        var isMain = (prefix === 'z1' || prefix === 'r2_z1');
+        var item = {
+            mac: '',
+            source: '',
+            quick_select: '',
+            sound_mode: '',
+            power_on: _readPrimaryVal(prefix, 'power_on', '1'),
+            startup_delay: _readPrimaryVal(prefix, 'startup_delay', '1.2'),
+            play_playlist_on_power: _readPrimaryVal(prefix, 'play_playlist_on_power', '0'),
+            playlist_type: _readPrimaryVal(prefix, 'playlist_type', 'standard'),
+            playlist: '',
+            dynamic_playlist: '',
+            shuffle: _readPrimaryVal(prefix, 'shuffle', '0'),
+            play_only_if_empty: _readPrimaryVal(prefix, 'play_only_if_empty', '0'),
+            pause_on_off_or_source: _readPrimaryVal(prefix, 'pause_on_off_or_source', '1'),
+            resume_on_source: _readPrimaryVal(prefix, 'resume_on_source', '0'),
+            power_off_on_standby: _readPrimaryVal(prefix, 'power_off_on_standby', '0'),
+            power_off_on_idle: _readPrimaryVal(prefix, 'power_off_on_idle', '1'),
+            idle_timeout: _readPrimaryVal(prefix, 'idle_timeout', '10'),
+            set_volume_on_power: _readPrimaryVal(prefix, 'set_volume_on_power', '0'),
+            power_volume: _readPrimaryVal(prefix, 'power_volume', isMain ? '40' : '30'),
+            max_volume: _readPrimaryVal(prefix, 'max_volume', '98')
+        };
+        if (isMain) {
+            item.set_sound_mode_on_power = _readPrimaryVal(prefix, 'set_sound_mode_on_power', '0');
+            item.set_room_preset_on_power = _readPrimaryVal(prefix, 'set_room_preset_on_power', '0');
+            item.room_preset = '';
+        }
+        return item;
+    }
+
+    function _isOptionInSelect(selectEl, val) {
+        if (!selectEl || val === undefined || val === null || val === '') return false;
+        var needle = String(val).replace(/^\s+|\s+$/g, '').toLowerCase();
+        if (!needle) return false;
+        for (var i = 0; i < selectEl.options.length; i++) {
+            var o = selectEl.options[i];
+            if (!o || !o.value || o.value === '__MANUAL__' || o.value === '__CUSTOM__') continue;
+            if (String(o.value).replace(/^\s+|\s+$/g, '').toLowerCase() === needle) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    function _cloneSelectOptions(templateEl, targetEl, firstLabel, curVal, includeCustomOption) {
+        if (!targetEl) return;
+        targetEl.options.length = 0;
+        if (firstLabel !== null && firstLabel !== undefined) {
+            var defOpt = document.createElement('option');
+            defOpt.value = '';
+            defOpt.text = firstLabel;
+            targetEl.appendChild(defOpt);
+        }
+        var matched = false;
+        if (templateEl) {
+            for (var i = 0; i < templateEl.options.length; i++) {
+                var o = templateEl.options[i];
+                if (!o.value || o.value === '__MANUAL__' || o.value === '__CUSTOM__') continue;
+                var isCur = curVal && o.value.toLowerCase() === String(curVal).toLowerCase();
+                if ((o.hidden || o.disabled) && !isCur) continue;
+                var opt = document.createElement('option');
+                opt.value = o.value;
+                opt.text = o.text;
+                if (curVal && o.value.toLowerCase() === String(curVal).toLowerCase()) {
+                    opt.selected = true;
+                    matched = true;
+                }
+                targetEl.appendChild(opt);
+            }
+        }
+        if (curVal && !matched && !includeCustomOption) {
+            var extraOpt = document.createElement('option');
+            extraOpt.value = curVal;
+            extraOpt.text = curVal;
+            extraOpt.selected = true;
+            targetEl.appendChild(extraOpt);
+        }
+        if (includeCustomOption) {
+            var custOpt = document.createElement('option');
+            custOpt.value = '__CUSTOM__';
+            custOpt.text = includeCustomOption;
+            targetEl.appendChild(custOpt);
+        }
+    }
+
+    function _lookupPlayerNameByMac(prefix, macVal) {
+        var clean = String(macVal || '').replace(/^\s+|\s+$/g, '');
+        if (!clean) return '';
+        var macTpl = _zoneFieldEl(prefix, 'mac_select');
+        if (macTpl) {
+            for (var i = 0; i < macTpl.options.length; i++) {
+                var o = macTpl.options[i];
+                if (o.value && o.value !== '__MANUAL__' && o.value.toLowerCase() === clean.toLowerCase()) {
+                    return o.text;
+                }
+            }
+        }
+        return clean;
+    }
+
+    function _getPrimaryPlayerTabLabel(prefix) {
+        var macSel = _zoneFieldEl(prefix, 'mac_select');
+        var macInp = _zoneFieldEl(prefix, 'mac_input');
+        var base = _t('primary-player-tab', 'Primary player');
+        if (!macSel) return base;
+        if (macSel.value === '__MANUAL__') {
+            var mv = macInp ? String(macInp.value || '').replace(/^\s+|\s+$/g, '') : '';
+            return mv ? (base + ': ' + mv) : base;
+        }
+        if (macSel.value) {
+            var opt = macSel.options[macSel.selectedIndex];
+            if (opt && opt.text) return opt.text;
+        }
+        return base;
+    }
+
+    window.renderZonePlayerTabs = function(prefix) {
+        var tabBar = document.getElementById('player_tabs_' + prefix);
+        if (!tabBar) return;
+        var items = _getExtraSourcesList(prefix);
+        var activeTab = parseInt(_activeZonePlayerTab[prefix], 10);
+        if (isNaN(activeTab) || activeTab < 0 || activeTab > items.length) {
+            activeTab = 0;
+            _activeZonePlayerTab[prefix] = 0;
+        }
+
+        tabBar.innerHTML = '';
+
+        var pBtn = document.createElement('button');
+        pBtn.type = 'button';
+        pBtn.className = 'marantz-player-tab' + (activeTab === 0 ? ' active' : '');
+        pBtn.id = 'player_tab_' + prefix + '_0';
+        pBtn.setAttribute('role', 'tab');
+        pBtn.setAttribute('aria-selected', activeTab === 0 ? 'true' : 'false');
+        var pBadge = document.createElement('span');
+        pBadge.className = 'marantz-player-tab-badge';
+        pBadge.textContent = '1';
+        pBtn.appendChild(pBadge);
+        var pLbl = document.createElement('span');
+        pLbl.className = 'marantz-player-tab-label';
+        pLbl.textContent = _getPrimaryPlayerTabLabel(prefix);
+        pBtn.appendChild(pLbl);
+        pBtn.onclick = function() { window.selectZonePlayerTab(prefix, 0); };
+        tabBar.appendChild(pBtn);
+
+        for (var i = 0; i < items.length; i++) {
+            (function(idx, item) {
+                var tBtn = document.createElement('button');
+                tBtn.type = 'button';
+                tBtn.className = 'marantz-player-tab' + (activeTab === idx + 1 ? ' active' : '');
+                tBtn.id = 'player_tab_' + prefix + '_' + (idx + 1);
+                tBtn.setAttribute('role', 'tab');
+                tBtn.setAttribute('aria-selected', activeTab === idx + 1 ? 'true' : 'false');
+                var b = document.createElement('span');
+                b.className = 'marantz-player-tab-badge';
+                b.textContent = String(idx + 2);
+                tBtn.appendChild(b);
+                var lbl = _lookupPlayerNameByMac(prefix, item.mac) || (_t('player-tab-num', 'Player') + ' ' + (idx + 2));
+                var tLbl = document.createElement('span');
+                tLbl.className = 'marantz-player-tab-label';
+                tLbl.textContent = lbl;
+                tBtn.appendChild(tLbl);
+                tBtn.onclick = function() { window.selectZonePlayerTab(prefix, idx + 1); };
+                tabBar.appendChild(tBtn);
+            })(i, items[i]);
+        }
+
+        var addBtn = document.createElement('button');
+        addBtn.type = 'button';
+        addBtn.className = 'marantz-player-tab marantz-player-tab-add';
+        addBtn.id = 'player_tab_add_' + prefix;
+        addBtn.textContent = '+ ' + _t('add-extra-player', 'Add player / source');
+        addBtn.onclick = function() { window.addMarantzExtraSource(prefix); };
+        tabBar.appendChild(addBtn);
+    };
+
+    function _makeExtraRow(labelText, controlEl, isSub) {
+        var row = document.createElement('div');
+        row.className = 'marantz-row';
+        var lbl = document.createElement('label');
+        lbl.className = 'marantz-label' + (isSub ? ' sub' : '');
+        lbl.textContent = labelText;
+        var info = document.createElement('div');
+        info.className = 'marantz-info-col';
+        var ctrl = document.createElement('div');
+        ctrl.className = 'marantz-control';
+        if (controlEl) ctrl.appendChild(controlEl);
+        row.appendChild(lbl);
+        row.appendChild(info);
+        row.appendChild(ctrl);
+        return { row: row, label: lbl, control: ctrl };
+    }
+
+    function _makeExtraSubgroup(legendText) {
+        var fs = document.createElement('fieldset');
+        fs.className = 'marantz-subgroup';
+        var lg = document.createElement('legend');
+        lg.textContent = legendText;
+        fs.appendChild(lg);
+        return fs;
+    }
+
+    function _formatDbBadgeText(valStr) {
+        var num = parseInt(valStr, 10);
+        if (isNaN(num)) return '';
+        var db = num - 80;
+        var dbStr = (db > 0 ? '+' : '') + db.toFixed(1) + ' dB';
+        return '(' + dbStr + ')';
+    }
+
+    window.renderExtraPlayerPanel = function(prefix) {
+        var primaryPanel = document.getElementById('zone_primary_panel_' + prefix);
+        var extraPanel = document.getElementById('zone_extra_panel_' + prefix);
+        if (!primaryPanel || !extraPanel) return;
+
+        var items = _getExtraSourcesList(prefix);
+        var activeTab = parseInt(_activeZonePlayerTab[prefix], 10);
+        if (isNaN(activeTab) || activeTab <= 0 || activeTab > items.length) {
+            primaryPanel.style.display = 'block';
+            extraPanel.style.display = 'none';
+            extraPanel.innerHTML = '';
+            return;
+        }
+
+        primaryPanel.style.display = 'none';
+        extraPanel.style.display = 'block';
+        extraPanel.innerHTML = '';
+
+        var idx = activeTab - 1;
+        var item = items[idx] || {};
+        var isMain = (prefix === 'z1' || prefix === 'r2_z1');
+
+        function commitField(key, val) {
+            var list = _getExtraSourcesList(prefix);
+            if (!list[idx]) return;
+            list[idx][key] = val;
+            _writeExtraSources(prefix, list);
+            if (key === 'mac') {
+                window.renderZonePlayerTabs(prefix);
+            }
+        }
+
+        var banner = document.createElement('div');
+        banner.className = 'marantz-player-banner';
+        var bText = document.createElement('div');
+        bText.textContent = _t('extra-player-hint', 'Extra player settings for this zone.');
+        var rmBtn = document.createElement('button');
+        rmBtn.type = 'button';
+        rmBtn.className = 'stdbtn';
+        rmBtn.textContent = _t('remove-player', 'Remove this player');
+        rmBtn.onclick = function() {
+            var cur = _getExtraSourcesList(prefix);
+            cur.splice(idx, 1);
+            _writeExtraSources(prefix, cur);
+            _activeZonePlayerTab[prefix] = Math.min(idx, cur.length);
+            window.renderZonePlayerTabs(prefix);
+            window.renderExtraPlayerPanel(prefix);
+        };
+        banner.appendChild(bText);
+        banner.appendChild(rmBtn);
+        extraPanel.appendChild(banner);
+
+        var macWrap = document.createElement('div');
+        macWrap.style.display = 'flex';
+        macWrap.style.flexWrap = 'wrap';
+        macWrap.style.alignItems = 'center';
+        macWrap.style.gap = '6px';
+
+        var macSel = document.createElement('select');
+        macSel.className = 'stdedit';
+        macSel.style.minWidth = '250px';
+        _cloneSelectOptions(_zoneFieldEl(prefix, 'mac_select'), macSel, '-- ' + _t('none', 'None') + ' --', item.mac || '', _t('enter-manually', 'Enter manually...'));
+
+        var macInpWrap = document.createElement('span');
+        macInpWrap.className = 'marantz-inline-wrap';
+        var macInp = document.createElement('input');
+        macInp.type = 'text';
+        macInp.className = 'stdedit';
+        macInp.placeholder = '00:04:20:xx:xx:xx';
+        macInp.style.width = '180px';
+        macInp.value = item.mac || '';
+        var macCancel = document.createElement('input');
+        macCancel.type = 'button';
+        macCancel.className = 'stdbtn';
+        macCancel.value = _t('choose-from-list', 'Choose from list');
+        macInpWrap.appendChild(macInp);
+        macInpWrap.appendChild(macCancel);
+
+        var isManualMac = (item.mac && !_zoneFieldEl(prefix, 'mac_select')
+            ? true
+            : (item.mac && !_isOptionInSelect(_zoneFieldEl(prefix, 'mac_select'), item.mac)));
+
+        if (isManualMac) {
+            macSel.style.display = 'none';
+            macInpWrap.style.display = 'inline-flex';
+        } else {
+            macSel.style.display = 'inline-block';
+            macInpWrap.style.display = 'none';
+        }
+
+        macSel.onchange = function() {
+            if (this.value === '__CUSTOM__') {
+                macSel.style.display = 'none';
+                macInpWrap.style.display = 'inline-flex';
+                macInp.focus();
+            } else {
+                commitField('mac', this.value);
+            }
+        };
+        macInp.oninput = function() {
+            commitField('mac', this.value);
+        };
+        macCancel.onclick = function() {
+            macInpWrap.style.display = 'none';
+            macSel.style.display = 'inline-block';
+            macSel.value = '';
+            commitField('mac', '');
+        };
+
+        macWrap.appendChild(macSel);
+        macWrap.appendChild(macInpWrap);
+        extraPanel.appendChild(_makeExtraRow(_t('player-tab-num', 'Player') + ' ' + (idx + 2) + ' (MAC)', macWrap, false).row);
+
+        var sgPower = _makeExtraSubgroup(_getPrimaryLegendText('zone_primary_panel_' + prefix, 0, 'Power & Input'));
+        var pwrChk = document.createElement('input');
+        pwrChk.type = 'checkbox';
+        pwrChk.checked = (_effectiveExtraProp(prefix, item, 'power_on', '1') === '1');
+        pwrChk.onchange = function() { commitField('power_on', this.checked ? '1' : '0'); };
+        sgPower.appendChild(_makeExtraRow(_getPrimaryLabelText(prefix, 'power_on', 'Power on with player'), pwrChk, false).row);
+
+        var srcSel = document.createElement('select');
+        srcSel.className = 'stdedit';
+        srcSel.style.minWidth = '220px';
+        _cloneSelectOptions(_zoneSourceEl(prefix), srcSel, '-- ' + _t('same-as-zone-source', 'Same as zone input') + ' --', item.source || '');
+        srcSel.onchange = function() { commitField('source', this.value); };
+        sgPower.appendChild(_makeExtraRow(_getPrimaryLabelText(prefix, 'source', 'Input source'), srcSel, false).row);
+
+        var qsWrap = document.createElement('div');
+        var qsSel = document.createElement('select');
+        qsSel.className = 'stdedit';
+        qsSel.style.minWidth = '220px';
+        _cloneSelectOptions(_zoneQuickSelectEl(prefix), qsSel, '-- ' + _t('zone-default', 'Zone default') + ' --', item.quick_select || '');
+        var qsHint = document.createElement('div');
+        qsHint.className = 'marantz-quick-hint';
+        qsHint.style.display = qsSel.value ? 'block' : 'none';
+        qsHint.textContent = (prefix === 'z1' || prefix === 'r2_z1')
+            ? _t('qs-hint-z1', 'Quick Select overrides input, sound mode and volume.')
+            : _t('qs-hint-z2', 'Quick Select overrides input and volume.');
+        qsSel.onchange = function() {
+            qsHint.style.display = this.value ? 'block' : 'none';
+            commitField('quick_select', this.value);
+        };
+        qsWrap.appendChild(qsSel);
+        qsWrap.appendChild(qsHint);
+        sgPower.appendChild(_makeExtraRow(_getPrimaryLabelText(prefix, 'quick_select', 'Quick Select'), qsWrap, false).row);
+
+        var delayWrap = document.createElement('div');
+        delayWrap.style.display = 'inline-flex';
+        delayWrap.style.alignItems = 'center';
+        delayWrap.style.gap = '6px';
+        var delayInp = document.createElement('input');
+        delayInp.type = 'number';
+        delayInp.step = '0.1';
+        delayInp.min = '0';
+        delayInp.max = '30';
+        delayInp.className = 'stdedit';
+        delayInp.style.width = '70px';
+        delayInp.value = _effectiveExtraProp(prefix, item, 'startup_delay', '1.2');
+        delayInp.onchange = function() { commitField('startup_delay', this.value); };
+        var delayUnit = document.createElement('span');
+        delayUnit.className = 'marantz-unit';
+        delayUnit.textContent = _t('seconds-unit', 'sec.');
+        delayWrap.appendChild(delayInp);
+        delayWrap.appendChild(delayUnit);
+        sgPower.appendChild(_makeExtraRow(_getPrimaryLabelText(prefix, 'startup_delay', 'Startup delay (sec.)'), delayWrap, false).row);
+        extraPanel.appendChild(sgPower);
+
+        if (isMain) {
+            var sgSm = _makeExtraSubgroup(_getPrimaryLegendText('zone_primary_panel_' + prefix, 1, 'Sound Mode'));
+            var setSmChk = document.createElement('input');
+            setSmChk.type = 'checkbox';
+            setSmChk.checked = (_effectiveExtraProp(prefix, item, 'set_sound_mode_on_power', '0') === '1');
+            setSmChk.onchange = function() { commitField('set_sound_mode_on_power', this.checked ? '1' : '0'); };
+            sgSm.appendChild(_makeExtraRow(_getPrimaryLabelText(prefix, 'set_sound_mode_on_power', 'Force sound mode'), setSmChk, false).row);
+
+            var smSel = document.createElement('select');
+            smSel.className = 'stdedit';
+            smSel.style.minWidth = '220px';
+            _cloneSelectOptions(_zoneFieldEl(prefix, 'sound_mode'), smSel, '-- ' + _t('zone-default', 'Zone default') + ' --', item.sound_mode || '');
+            smSel.onchange = function() { commitField('sound_mode', this.value); };
+            sgSm.appendChild(_makeExtraRow(_getPrimaryLabelText(prefix, 'sound_mode', 'Sound mode'), smSel, false).row);
+            extraPanel.appendChild(sgSm);
+
+            var sgRp = _makeExtraSubgroup(_getPrimaryLegendText('zone_primary_panel_' + prefix, 2, 'Room Preset'));
+            var setRpChk = document.createElement('input');
+            setRpChk.type = 'checkbox';
+            setRpChk.checked = (_effectiveExtraProp(prefix, item, 'set_room_preset_on_power', '0') === '1');
+            setRpChk.onchange = function() { commitField('set_room_preset_on_power', this.checked ? '1' : '0'); };
+            sgRp.appendChild(_makeExtraRow(_getPrimaryLabelText(prefix, 'set_room_preset_on_power', 'Force room preset'), setRpChk, false).row);
+
+            var rpCtrl = document.createElement('div');
+            var rpSel = document.createElement('select');
+            rpSel.className = 'stdedit';
+            rpSel.style.minWidth = '220px';
+            _cloneSelectOptions(_zoneFieldEl(prefix, 'room_preset'), rpSel, '-- ' + _t('zone-default', 'Zone default') + ' --', item.room_preset || '', _t('enter-room-preset-manually', 'Enter manually...'));
+
+            var rpInpWrap = document.createElement('span');
+            rpInpWrap.className = 'marantz-inline-wrap';
+            rpInpWrap.style.display = 'none';
+            var rpInp = document.createElement('input');
+            rpInp.type = 'text';
+            rpInp.className = 'stdedit';
+            rpInp.placeholder = _t('room-preset-placeholder', 'e.g. Preset 1');
+            rpInp.style.width = '180px';
+            rpInp.value = item.room_preset || '';
+            var rpCancel = document.createElement('input');
+            rpCancel.type = 'button';
+            rpCancel.className = 'stdbtn';
+            rpCancel.value = _t('choose-from-list', 'Choose from list');
+            rpInpWrap.appendChild(rpInp);
+            rpInpWrap.appendChild(rpCancel);
+
+            var isManualRp = (item.room_preset && !_zoneFieldEl(prefix, 'room_preset')
+                ? true
+                : (item.room_preset && !_isOptionInSelect(_zoneFieldEl(prefix, 'room_preset'), item.room_preset)));
+
+            if (isManualRp) {
+                rpSel.style.display = 'none';
+                rpInpWrap.style.display = 'inline-flex';
+            }
+
+            rpSel.onchange = function() {
+                if (this.value === '__CUSTOM__') {
+                    rpSel.style.display = 'none';
+                    rpInpWrap.style.display = 'inline-flex';
+                    rpInp.focus();
+                } else {
+                    commitField('room_preset', this.value);
+                }
+            };
+            rpInp.oninput = function() {
+                commitField('room_preset', this.value);
+            };
+            rpCancel.onclick = function() {
+                rpInpWrap.style.display = 'none';
+                rpSel.style.display = 'inline-block';
+                rpSel.value = '';
+                commitField('room_preset', '');
+            };
+
+            rpCtrl.appendChild(rpSel);
+            rpCtrl.appendChild(rpInpWrap);
+            sgRp.appendChild(_makeExtraRow(_getPrimaryLabelText(prefix, 'room_preset', 'Room preset'), rpCtrl, false).row);
+            extraPanel.appendChild(sgRp);
+        }
+
+        var sgPl = _makeExtraSubgroup(_getPrimaryLegendText('zone_primary_panel_' + prefix, isMain ? 3 : 1, 'Playlist Startup'));
+        var plPwrChk = document.createElement('input');
+        plPwrChk.type = 'checkbox';
+        plPwrChk.checked = (_effectiveExtraProp(prefix, item, 'play_playlist_on_power', '0') === '1');
+        plPwrChk.onchange = function() { commitField('play_playlist_on_power', this.checked ? '1' : '0'); };
+        sgPl.appendChild(_makeExtraRow(_getPrimaryLabelText(prefix, 'play_playlist_on_power', 'Start playlist on power'), plPwrChk, false).row);
+
+        var curPlType = _effectiveExtraProp(prefix, item, 'playlist_type', 'standard');
+        var plTypeSel = document.createElement('select');
+        plTypeSel.className = 'stdedit';
+        var optStd = document.createElement('option');
+        optStd.value = 'standard';
+        optStd.text = _t('playlist-type-standard', 'Standard playlist');
+        var optDyn = document.createElement('option');
+        optDyn.value = 'dynamic';
+        optDyn.text = _t('playlist-type-dynamic', 'Dynamic playlist');
+        if (curPlType === 'dynamic') optDyn.selected = true; else optStd.selected = true;
+        plTypeSel.appendChild(optStd);
+        plTypeSel.appendChild(optDyn);
+        sgPl.appendChild(_makeExtraRow(_getPrimaryLabelText(prefix, 'playlist_type', 'Playlist type'), plTypeSel, false).row);
+
+        var stdPlSel = document.createElement('select');
+        stdPlSel.className = 'stdedit';
+        stdPlSel.style.minWidth = '220px';
+        _cloneSelectOptions(_zoneFieldEl(prefix, 'playlist'), stdPlSel, '-- ' + _t('none', 'None') + ' --', item.playlist || '');
+        stdPlSel.onchange = function() { commitField('playlist', this.value); };
+        var stdPlRowObj = _makeExtraRow(_getPrimaryLabelText(prefix, 'playlist', 'Select playlist'), stdPlSel, false);
+        sgPl.appendChild(stdPlRowObj.row);
+
+        var dplCtrl = document.createElement('div');
+        var dplSel = document.createElement('select');
+        dplSel.className = 'stdedit';
+        dplSel.style.minWidth = '220px';
+        _cloneSelectOptions(_zoneFieldEl(prefix, 'dynamic_playlist'), dplSel, '-- ' + _t('none', 'None') + ' --', item.dynamic_playlist || '', _t('enter-dynamic-manually', 'Enter manually...'));
+
+        var dplInpWrap = document.createElement('span');
+        dplInpWrap.className = 'marantz-inline-wrap';
+        dplInpWrap.style.display = 'none';
+        var dplInp = document.createElement('input');
+        dplInp.type = 'text';
+        dplInp.className = 'stdedit';
+        dplInp.placeholder = _t('dynamic-pl-placeholder', 'e.g. SQLPlayList...');
+        dplInp.style.width = '180px';
+        dplInp.value = item.dynamic_playlist || '';
+        var dplCancel = document.createElement('input');
+        dplCancel.type = 'button';
+        dplCancel.className = 'stdbtn';
+        dplCancel.value = _t('choose-from-list', 'Choose from list');
+        dplInpWrap.appendChild(dplInp);
+        dplInpWrap.appendChild(dplCancel);
+
+        var isManualDpl = (item.dynamic_playlist && !_zoneFieldEl(prefix, 'dynamic_playlist')
+            ? true
+            : (item.dynamic_playlist && !_isOptionInSelect(_zoneFieldEl(prefix, 'dynamic_playlist'), item.dynamic_playlist)));
+
+        if (isManualDpl) {
+            dplSel.style.display = 'none';
+            dplInpWrap.style.display = 'inline-flex';
+        }
+
+        dplSel.onchange = function() {
+            if (this.value === '__CUSTOM__') {
+                dplSel.style.display = 'none';
+                dplInpWrap.style.display = 'inline-flex';
+                dplInp.focus();
+            } else {
+                commitField('dynamic_playlist', this.value);
+            }
+        };
+        dplInp.oninput = function() {
+            commitField('dynamic_playlist', this.value);
+        };
+        dplCancel.onclick = function() {
+            dplInpWrap.style.display = 'none';
+            dplSel.style.display = 'inline-block';
+            dplSel.value = '';
+            commitField('dynamic_playlist', '');
+        };
+
+        dplCtrl.appendChild(dplSel);
+        dplCtrl.appendChild(dplInpWrap);
+        var dplRowObj = _makeExtraRow(_getPrimaryLabelText(prefix, 'dynamic_playlist', 'Select dynamic playlist'), dplCtrl, false);
+        sgPl.appendChild(dplRowObj.row);
+
+        function updatePlRowVisibility(t) {
+            if (t === 'dynamic') {
+                stdPlRowObj.row.style.display = 'none';
+                dplRowObj.row.style.display = 'flex';
+            } else {
+                stdPlRowObj.row.style.display = 'flex';
+                dplRowObj.row.style.display = 'none';
+            }
+        }
+        updatePlRowVisibility(curPlType);
+        plTypeSel.onchange = function() {
+            updatePlRowVisibility(this.value);
+            commitField('playlist_type', this.value);
+        };
+
+        var shufSel = document.createElement('select');
+        shufSel.className = 'stdedit';
+        var shuf0 = document.createElement('option');
+        shuf0.value = '0';
+        shuf0.text = _t('shuffle-off', 'Shuffle off');
+        var shuf1 = document.createElement('option');
+        shuf1.value = '1';
+        shuf1.text = _t('shuffle-songs', 'Shuffle songs');
+        if (_effectiveExtraProp(prefix, item, 'shuffle', '0') === '1') shuf1.selected = true; else shuf0.selected = true;
+        shufSel.appendChild(shuf0);
+        shufSel.appendChild(shuf1);
+        shufSel.onchange = function() { commitField('shuffle', this.value); };
+        sgPl.appendChild(_makeExtraRow(_getPrimaryLabelText(prefix, 'shuffle', 'Shuffle mode'), shufSel, false).row);
+
+        var emptyChk = document.createElement('input');
+        emptyChk.type = 'checkbox';
+        emptyChk.checked = (_effectiveExtraProp(prefix, item, 'play_only_if_empty', '0') === '1');
+        emptyChk.onchange = function() { commitField('play_only_if_empty', this.checked ? '1' : '0'); };
+        sgPl.appendChild(_makeExtraRow(_getPrimaryLabelText(prefix, 'play_only_if_empty', 'Only play if empty'), emptyChk, false).row);
+        extraPanel.appendChild(sgPl);
+
+        var sgMedia = _makeExtraSubgroup(_getPrimaryLegendText('zone_primary_panel_' + prefix, isMain ? 4 : 2, 'Media Behavior'));
+        var pauseChk = document.createElement('input');
+        pauseChk.type = 'checkbox';
+        pauseChk.checked = (_effectiveExtraProp(prefix, item, 'pause_on_off_or_source', '1') === '1');
+        pauseChk.onchange = function() { commitField('pause_on_off_or_source', this.checked ? '1' : '0'); };
+        sgMedia.appendChild(_makeExtraRow(_getPrimaryLabelText(prefix, 'pause_on_off_or_source', 'Pause on off or source change'), pauseChk, false).row);
+
+        var resChk = document.createElement('input');
+        resChk.type = 'checkbox';
+        resChk.checked = (_effectiveExtraProp(prefix, item, 'resume_on_source', '0') === '1');
+        resChk.onchange = function() { commitField('resume_on_source', this.checked ? '1' : '0'); };
+        sgMedia.appendChild(_makeExtraRow(_getPrimaryLabelText(prefix, 'resume_on_source', 'Resume on zone source return'), resChk, false).row);
+
+        var stbyChk = document.createElement('input');
+        stbyChk.type = 'checkbox';
+        stbyChk.checked = (_effectiveExtraProp(prefix, item, 'power_off_on_standby', '0') === '1');
+        stbyChk.onchange = function() { commitField('power_off_on_standby', this.checked ? '1' : '0'); };
+        sgMedia.appendChild(_makeExtraRow(_getPrimaryLabelText(prefix, 'power_off_on_standby', 'Power off on standby'), stbyChk, false).row);
+
+        var idleChk = document.createElement('input');
+        idleChk.type = 'checkbox';
+        idleChk.checked = (_effectiveExtraProp(prefix, item, 'power_off_on_idle', '1') === '1');
+        idleChk.onchange = function() { commitField('power_off_on_idle', this.checked ? '1' : '0'); };
+        sgMedia.appendChild(_makeExtraRow(_getPrimaryLabelText(prefix, 'power_off_on_idle', 'Power off on idle'), idleChk, false).row);
+
+        var idleInp = document.createElement('input');
+        idleInp.type = 'number';
+        idleInp.min = '1';
+        idleInp.max = '120';
+        idleInp.className = 'stdedit';
+        idleInp.style.width = '70px';
+        idleInp.value = _effectiveExtraProp(prefix, item, 'idle_timeout', '10');
+        idleInp.onchange = function() { commitField('idle_timeout', this.value); };
+        sgMedia.appendChild(_makeExtraRow(_getPrimaryLabelText(prefix, 'idle_timeout', 'Idle timeout (min.)'), idleInp, true).row);
+        extraPanel.appendChild(sgMedia);
+
+        var sgVol = _makeExtraSubgroup(_getPrimaryLegendText('zone_primary_panel_' + prefix, isMain ? 5 : 3, 'Volume Settings'));
+        var setVolChk = document.createElement('input');
+        setVolChk.type = 'checkbox';
+        setVolChk.checked = (_effectiveExtraProp(prefix, item, 'set_volume_on_power', '0') === '1');
+        setVolChk.onchange = function() { commitField('set_volume_on_power', this.checked ? '1' : '0'); };
+        sgVol.appendChild(_makeExtraRow(_getPrimaryLabelText(prefix, 'set_volume_on_power', 'Force volume on power'), setVolChk, false).row);
+
+        var pvWrap = document.createElement('div');
+        pvWrap.style.display = 'inline-flex';
+        pvWrap.style.flexWrap = 'wrap';
+        pvWrap.style.alignItems = 'center';
+        pvWrap.style.gap = '6px';
+
+        var pvInp = document.createElement('input');
+        pvInp.type = 'number';
+        pvInp.min = '0';
+        pvInp.max = '98';
+        pvInp.className = 'stdedit';
+        pvInp.style.width = '70px';
+        pvInp.value = _effectiveExtraProp(prefix, item, 'power_volume', isMain ? '40' : '30');
+
+        var pvDb = document.createElement('span');
+        pvDb.className = 'marantz-unit';
+
+        var pvWarn = document.createElement('span');
+        pvWarn.className = 'marantz-clamp-warning';
+        pvWarn.style.display = 'none';
+        pvWarn.textContent = '(' + _t('max-volume-clamp-note', 'clamped by max volume') + ')';
+
+        var maxVolSel = document.createElement('select');
+        maxVolSel.className = 'stdedit';
+        maxVolSel.style.minWidth = '140px';
+        _cloneSelectOptions(_zoneFieldEl(prefix, 'max_volume'), maxVolSel, null, _effectiveExtraProp(prefix, item, 'max_volume', '98'));
+
+        function syncExtraVolBadges() {
+            var curP = parseInt(pvInp.value, 10);
+            var curM = parseInt(maxVolSel.value, 10);
+            if (!isNaN(curP)) {
+                pvDb.textContent = _formatDbBadgeText(String(curP));
+            } else {
+                pvDb.textContent = '';
+            }
+            if (!isNaN(curP) && !isNaN(curM) && curP > curM) {
+                pvWarn.style.display = 'inline';
+            } else {
+                pvWarn.style.display = 'none';
+            }
+        }
+        syncExtraVolBadges();
+
+        pvInp.oninput = function() {
+            syncExtraVolBadges();
+            commitField('power_volume', this.value);
+        };
+        maxVolSel.onchange = function() {
+            syncExtraVolBadges();
+            commitField('max_volume', maxVolSel.value);
+        };
+
+        pvWrap.appendChild(pvInp);
+        pvWrap.appendChild(pvDb);
+        pvWrap.appendChild(pvWarn);
+        sgVol.appendChild(_makeExtraRow(_getPrimaryLabelText(prefix, 'power_volume', 'Power volume (0-98)'), pvWrap, true).row);
+        sgVol.appendChild(_makeExtraRow(_getPrimaryLabelText(prefix, 'max_volume', 'Max volume limit (0-98)'), maxVolSel, false).row);
+        extraPanel.appendChild(sgVol);
+    };
+
+    window.selectZonePlayerTab = function(prefix, tabIdx) {
+        _activeZonePlayerTab[prefix] = tabIdx;
+        window.renderZonePlayerTabs(prefix);
+        window.renderExtraPlayerPanel(prefix);
+    };
+
+    window.renderExtraSourcesForZone = function(prefix, explicitList, forceReload) {
+        if (Array.isArray(explicitList)) {
+            _writeExtraSources(prefix, explicitList);
+        } else if (forceReload || !Object.prototype.hasOwnProperty.call(_extraSourcesCache, prefix)) {
+            _extraSourcesCache[prefix] = _parseExtraSourcesFromHidden(prefix);
+        }
+        window.renderZonePlayerTabs(prefix);
+        window.renderExtraPlayerPanel(prefix);
+    };
+
+    window.refreshAllExtraPlayerPanels = function() {
+        for (var i = 0; i < MARANTZ_ZONE_PREFIXES.length; i++) {
+            var p = MARANTZ_ZONE_PREFIXES[i];
+            window.renderZonePlayerTabs(p);
+            window.renderExtraPlayerPanel(p);
+        }
+    };
+
+    window.addMarantzExtraSource = function(prefix) {
+        var cur = _getExtraSourcesList(prefix).slice();
+        cur.push(_makeExtraDefaultFromPrimary(prefix));
+        _extraSourcesCache[prefix] = cur;
+        _activeZonePlayerTab[prefix] = cur.length;
+        window.renderZonePlayerTabs(prefix);
+        window.renderExtraPlayerPanel(prefix);
+    };
+
+    function initAllExtraSources() {
+        for (var i = 0; i < MARANTZ_ZONE_PREFIXES.length; i++) {
+            var p = MARANTZ_ZONE_PREFIXES[i];
+            _activeZonePlayerTab[p] = 0;
+            window.renderExtraSourcesForZone(p);
+        }
+        var wrap = document.getElementById('marantzSettingsWrap');
+        var form = wrap ? wrap.closest('form') : null;
+        if (form && !form._marantzExtraSubmitBound) {
+            form._marantzExtraSubmitBound = true;
+            form.addEventListener('submit', function() {
+                for (var j = 0; j < MARANTZ_ZONE_PREFIXES.length; j++) {
+                    var zp = MARANTZ_ZONE_PREFIXES[j];
+                    _writeExtraSources(zp, _getExtraSourcesList(zp));
+                }
+            });
+        }
+    }
 
     function _findInfoRow(el) {
         var cur = el;
@@ -2446,24 +3557,9 @@ body.marantz-settings-dark-page {
         }
     }
 
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', function() {
-            syncMarantzSettingsTheme();
-            initMarantzInfoButtons();
-            updateCustomSourceDropdowns('');
-            updateCustomSourceDropdowns('r2_');
-        });
-    } else {
-        initMarantzInfoButtons();
-        updateCustomSourceDropdowns('');
-        updateCustomSourceDropdowns('r2_');
-    }
-
-    window.addEventListener('load', function() {
+    function _initMarantzSettingsPage() {
         syncMarantzSettingsTheme();
         initMarantzInfoButtons();
-        setTimeout(syncMarantzSettingsTheme, 60);
-        setTimeout(syncMarantzSettingsTheme, 300);
         updateCustomSourceDropdowns('');
         updateCustomSourceDropdowns('r2_');
         for (var i = 0; i < MARANTZ_ZONE_PREFIXES.length; i++) {
@@ -2473,12 +3569,41 @@ body.marantz-settings-dark-page {
             updatePowerVolumeDb(p);
             updateQuickSelectHint(p);
         }
+        initAllExtraSources();
 
         var savedTab = 'r1';
         try {
             savedTab = localStorage.getItem('marantz_active_tab') || 'r1';
         } catch(e) {}
         switchMarantzTab(savedTab);
+
+        var b1 = document.getElementById('tab_btn_r1');
+        if (b1 && !b1._marantzBound) {
+            b1._marantzBound = true;
+            b1.addEventListener('click', function() { switchMarantzTab('r1'); });
+        }
+        var b2 = document.getElementById('tab_btn_r2');
+        if (b2 && !b2._marantzBound) {
+            b2._marantzBound = true;
+            b2.addEventListener('click', function() { switchMarantzTab('r2'); });
+        }
+        var bBk = document.getElementById('tab_btn_backup');
+        if (bBk && !bBk._marantzBound) {
+            bBk._marantzBound = true;
+            bBk.addEventListener('click', function() { switchMarantzTab('backup'); });
+        }
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', _initMarantzSettingsPage);
+    } else {
+        setTimeout(_initMarantzSettingsPage, 0);
+    }
+
+    window.addEventListener('load', function() {
+        _initMarantzSettingsPage();
+        setTimeout(syncMarantzSettingsTheme, 60);
+        setTimeout(syncMarantzSettingsTheme, 300);
     });
     </script>
 

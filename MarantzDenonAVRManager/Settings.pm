@@ -37,7 +37,7 @@ sub _buildPrefNames {
         push @names, map { "$prefix$_" } qw(ip port sync_volume force_volume_control poll_interval standby_poll_interval telnet_enabled telnet_port custom_names hidden_sources receiver_brand room_eq_type);
 
         for my $z (@ZONE_KEYS) {
-            my @props = qw(mac power_on source quick_select startup_delay);
+            my @props = qw(mac extra_sources power_on source quick_select startup_delay);
             push @props, qw(set_sound_mode_on_power sound_mode set_room_preset_on_power room_preset) if $z eq 'z1';
             push @props, qw(
                 set_volume_on_power power_volume max_volume pause_on_off_or_source resume_on_source power_off_on_standby power_off_on_idle idle_timeout
@@ -520,6 +520,141 @@ sub getAvailableDynamicPlaylists {
     return $cached_dynamic_playlists;
 }
 
+sub _getRequestHeader {
+    my ($httpClient, $name) = @_;
+    return '' unless defined $httpClient && ref($httpClient) && defined $name && $name ne '';
+    my $val = '';
+    if (eval { $httpClient->can('header') }) {
+        $val = eval { $httpClient->header($name) };
+    }
+    if ((!defined $val || $val eq '') && eval { $httpClient->can('headers') }) {
+        my $hdrs = eval { $httpClient->headers() };
+        if (defined $hdrs && ref($hdrs) && eval { $hdrs->can('header') }) {
+            $val = eval { $hdrs->header($name) };
+        }
+    }
+    return defined $val ? "$val" : '';
+}
+
+sub _constantTimeEq {
+    my ($a, $b) = @_;
+    return 0 unless defined $a && defined $b;
+    my $la = length($a);
+    my $lb = length($b);
+    return 0 unless $la == $lb && $la > 0;
+    my $diff = 0;
+    for my $i (0 .. $la - 1) {
+        $diff |= (ord(substr($a, $i, 1)) ^ ord(substr($b, $i, 1)));
+    }
+    return $diff == 0 ? 1 : 0;
+}
+
+sub _extractCsrfToken {
+    my ($params, $httpClient) = @_;
+    if ($params && ref($params) eq 'HASH' && defined $params->{csrfToken} && $params->{csrfToken} ne '') {
+        return "$params->{csrfToken}";
+    }
+    my $hdr = _getRequestHeader($httpClient, 'X-CSRF-Token');
+    return $hdr if defined $hdr && $hdr ne '';
+    return '';
+}
+
+sub _extractHttpMethod {
+    my $httpClient = shift;
+    return '' unless defined $httpClient && ref($httpClient) && eval { $httpClient->can('method') };
+    my $m = eval { $httpClient->method() };
+    return defined $m ? uc("$m") : '';
+}
+
+sub _verifySameOrigin {
+    my $httpClient = shift;
+    my $origin = _getRequestHeader($httpClient, 'Origin');
+    return 1 unless defined $origin && $origin ne '';
+    my $host = _getRequestHeader($httpClient, 'X-Forwarded-Host') || _getRequestHeader($httpClient, 'Host');
+    return 1 unless defined $host && $host ne '';
+    $host =~ s/,.*$//;
+    $host =~ s/^\s+|\s+$//g;
+    if ($origin =~ m{^https?://([^/]+)}i) {
+        my $origin_host = lc($1);
+        return ($origin_host eq lc($host)) ? 1 : 0;
+    }
+    return 0;
+}
+
+sub _verifyAjaxCsrf {
+    my ($params, $httpClient, $opts) = @_;
+    $opts ||= {};
+
+    # Always reject cross-origin browser requests when Origin and Host headers are present
+    if (!_verifySameOrigin($httpClient)) {
+        return (0, 'Cross-origin request denied');
+    }
+
+    # Optional HTTP method enforcement (e.g., POST for restore.json)
+    if ($opts->{require_post}) {
+        my $method = _extractHttpMethod($httpClient);
+        if ($method ne '' && $method ne 'POST') {
+            return (0, 'POST method required');
+        }
+    }
+
+    my $token = _extractCsrfToken($params, $httpClient);
+
+    # Enforce token validation when LMS CSRF module is loaded (live LMS or mocked in tests)
+    my $csrf_pkg = 'Slim::Web::HTTP::CSRF';
+    my $has_verify = eval { $csrf_pkg->can('verifyToken') };
+    my $has_check  = eval { $csrf_pkg->can('checkToken') };
+    my $has_token  = eval { $csrf_pkg->can('token') };
+    if ($has_verify) {
+        return (0, 'Missing or invalid CSRF token') unless $token ne '' && eval { $csrf_pkg->verifyToken($token) };
+        return (1, '');
+    }
+    if ($has_check) {
+        return (0, 'Missing or invalid CSRF token') unless $token ne '' && eval { $csrf_pkg->checkToken($token) };
+        return (1, '');
+    }
+    if ($has_token) {
+        my $expected = eval { $csrf_pkg->token() };
+        if (defined $expected && $expected ne '') {
+            return (0, 'Missing or invalid CSRF token') unless _constantTimeEq($token, "$expected");
+            return (1, '');
+        }
+    }
+    return (1, '');
+}
+
+sub _sendForbiddenResponse {
+    my ($classOrClient, $params, $callback, $httpClient, $response, $error_msg, $extra) = @_;
+    my $resp_obj = $response;
+    if (!defined $resp_obj && defined $httpClient && eval { $httpClient->can('code') }) {
+        $resp_obj = $httpClient;
+    }
+    if (defined $resp_obj && ref($resp_obj) && eval { $resp_obj->can('code') }) {
+        eval { $resp_obj->code(403); };
+    }
+    my $payload = {
+        success => 0,
+        error   => $error_msg || 'Forbidden',
+        ($extra && ref($extra) eq 'HASH' ? %$extra : ()),
+    };
+    return _sendJsonResponse($classOrClient, $params, $callback, $httpClient, $response, $payload, '{"success":0,"error":"Forbidden"}');
+}
+
+sub _isPrivateOrSavedTarget {
+    my ($ip, $rec_idx) = @_;
+    eval { require Plugins::MarantzDenonAVRManager::Plugin; }
+        unless Plugins::MarantzDenonAVRManager::Plugin->can('_isPrivateOrSavedTarget');
+    if (Plugins::MarantzDenonAVRManager::Plugin->can('_isPrivateOrSavedTarget')) {
+        return Plugins::MarantzDenonAVRManager::Plugin::_isPrivateOrSavedTarget($ip, $rec_idx);
+    }
+    return 0 unless defined $ip && $ip =~ /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/;
+    my ($a, $b, $c, $d) = ($1, $2, $3, $4);
+    return 0 if $a > 255 || $b > 255 || $c > 255 || $d > 255;
+    return 0 if $a == 0 || $a == 127 || ($a == 169 && $b == 254) || $a >= 224;
+    return 1 if $a == 10 || ($a == 172 && $b >= 16 && $b <= 31) || ($a == 192 && $b == 168);
+    return 0;
+}
+
 sub _sendJsonResponse {
     my ($classOrClient, $params, $callback, $httpClient, $response, $data, $fallback_json) = @_;
 
@@ -551,6 +686,7 @@ sub _sendJsonResponse {
 sub _sanitizeIp {
     my $ip = shift;
     return '' unless defined $ip;
+    return '' if $ip =~ /[\r\n\x00-\x1f\x7f]/;
     $ip =~ s/^\s+|\s+$//g;
     $ip =~ s{^https?://}{}i;
     $ip =~ s{/.*$}{};
@@ -594,6 +730,8 @@ sub getPlaylistsAjax {
 # Fallback order: POST AppCommand.xml -> GET formMainZone_MainZoneXml.xml -> Telnet SSFUN ?
 sub fetchCustomNamesAjax {
     my ($classOrClient, $params, $callback, $httpClient, $response) = @_;
+    my ($csrf_ok, $csrf_err) = _verifyAjaxCsrf($params, $httpClient);
+    return _sendForbiddenResponse($classOrClient, $params, $callback, $httpClient, $response, $csrf_err) unless $csrf_ok;
     my $rec_idx    = (defined $params && defined $params->{rec} && $params->{rec} =~ /^\s*2\s*$/) ? 2 : 1;
     my $prefix     = _recPrefix($rec_idx);
     my $default_ip = $prefs->get("${prefix}ip");
@@ -613,6 +751,13 @@ sub fetchCustomNamesAjax {
             success  => 0,
             receiver => $rec_idx,
             error    => "Receiver $rec_idx IP address is not configured",
+        });
+    }
+    unless (_isPrivateOrSavedTarget($ip, $rec_idx)) {
+        return $reply->({
+            success  => 0,
+            receiver => $rec_idx,
+            error    => "Blocked target IP: only private LAN or saved receiver addresses are allowed",
         });
     }
 
@@ -737,6 +882,8 @@ sub fetchCustomNamesAjax {
 # AJAX endpoint to discover Denon & Marantz AVRs on the local network via SSDP + subnet fallback
 sub discoverReceiversAjax {
     my ($classOrClient, $params, $callback, $httpClient, $response) = @_;
+    my ($csrf_ok, $csrf_err) = _verifyAjaxCsrf($params, $httpClient);
+    return _sendForbiddenResponse($classOrClient, $params, $callback, $httpClient, $response, $csrf_err, { count => 0, receivers => [] }) unless $csrf_ok;
 
     my $rec_idx = (defined $params && defined $params->{rec} && $params->{rec} =~ /^\s*2\s*$/) ? 2 : 1;
     my $timeout = (defined $params && $params->{timeout} && $params->{timeout} =~ /^\d+(?:\.\d+)?$/)
@@ -745,7 +892,17 @@ sub discoverReceiversAjax {
     $timeout = 0.4 if $timeout < 0.4;
     $timeout = 4.0 if $timeout > 4.0;
 
-    my $ip_hint = (defined $params && $params->{ip}) ? _sanitizeIp($params->{ip}) : '';
+    my $raw_ip_hint = (defined $params && defined $params->{ip}) ? $params->{ip} : '';
+    my $ip_hint = ($raw_ip_hint ne '') ? _sanitizeIp($raw_ip_hint) : '';
+    if ($raw_ip_hint ne '' && ($ip_hint eq '' || !_isPrivateOrSavedTarget($ip_hint, $rec_idx))) {
+        return _sendJsonResponse($classOrClient, $params, $callback, $httpClient, $response, {
+            success   => 0,
+            receiver  => $rec_idx,
+            count     => 0,
+            receivers => [],
+            error     => 'Blocked discovery IP hint: only private LAN or saved receiver addresses are allowed',
+        }, '{"success":0,"count":0,"receivers":[]}');
+    }
     my $client_ip = '';
     if (defined $httpClient && ref($httpClient)) {
         $client_ip = eval { $httpClient->peerhost() } || '';
@@ -797,6 +954,8 @@ sub discoverReceiversAjax {
 # AJAX endpoint to detect receiver capabilities (supports rec=1 or rec=2, or custom IP/port)
 sub detectReceiverAjax {
     my ($classOrClient, $params, $callback, $httpClient, $response) = @_;
+    my ($csrf_ok, $csrf_err) = _verifyAjaxCsrf($params, $httpClient);
+    return _sendForbiddenResponse($classOrClient, $params, $callback, $httpClient, $response, $csrf_err) unless $csrf_ok;
 
     my $rec_idx    = (defined $params && defined $params->{rec} && $params->{rec} =~ /^\s*2\s*$/) ? 2 : 1;
     my $prefix     = _recPrefix($rec_idx);
@@ -816,6 +975,14 @@ sub detectReceiverAjax {
             success     => 0,
             receiver    => $rec_idx,
             error       => "Receiver $rec_idx IP address is not configured",
+            sound_modes => $sound_modes,
+        });
+    }
+    unless (_isPrivateOrSavedTarget($ip, $rec_idx)) {
+        return $reply->({
+            success     => 0,
+            receiver    => $rec_idx,
+            error       => "Blocked target IP: only private LAN or saved receiver addresses are allowed",
             sound_modes => $sound_modes,
         });
     }
@@ -995,6 +1162,37 @@ sub _decodeJsonText {
     return undef;
 }
 
+sub _encodeJsonText {
+    my $data = shift;
+    return undef unless defined $data;
+
+    my $encoded = eval {
+        require JSON::XS;
+        JSON::XS::encode_json($data);
+    };
+    return $encoded if !$@ && defined $encoded;
+
+    $encoded = eval {
+        require JSON;
+        JSON::encode_json($data);
+    };
+    return $encoded if !$@ && defined $encoded;
+
+    $encoded = eval {
+        require JSON::PP;
+        JSON::PP->new->utf8(0)->encode($data);
+    };
+    return $encoded if !$@ && defined $encoded;
+
+    $encoded = eval {
+        require JSON::PP;
+        JSON::PP::encode_json($data);
+    };
+    return $encoded if !$@ && defined $encoded;
+
+    return undef;
+}
+
 sub _isBoolPrefKey {
     my $k = shift || '';
     return 1 if $k eq 'r2_enabled';
@@ -1035,6 +1233,8 @@ sub _buildBackupPayload {
 # AJAX endpoint to export all MarantzDenonAVRManager plugin preferences as JSON
 sub exportBackupAjax {
     my ($classOrClient, $params, $callback, $httpClient, $response) = @_;
+    my ($csrf_ok, $csrf_err) = _verifyAjaxCsrf($params, $httpClient);
+    return _sendForbiddenResponse($classOrClient, $params, $callback, $httpClient, $response, $csrf_err, { prefs => {} }) unless $csrf_ok;
 
     my $resp_obj = $response;
     if (!defined $resp_obj && defined $httpClient && eval { $httpClient->can('header') }) {
@@ -1050,6 +1250,8 @@ sub exportBackupAjax {
 # AJAX endpoint to validate, sanitize, and restore MarantzDenonAVRManager plugin preferences from JSON
 sub restoreBackupAjax {
     my ($classOrClient, $params, $callback, $httpClient, $response) = @_;
+    my ($csrf_ok, $csrf_err) = _verifyAjaxCsrf($params, $httpClient, { require_post => 1 });
+    return _sendForbiddenResponse($classOrClient, $params, $callback, $httpClient, $response, $csrf_err) unless $csrf_ok;
 
     my $reply = sub {
         return _sendJsonResponse($classOrClient, $params, $callback, $httpClient, $response, shift, '{"success":0}');
@@ -1127,6 +1329,27 @@ sub restoreBackupAjax {
     }
 
     _sanitizeSubmittedParams($san_params);
+
+    # Reject non-private / unsafe receiver IP targets in backup payloads
+    my @filtered_keys;
+    for my $k (@matched_keys) {
+        if ($k eq 'ip' || $k eq 'r2_ip') {
+            my $rec_i = ($k eq 'r2_ip') ? 2 : 1;
+            my $cand_ip = defined $san_params->{"pref_$k"} ? $san_params->{"pref_$k"} : '';
+            if ($cand_ip ne '' && !_isPrivateOrSavedTarget($cand_ip, $rec_i)) {
+                push @skipped_keys, $k;
+                next;
+            }
+        }
+        push @filtered_keys, $k;
+    }
+    @matched_keys = @filtered_keys;
+    if (scalar(@matched_keys) == 0) {
+        return $reply->({
+            success => 0,
+            error   => 'No valid safe MarantzDenonAVRManager preferences found in backup',
+        });
+    }
 
     my %restored_prefs;
     for my $k (@matched_keys) {
@@ -1282,6 +1505,21 @@ sub beforeRender {
                 push @players, { id => $display, name => "$display (Offline / Saved)" };
                 $seen_macs{$clean} = 1;
             }
+            my $extra_raw = $prefs->get("${rp}extra_sources_${z}");
+            if ($extra_raw) {
+                my $decoded = _decodeJsonText($extra_raw);
+                if ($decoded && ref($decoded) eq 'ARRAY') {
+                    for my $entry (@$decoded) {
+                        next unless ref($entry) eq 'HASH';
+                        my $emac = _normalizeMac($entry->{mac});
+                        if ($emac && !$seen_macs{$emac}) {
+                            my $display = join(':', $emac =~ /../g);
+                            push @players, { id => $display, name => "$display (Offline / Saved)" };
+                            $seen_macs{$emac} = 1;
+                        }
+                    }
+                }
+            }
         }
     }
 
@@ -1304,6 +1542,151 @@ sub _normalizeBoolParam {
     return ($s eq '' || $s eq '0' || $s eq 'false' || $s eq 'off' || $s eq 'no') ? '0' : '1';
 }
 
+sub _sanitizeExtraBoolOpt {
+    my $v = shift;
+    return undef unless defined $v && "$v" ne '';
+    my $s = "$v";
+    $s =~ s/^\s+|\s+$//g;
+    return '1' if $s =~ /^(?:1|true|on|yes)$/i || ($s =~ /^\d+$/ && $s != 0);
+    return '0' if $s =~ /^(?:0|false|off|no)$/i;
+    return undef;
+}
+
+sub _sanitizeExtraIntOpt {
+    my ($v, $min, $max) = @_;
+    return undef unless defined $v && "$v" ne '';
+    my $s = "$v";
+    $s =~ s/^\s+|\s+$//g;
+    return undef unless $s =~ /^-?\d+(?:\.\d+)?$/;
+    my $n = int($s);
+    $n = $min if $n < $min;
+    $n = $max if $n > $max;
+    return "$n";
+}
+
+sub _sanitizeExtraFloatOpt {
+    my ($v, $min, $max) = @_;
+    return undef unless defined $v && "$v" ne '';
+    my $s = "$v";
+    $s =~ s/^\s+|\s+$//g;
+    $s =~ s/,/./g;
+    return undef unless $s =~ /^-?\d+(?:\.\d+)?$/;
+    my $n = $s + 0;
+    $n = $min if $n < $min;
+    $n = $max if $n > $max;
+    return sprintf('%.1f', $n);
+}
+
+sub _sanitizeExtraSourcesParam {
+    my ($raw, $zone) = @_;
+    return '' unless defined $raw && $raw ne '';
+    my $trimmed = "$raw";
+    $trimmed =~ s/^\s+|\s+$//g;
+    return '' if $trimmed eq '' || $trimmed eq '[]';
+
+    my $decoded = _decodeJsonText($trimmed);
+    return '' unless $decoded && ref($decoded) eq 'ARRAY';
+
+    $zone = ($zone && uc($zone) eq 'Z2') ? 'Z2' : 'MV';
+    my (@clean, %seen);
+    for my $item (@$decoded) {
+        next unless ref($item) eq 'HASH';
+        my $mac = _normalizeMac($item->{mac});
+        next unless $mac && length($mac) == 12;
+        next if $seen{$mac}++;
+        my $display_mac = join(':', ($mac =~ /../g));
+
+        my $src = defined $item->{source} ? "$item->{source}" : '';
+        $src =~ s/^\s+|\s+$//g;
+        $src = uc($src);
+        if ($src ne '') {
+            if ($zone eq 'Z2') {
+                $src =~ s/^SI//;
+                $src = "Z2$src" unless $src =~ /^Z2/;
+            } else {
+                $src =~ s/^Z2//;
+                $src = "SI$src" unless $src =~ /^SI/;
+            }
+        }
+
+        my $qs = '';
+        if (defined $item->{quick_select} && $item->{quick_select} ne '') {
+            my $raw_qs = "$item->{quick_select}";
+            $raw_qs =~ s/^\s+|\s+$//g;
+            $raw_qs =~ s/^(?:MS|Z2)//i;
+            eval {
+                require Plugins::MarantzDenonAVRManager::Plugin unless Plugins::MarantzDenonAVRManager::Plugin->can('_formatQuickSelectCmd');
+                $qs = Plugins::MarantzDenonAVRManager::Plugin::_formatQuickSelectCmd($raw_qs, $zone);
+            };
+        }
+
+        my $sm = '';
+        if ($zone eq 'MV' && defined $item->{sound_mode} && $item->{sound_mode} ne '') {
+            eval {
+                require Plugins::MarantzDenonAVRManager::Plugin unless Plugins::MarantzDenonAVRManager::Plugin->can('_formatSoundModeCmd');
+                $sm = Plugins::MarantzDenonAVRManager::Plugin::_formatSoundModeCmd($item->{sound_mode});
+            };
+        }
+
+        my $rp = '';
+        if ($zone eq 'MV' && defined $item->{room_preset} && $item->{room_preset} ne '') {
+            eval {
+                require Plugins::MarantzDenonAVRManager::Plugin unless Plugins::MarantzDenonAVRManager::Plugin->can('_formatRoomPresetCmd');
+                $rp = Plugins::MarantzDenonAVRManager::Plugin::_formatRoomPresetCmd($item->{room_preset});
+            };
+        }
+
+        my $entry = {
+            mac          => $display_mac,
+            source       => $src,
+            quick_select => $qs,
+            sound_mode   => $sm,
+        };
+        $entry->{room_preset} = $rp if $zone eq 'MV' && $rp ne '';
+
+        for my $bk (qw(power_on set_sound_mode_on_power set_room_preset_on_power play_playlist_on_power play_only_if_empty pause_on_off_or_source resume_on_source power_off_on_standby power_off_on_idle set_volume_on_power)) {
+            next if $zone ne 'MV' && ($bk eq 'set_sound_mode_on_power' || $bk eq 'set_room_preset_on_power');
+            my $bv = _sanitizeExtraBoolOpt($item->{$bk});
+            $entry->{$bk} = $bv if defined $bv;
+        }
+
+        my $sd = _sanitizeExtraFloatOpt($item->{startup_delay}, 0, 15);
+        $entry->{startup_delay} = $sd if defined $sd;
+
+        my $it = _sanitizeExtraIntOpt($item->{idle_timeout}, 0, 180);
+        $entry->{idle_timeout} = $it if defined $it;
+
+        my $pv = _sanitizeExtraIntOpt($item->{power_volume}, 0, 98);
+        $entry->{power_volume} = $pv if defined $pv;
+
+        my $mv = _sanitizeExtraIntOpt($item->{max_volume}, 0, 98);
+        $entry->{max_volume} = $mv if defined $mv;
+
+        if (defined $item->{playlist_type} && $item->{playlist_type} ne '') {
+            my $pt = lc("$item->{playlist_type}");
+            $pt =~ s/^\s+|\s+$//g;
+            $entry->{playlist_type} = ($pt eq 'dynamic') ? 'dynamic' : 'standard';
+        }
+        if (defined $item->{shuffle} && "$item->{shuffle}" ne '') {
+            $entry->{shuffle} = ("$item->{shuffle}" =~ /^\s*1\s*$/) ? '1' : '0';
+        }
+        for my $pk (qw(playlist dynamic_playlist)) {
+            if (defined $item->{$pk} && "$item->{$pk}" ne '') {
+                my $pv_str = "$item->{$pk}";
+                $pv_str =~ s/[\r\n\x00-\x1f]//g;
+                $pv_str =~ s/^\s+|\s+$//g;
+                $entry->{$pk} = $pv_str if $pv_str ne '';
+            }
+        }
+
+        push @clean, $entry;
+    }
+
+    return '' unless @clean;
+    my $encoded = eval { _encodeJsonText(\@clean) };
+    return (!$@ && defined $encoded) ? $encoded : '';
+}
+
 sub _sanitizeSubmittedParams {
     my $params = shift;
     return unless $params && ref($params) eq 'HASH';
@@ -1321,10 +1704,12 @@ sub _sanitizeSubmittedParams {
         $params->{$port_key} = _sanitizePort($params->{$port_key}) if defined $params->{$port_key};
         my $cn_key = "pref_${rp}custom_names";
         if (defined $params->{$cn_key}) {
+            $params->{$cn_key} =~ s/[\r\n\x00-\x1f\x7f]//g;
             $params->{$cn_key} =~ s/^\s+|\s+$//g;
         }
         my $hs_key = "pref_${rp}hidden_sources";
         if (defined $params->{$hs_key}) {
+            $params->{$hs_key} =~ s/[\r\n\x00-\x1f\x7f]//g;
             $params->{$hs_key} =~ s/^\s+|\s+$//g;
         }
 
@@ -1390,11 +1775,26 @@ sub _sanitizeSubmittedParams {
                 $params->{$mac_key} = '' if $params->{$mac_key} eq '__MANUAL__';
             }
 
+            my $es_key = "pref_${rp}extra_sources_${z}";
+            if (defined $params->{$es_key}) {
+                $params->{$es_key} = _sanitizeExtraSourcesParam($params->{$es_key}, ($z eq 'z2') ? 'Z2' : 'MV');
+            }
+
             for my $trim_prop (qw(source sound_mode playlist)) {
                 next if $trim_prop eq 'sound_mode' && $z ne 'z1';
                 my $tkey = "pref_${rp}${trim_prop}_${z}";
                 if (defined $params->{$tkey}) {
-                    $params->{$tkey} =~ s/^\s+|\s+$//g;
+                    if ($trim_prop eq 'sound_mode' && $params->{$tkey} ne '') {
+                        my $raw_sm = $params->{$tkey};
+                        eval {
+                            require Plugins::MarantzDenonAVRManager::Plugin unless Plugins::MarantzDenonAVRManager::Plugin->can('_formatSoundModeCmd');
+                            my $clean_sm = Plugins::MarantzDenonAVRManager::Plugin::_formatSoundModeCmd($raw_sm);
+                            $params->{$tkey} = $clean_sm;
+                        };
+                    } else {
+                        $params->{$tkey} =~ s/[\r\n\x00-\x1f\x7f]//g;
+                        $params->{$tkey} =~ s/^\s+|\s+$//g;
+                    }
                 }
             }
 
@@ -1409,8 +1809,23 @@ sub _sanitizeSubmittedParams {
                 next if $custom_prop eq 'room_preset' && $z ne 'z1';
                 my $ckey = "pref_${rp}${custom_prop}_${z}";
                 if (defined $params->{$ckey}) {
-                    $params->{$ckey} =~ s/^\s+|\s+$//g;
-                    $params->{$ckey} = '' if $params->{$ckey} eq '__CUSTOM__';
+                    if ($custom_prop eq 'room_preset') {
+                        my $raw_rp = $params->{$ckey};
+                        $raw_rp =~ s/^\s+|\s+$//g;
+                        if ($raw_rp eq '' || $raw_rp eq '__CUSTOM__') {
+                            $params->{$ckey} = '';
+                        } else {
+                            eval {
+                                require Plugins::MarantzDenonAVRManager::Plugin unless Plugins::MarantzDenonAVRManager::Plugin->can('_formatRoomPresetCmd');
+                                $params->{$ckey} = Plugins::MarantzDenonAVRManager::Plugin::_formatRoomPresetCmd($raw_rp);
+                            };
+                            $params->{$ckey} = '' unless defined $params->{$ckey};
+                        }
+                    } else {
+                        $params->{$ckey} =~ s/[\r\n\x00-\x1f\x7f]//g;
+                        $params->{$ckey} =~ s/^\s+|\s+$//g;
+                        $params->{$ckey} = '' if $params->{$ckey} eq '__CUSTOM__';
+                    }
                 }
             }
 

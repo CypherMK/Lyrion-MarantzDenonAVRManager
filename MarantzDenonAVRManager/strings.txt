@@ -1609,3 +1609,360 @@ PLUGIN_MARANTZDENONAVRMANAGER_RESTORE_ERROR
 	ES	Error al restaurar
 	IT	Ripristino non riuscito
 
+PLUGIN_MARANTZDENONAVRMANAGER_CONTROL_CHANNELS
+	EN	Channel Level Adjustment
+	NL	Kanaalniveaus
+	DE	Kanalpegel-Anpassung
+	FR	Réglage des niveaux de canaux
+	ES	Ajuste de nivel de canal
+	IT	Regolazione livello canali
+
+PLUGIN_MARANTZDENONAVRMANAGER_CONTROL_CHANNELS_BTN
+	EN	Channel Levels
+	NL	Kanaalniveaus
+	DE	Kanalpegel
+	FR	Niveaux canaux
+	ES	Niveles canal
+	IT	Livelli canali
+
+PLUGIN_MARANTZDENONAVRMANAGER_CONTROL_BACK
+	EN	Back
+	NL	Terug
+	DE	Zurück
+	FR	Retour
+	ES	Volver
+	IT	Indietro
+
+PLUGIN_MARANTZDENONAVRMANAGER_CONTROL_MODE
+	EN	Mode
+	NL	Modus
+	DE	Modus
+	FR	Mode
+	ES	Modo
+	IT	Modalità
+
+PLUGIN_MARANTZDENONAVRMANAGER_CONTROL_RESET_CHANNELS
+	EN	Reset All Channels (0 dB)
+	NL	Alle kanalen resetten (0 dB)
+	DE	Alle Kanäle zurücksetzen (0 dB)
+	FR	Réinitialiser tous les canaux (0 dB)
+	ES	Restablecer todos los canales (0 dB)
+	IT	Ripristina tutti i canali (0 dB)
+
+PLUGIN_MARANTZDENONAVRMANAGER_CONTROL_RESET_ONE
+	EN	Reset to 0 dB
+	NL	Reset naar 0 dB
+	DE	Auf 0 dB zurücksetzen
+	FR	Réinitialiser à 0 dB
+	ES	Restablecer a 0 dB
+	IT	Ripristina a 0 dB
+
+PLUGIN_MARANTZDENONAVRMANAGER_CH_SRC_AVR
+	EN	Active channels synced from AVR
+	NL	Actieve kanalen uitgelezen uit AVR
+	DE	Aktive Kanäle vom AVR abgerufen
+	FR	Canaux actifs synchronisés depuis l'ampli
+	ES	Canales activos sincronizados desde el AVR
+	IT	Canali attivi sincronizzati dall'AVR
+
+PLUGIN_MARANTZDENONAVRMANAGER_CH_SRC_FALLBACK
+	EN	Estimated channels from active Sound Mode (adjustments sent live)
+	NL	Kanalen op basis van Sound Mode (wijzigingen worden direct verstuurd)
+	DE	Kanäle basierend auf Sound-Modus (Änderungen werden live gesendet)
+	FR	Canaux estimés selon le mode sonore (réglages envoyés en direct)
+	ES	Canales estimados según modo de sonido (ajustes enviados en vivo)
+	IT	Canali stimati dalla modalità audio (regolazioni inviate in tempo reale)
+
+PLUGIN_MARANTZDENONAVRMANAGER_CH_FL
+	EN	Front left
+	NL	Linksvoor
+	DE	Vorne links
+	FR	Avant gauche
+	ES	Frontal izquierdo
+	IT	Anteriore sinistro
+
+PLUGIN_MARANTZDENONAVRMANAGER_CH_FR
+	EN	Front right
+	NL	Rechtsvoor
+	DE	Vorne rechts
+	FR	Avant droit
+	ES	Frontal derecho
+	IT	Anteriore destro
+
+PLUGIN_MARANTZDENONAVRMANAGER_CH_C
+	EN	Center
+	NL	Center
+	DE	Center
+	FR	Centre
+	ES	Central
+	IT	Centrale
+
+PLUGIN_MARANTZDENONAVRMANAGER_CH_SW
+	EN	Subwoofer
+	NL	Subwoofer
+	DE	Subwoofer
+	FR	Caisson de basses
+	ES	Subwoofer
+	IT	Subwoofer
+
+PLUGIN_MARANTZDENONAVRMANAGER_CH_SW2
+	EN	Subwoofer 2
+	NL	Subwoofer 2
+	DE	Subwoofer 2
+	FR	Caisson de basses 2
+	ES	Subwoofer 2
+	IT	Subwoofer 2
+
+PLUGIN_MARANTZDENONAVRMANAGER_CH_SL
+	EN	Surround left
+	NL	Surround links
+	DE	Surround links
+	FR	Surround gauche
+	ES	Surround izquierdo
+	IT	Surround sinistro
+
+PLUGIN_MARANTZDENONAVRMANAGER_CH_SR
+	EN	Surround right
+	NL	Surround rechts
+	DE	Surround rechts
+	FR	Surround droit
+	ES	Surround derecho
+	IT	Surround destro
+
+PLUGIN_MARANTZDENONAVRMANAGER_CH_SBL
+	EN	Surround back left
+	NL	Surround achter links
+	DE	Surround hinten links
+	FR	Surround arrière gauche
+	ES	Surround trasero izquierdo
+	IT	Surround posteriore sinistro
+
+PLUGIN_MARANTZDENONAVRMANAGER_CH_SBR
+	EN	Surround back right
+	NL	Surround achter rechts
+	DE	Surround hinten rechts
+	FR	Surround arrière droit
+	ES	Surround trasero derecho
+	IT	Surround posteriore destro
+
+PLUGIN_MARANTZDENONAVRMANAGER_CH_SB
+	EN	Surround back
+	NL	Surround achter
+	DE	Surround hinten
+	FR	Surround arrière
+	ES	Surround trasero
+	IT	Surround posteriore
+
+PLUGIN_MARANTZDENONAVRMANAGER_CH_FHL
+	EN	Front height left
+	NL	Hoogte linksvoor
+	DE	Front Höhe links
+	FR	Hauteur avant gauche
+	ES	Altura frontal izquierda
+	IT	Altezza anteriore sinistro
+
+PLUGIN_MARANTZDENONAVRMANAGER_CH_FHR
+	EN	Front height right
+	NL	Hoogte rechtsvoor
+	DE	Front Höhe rechts
+	FR	Hauteur avant droit
+	ES	Altura frontal derecha
+	IT	Altezza anteriore destro
+
+PLUGIN_MARANTZDENONAVRMANAGER_CH_FWL
+	EN	Front wide left
+	NL	Breed linksvoor
+	DE	Front Breit links
+	FR	Large avant gauche
+	ES	Frontal ancho izquierdo
+	IT	Anteriore ampio sinistro
+
+PLUGIN_MARANTZDENONAVRMANAGER_CH_FWR
+	EN	Front wide right
+	NL	Breed rechtsvoor
+	DE	Front Breit rechts
+	FR	Large avant droit
+	ES	Frontal ancho derecho
+	IT	Anteriore ampio destro
+
+PLUGIN_MARANTZDENONAVRMANAGER_CH_TFL
+	EN	Top front left
+	NL	Top voor links
+	DE	Top Vorne links
+	FR	Haut avant gauche
+	ES	Superior frontal izquierdo
+	IT	Superiore anteriore sinistro
+
+PLUGIN_MARANTZDENONAVRMANAGER_CH_TFR
+	EN	Top front right
+	NL	Top voor rechts
+	DE	Top Vorne rechts
+	FR	Haut avant droit
+	ES	Superior frontal derecho
+	IT	Superiore anteriore destro
+
+PLUGIN_MARANTZDENONAVRMANAGER_CH_TML
+	EN	Top middle left
+	NL	Top midden links
+	DE	Top Mitte links
+	FR	Haut milieu gauche
+	ES	Superior central izquierdo
+	IT	Superiore centrale sinistro
+
+PLUGIN_MARANTZDENONAVRMANAGER_CH_TMR
+	EN	Top middle right
+	NL	Top midden rechts
+	DE	Top Mitte rechts
+	FR	Haut milieu droit
+	ES	Superior central derecho
+	IT	Superiore centrale destro
+
+PLUGIN_MARANTZDENONAVRMANAGER_CH_TRL
+	EN	Top rear left
+	NL	Top achter links
+	DE	Top Hinten links
+	FR	Haut arrière gauche
+	ES	Superior trasero izquierdo
+	IT	Superiore posteriore sinistro
+
+PLUGIN_MARANTZDENONAVRMANAGER_CH_TRR
+	EN	Top rear right
+	NL	Top achter rechts
+	DE	Top Hinten rechts
+	FR	Haut arrière droit
+	ES	Superior trasero derecho
+	IT	Superiore posteriore destro
+
+PLUGIN_MARANTZDENONAVRMANAGER_CH_SDL
+	EN	Surround Dolby left
+	NL	Surround Dolby links
+	DE	Surround Dolby links
+	FR	Surround Dolby gauche
+	ES	Surround Dolby izquierdo
+	IT	Surround Dolby sinistro
+
+PLUGIN_MARANTZDENONAVRMANAGER_CH_SDR
+	EN	Surround Dolby right
+	NL	Surround Dolby rechts
+	DE	Surround Dolby rechts
+	FR	Surround Dolby droit
+	ES	Surround Dolby derecho
+	IT	Surround Dolby destro
+
+PLUGIN_MARANTZDENONAVRMANAGER_CH_FDL
+	EN	Front Dolby left
+	NL	Front Dolby links
+	DE	Front Dolby links
+	FR	Avant Dolby gauche
+	ES	Frontal Dolby izquierdo
+	IT	Anteriore Dolby sinistro
+
+PLUGIN_MARANTZDENONAVRMANAGER_CH_FDR
+	EN	Front Dolby right
+	NL	Front Dolby rechts
+	DE	Front Dolby rechts
+	FR	Avant Dolby droit
+	ES	Frontal Dolby derecho
+	IT	Anteriore Dolby destro
+
+PLUGIN_MARANTZDENONAVRMANAGER_CH_SHL
+	EN	Surround height left
+	NL	Surround hoogte links
+	DE	Surround Höhe links
+	FR	Hauteur surround gauche
+	ES	Altura surround izquierda
+	IT	Altezza surround sinistro
+
+PLUGIN_MARANTZDENONAVRMANAGER_CH_SHR
+	EN	Surround height right
+	NL	Surround hoogte rechts
+	DE	Surround Höhe rechts
+	FR	Hauteur surround droit
+	ES	Altura surround derecha
+	IT	Altezza surround destro
+PLUGIN_MARANTZDENONAVRMANAGER_EXTRA_SOURCES_LABEL
+	EN	Additional Players / Sources in Zone
+	NL	Extra Spelers / Bronnen in deze Zone
+	DE	Weitere Player / Quellen in dieser Zone
+	FR	Lecteurs / Sources supplémentaires dans la zone
+	ES	Reproductores / Fuentes adicionales en esta zona
+	IT	Lettori / Sorgenti aggiuntive in questa zona
+
+PLUGIN_MARANTZDENONAVRMANAGER_EXTRA_SOURCES_DESC
+	EN	Bind additional LMS players to this AVR zone, each with its own AVR input source and optional Sound Mode or Quick/Smart Select override. Playing on any bound player activates it and switches the AVR input automatically.
+	NL	Koppel extra LMS-spelers aan deze AVR-zone, elk met een eigen AVR-ingang en optioneel een eigen Sound Mode of Quick/Smart Select. Zodra een gekoppelde speler start, schakelt de AVR automatisch naar diens ingang.
+	DE	Verknüpfen Sie weitere LMS-Player mit dieser AVR-Zone, jeweils mit eigenem AVR-Eingang und optionalem Sound-Modus oder Quick/Smart Select. Beim Starten eines Players wechselt der AVR automatisch den Eingang.
+	FR	Associez d'autres lecteurs LMS à cette zone AVR, chacun avec sa propre entrée AVR et son mode sonore ou Quick/Smart Select optionnel. La lecture sur un lecteur bascule automatiquement l'entrée AVR.
+	ES	Asocia reproductores LMS adicionales a esta zona del AVR, cada uno con su propia entrada AVR y modo de sonido o Quick/Smart Select opcional. Al reproducir en un reproductor, el AVR cambia de entrada automáticamente.
+	IT	Associa altri lettori LMS a questa zona AVR, ciascuno con il proprio ingresso AVR e modalità audio o Quick/Smart Select opzionale. Avviando un lettore, il sintoamplificatore commuta automaticamente l'ingresso.
+
+PLUGIN_MARANTZDENONAVRMANAGER_ADD_EXTRA_PLAYER
+	EN	Add player / source
+	NL	Speler / bron toevoegen
+	DE	Player / Quelle hinzufügen
+	FR	Ajouter lecteur / source
+	ES	Añadir reproductor / fuente
+	IT	Aggiungi lettore / sorgente
+
+PLUGIN_MARANTZDENONAVRMANAGER_REMOVE
+	EN	Remove
+	NL	Verwijder
+	DE	Entfernen
+	FR	Supprimer
+	ES	Eliminar
+	IT	Rimuovi
+
+PLUGIN_MARANTZDENONAVRMANAGER_SAME_AS_ZONE_SOURCE
+	EN	Same as zone source
+	NL	Zelfde als zone-bron
+	DE	Wie Zonenquelle
+	FR	Identique à la source de zone
+	ES	Igual que la fuente de zona
+	IT	Come sorgente di zona
+
+PLUGIN_MARANTZDENONAVRMANAGER_ZONE_DEFAULT
+	EN	Zone default
+	NL	Zone-standaard
+	DE	Zonenstandard
+	FR	Par défaut de zone
+	ES	Predeterminado de zona
+	IT	Predefinito di zona
+
+PLUGIN_MARANTZDENONAVRMANAGER_CONTROL_ZONE_PLAYERS
+	EN	Zone Players (Active Source)
+	NL	Spelers in deze Zone (Actieve Bron)
+	DE	Zonen-Player (Aktive Quelle)
+	FR	Lecteurs de la zone (Source active)
+	ES	Reproductores de la zona (Fuente activa)
+	IT	Lettori nella zona (Sorgente attiva)
+PLUGIN_MARANTZDENONAVRMANAGER_PRIMARY_PLAYER_TAB
+	EN	Primary Player
+	NL	Hoofdspeler
+	DE	Haupt-Player
+	FR	Lecteur principal
+	ES	Reproductor principal
+	IT	Lettore principale
+
+PLUGIN_MARANTZDENONAVRMANAGER_PLAYER_TAB_NUM
+	EN	Player
+	NL	Speler
+	DE	Player
+	FR	Lecteur
+	ES	Reproductor
+	IT	Lettore
+
+PLUGIN_MARANTZDENONAVRMANAGER_REMOVE_PLAYER
+	EN	Remove this player
+	NL	Verwijder deze speler
+	DE	Diesen Player entfernen
+	FR	Supprimer ce lecteur
+	ES	Eliminar este reproductor
+	IT	Rimuovi questo lettore
+
+PLUGIN_MARANTZDENONAVRMANAGER_EXTRA_PLAYER_HINT
+	EN	Configure all zone options independently for this player. Options left on default inherit from the Primary Player.
+	NL	Stel alle zone-opties onafhankelijk in voor deze speler. Opties op standaard nemen de waarde van de hoofdspeler over.
+	DE	Konfigurieren Sie alle Zonen-Optionen unabhängig für diesen Player. Standardwerte werden vom Haupt-Player übernommen.
+	FR	Configurez toutes les options de zone indépendamment pour ce lecteur. Les options par défaut héritent du lecteur principal.
+	ES	Configura todas las opciones de zona de forma independiente para este reproductor. Las opciones predeterminadas heredan del reproductor principal.
+	IT	Configura tutte le opzioni di zona in modo indipendente per questo lettore. Le opzioni predefinite ereditano dal lettore principale.

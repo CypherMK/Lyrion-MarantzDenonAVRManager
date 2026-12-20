@@ -124,33 +124,33 @@ sub registerMaterialActions {
     };
 
     # Also expose a direct per-player action in Material's Manage Players menu
-    # for players bound to an AVR zone.
+    # for every player (primary + extra sources) bound to an AVR zone.
     my %seen_macs;
-    my @bindings = (
-        [1, 'MV', $prefs->get('mac_z1')],
-        [1, 'Z2', $prefs->get('mac_z2')],
-    );
-    if ($prefs->get('r2_enabled')) {
-        push @bindings,
-            [2, 'MV', $prefs->get('r2_mac_z1')],
-            [2, 'Z2', $prefs->get('r2_mac_z2')];
-    }
+    my @receivers = $prefs->get('r2_enabled') ? (1, 2) : (1);
+    for my $rec (@receivers) {
+        for my $zone ('MV', 'Z2') {
+            my $zone_bindings = eval { Plugins::MarantzDenonAVRManager::Plugin::getZoneBindings($rec, $zone) } || [];
+            for my $zb (@$zone_bindings) {
+                my $mac = _formatColonMac($zb->{mac});
+                next unless $mac && !$seen_macs{$mac}++;
 
-    for my $b (@bindings) {
-        my ($rec, $zone, $raw_mac) = @$b;
-        my $mac = _formatColonMac($raw_mac);
-        next unless $mac && !$seen_macs{$mac}++;
-
-        my $zone_url = "plugins/MarantzDenonAVRManager/control.html?rec=$rec&zone=$zone";
-        eval {
-            Plugins::MaterialSkin::Plugin::registerCustomAction($mac, {
-                %titles,
-                iframe  => $zone_url,
-                svg     => $svg_rel,
-                toolbar => { %titles },
-            });
-        };
+                my $zone_url = "plugins/MarantzDenonAVRManager/control.html?rec=$rec&zone=$zone";
+                eval {
+                    Plugins::MaterialSkin::Plugin::registerCustomAction($mac, {
+                        %titles,
+                        iframe  => $zone_url,
+                        svg     => $svg_rel,
+                        toolbar => { %titles },
+                    });
+                };
+            }
+        }
     }
+}
+
+sub refreshMaterialActions {
+    $material_registered = 0;
+    registerMaterialActions();
 }
 
 sub _resolveTargetRecZone {
@@ -261,6 +261,7 @@ sub controlPage {
     }
     $params->{active_rec}  = $rec;
     $params->{active_zone} = $zone;
+    $params->{csrfToken}   = eval { Slim::Web::HTTP::CSRF->token() } || $params->{csrfToken} || '';
 
     return Slim::Web::HTTP::filltemplatefile('plugins/MarantzDenonAVRManager/control.html', $params);
 }
@@ -272,6 +273,18 @@ sub controlAjax {
     my ($rec, $zone) = _resolveTargetRecZone($client, $params->{rec}, $params->{zone});
 
     if (defined $params->{action} && $params->{action} ne '') {
+        my ($csrf_ok, $csrf_err) = Plugins::MarantzDenonAVRManager::Settings::_verifyAjaxCsrf($params, $httpClient);
+        unless ($csrf_ok) {
+            my $resp_obj = $response;
+            if (!defined $resp_obj && defined $httpClient && eval { $httpClient->can('code') }) {
+                $resp_obj = $httpClient;
+            }
+            eval { $resp_obj->code(403); } if defined $resp_obj && ref($resp_obj) && eval { $resp_obj->can('code') };
+            return _sendJson($client, $params, $callback, $httpClient, $response, {
+                ok    => 0,
+                error => $csrf_err || 'Forbidden',
+            });
+        }
         my $res = Plugins::MarantzDenonAVRManager::Plugin::dispatchControlCommand(
             $rec, $zone, $params->{action}, $params->{value}
         );
@@ -288,6 +301,9 @@ sub controlAjax {
     if ($params->{refresh}) {
         local $POLL_WITHOUT_CLIENT = 1;
         Plugins::MarantzDenonAVRManager::Plugin::refreshZoneStatus($rec, $zone);
+    }
+    if ($params->{refresh_channels} && $zone eq 'MV') {
+        Plugins::MarantzDenonAVRManager::Plugin::refreshChannelLevels($rec, 1);
     }
 
     return _sendJson($client, $params, $callback, $httpClient, $response, _buildPayload($rec, $zone));
@@ -412,7 +428,14 @@ sub jiveMenu {
         };
     };
 
-    if ($level eq 'sources') {
+    if ($level eq 'players') {
+        for my $zp (@{ $snap->{zone_players} || [] }) {
+            my $mark = $zp->{is_active} ? '* ' : '';
+            my $src  = $zp->{source_label} || $zp->{source} || '';
+            my $lbl  = $src ? "$mark$zp->{name} ($src)" : "$mark$zp->{name}";
+            $addAction->($lbl, 'activate_player', $zp->{mac});
+        }
+    } elsif ($level eq 'sources') {
         for my $src (@{ getSourcesForZone($rec, $zone) }) {
             my $mark = (Plugins::MarantzDenonAVRManager::Plugin::_isSourceMatch($src->{value}, $snap->{source})) ? '* ' : '';
             $addAction->("$mark$src->{short}", 'source', $src->{value});
@@ -450,6 +473,32 @@ sub jiveMenu {
             $addAction->("Volume $preset (" . Plugins::MarantzDenonAVRManager::Plugin::_formatZoneVolumeDb($preset) . ")", 'volume', "$preset");
         }
         $addAction->($snap->{mute} ? 'Unmute' : 'Mute', 'mute', 'toggle');
+    } elsif ($level eq 'channels' && $zone eq 'MV') {
+        Plugins::MarantzDenonAVRManager::Plugin::refreshChannelLevels($rec, 0);
+        my $mode_lbl = _str('PLUGIN_MARANTZDENONAVRMANAGER_CONTROL_MODE', 'Mode');
+        my $mode_val = $snap->{surround} || 'Auto';
+        push @items, {
+            text  => "$mode_lbl: $mode_val",
+            style => 'itemNoArrow',
+        };
+        for my $ch (@{ $snap->{channels} || [] }) {
+            $addSub->("$ch->{label}: [$ch->{db_label}]", 'channel_edit', { ch => $ch->{code} });
+        }
+        $addAction->(_str('PLUGIN_MARANTZDENONAVRMANAGER_CONTROL_RESET_CHANNELS', 'Reset All Channels (0 dB)'), 'channellevel', 'reset');
+    } elsif ($level eq 'channel_edit' && $zone eq 'MV') {
+        my $ch_code = uc($request->getParam('ch') || 'FL');
+        my ($cur_ch) = grep { $_->{code} eq $ch_code } @{ $snap->{channels} || [] };
+        my $ch_lbl = $cur_ch ? $cur_ch->{label} : $ch_code;
+        my $db_lbl = $cur_ch ? $cur_ch->{db_label} : '0 dB';
+        push @items, {
+            text  => "$ch_lbl: [$db_lbl]",
+            style => 'itemNoArrow',
+        };
+        $addAction->('+1 dB',   'channellevel', "$ch_code:step:+1");
+        $addAction->('+0.5 dB', 'channellevel', "$ch_code:step:+0.5");
+        $addAction->('-0.5 dB', 'channellevel', "$ch_code:step:-0.5");
+        $addAction->('-1 dB',   'channellevel', "$ch_code:step:-1");
+        $addAction->(_str('PLUGIN_MARANTZDENONAVRMANAGER_CONTROL_RESET_ONE', 'Reset to 0 dB'), 'channellevel', "$ch_code:0");
     } elsif ($level eq 'sleep') {
         $addAction->('Sleep Timer: Off', 'sleep', 'off');
         for my $m (15, 30, 45, 60, 90, 120) {
@@ -483,6 +532,7 @@ sub jiveMenu {
         $addSub->('Smart / Quick Select', 'quickselects');
         if ($zone eq 'MV') {
             $addSub->('Sound Mode (' . ($snap->{surround} || 'Auto') . ')', 'soundmodes');
+            $addSub->(_str('PLUGIN_MARANTZDENONAVRMANAGER_CONTROL_CHANNELS', 'Channel Level Adjustment'), 'channels');
             my $req_mode = Plugins::MarantzDenonAVRManager::Plugin::getEffectiveRoomEq($rec);
             if ($req_mode ne 'none') {
                 my $rp_lbl = ($req_mode eq 'dirac')
@@ -490,6 +540,10 @@ sub jiveMenu {
                     : ($req_mode eq 'audyssey' ? 'Audyssey / Night Mode' : 'Dirac / Audyssey / Night Mode');
                 $addSub->($rp_lbl, 'roompresets');
             }
+        }
+        if ($snap->{zone_players} && scalar(@{ $snap->{zone_players} }) > 1) {
+            my $ap = $snap->{client_name} || '-';
+            $addSub->("Active Zone Player ($ap)", 'players');
         }
         $addSub->('Sleep Timer / Dimmer / Eco', 'sleep');
         $addSub->("Switch Receiver / Zone (R$rec $zone)", 'zones');

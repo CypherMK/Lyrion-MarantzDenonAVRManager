@@ -9,7 +9,7 @@ use Slim::Utils::Log;
 use Slim::Utils::Prefs;
 use Scalar::Util ();
 
-our $VERSION = '2.6.5';
+our $VERSION = '2.6.7';
 
 my @RECEIVERS = (1, 2);
 my @ZONES     = ('MV', 'Z2');
@@ -37,6 +37,7 @@ my %RECEIVER_DEFAULTS = (
 my %ZONE_DEFAULTS = (
     MV => {
         mac                      => '',
+        extra_sources            => '',
         power_on                 => 1,
         source                   => 'SISAT/CBL',
         quick_select             => '',
@@ -62,6 +63,7 @@ my %ZONE_DEFAULTS = (
     },
     Z2 => {
         mac                    => '',
+        extra_sources          => '',
         power_on               => 0,
         source                 => 'Z2NET',
         quick_select           => '',
@@ -127,7 +129,7 @@ sub _allChangePrefKeys {
         push @keys, map { "$prefix$_" } qw(sync_volume force_volume_control poll_interval standby_poll_interval telnet_enabled telnet_port custom_names hidden_sources receiver_brand room_eq_type ip port);
         for my $zone (@ZONES) {
             my @props = qw(
-                mac power_on source quick_select startup_delay
+                mac extra_sources power_on source quick_select startup_delay
                 set_volume_on_power power_volume max_volume
                 pause_on_off_or_source resume_on_source
                 play_playlist_on_power playlist_type playlist dynamic_playlist shuffle play_only_if_empty
@@ -195,7 +197,58 @@ my %telnet_state;                 # Per-receiver Telnet socket, buffer, and reco
 my %telnet_init_timers;           # Active initial-query timer callbacks per receiver
 my %telnet_fail_safe_timers;      # Short settle timers for Telnet fail-safe evaluation
 my %internal_auto_pause_timers;   # Auto-pause clear timers per "$rec:$zone"
+my %active_zone_client_mac;       # per "$rec:$zone": normalized MAC of currently active player
+my %client_awaiting_resume;       # per $mac: 1 if player was auto-paused awaiting AVR source match
+my %client_internal_auto_pause;   # per $mac: 1 while executing internal auto-pause
+my %client_internal_ap_timers;    # per $mac: timer clearing %client_internal_auto_pause
+my %client_mismatch_counter;      # per $mac: consecutive mismatch poll count
+my %client_match_counter;         # per $mac: consecutive match poll count
+my %client_pending_resume;        # per $mac: 1 when power-on/source-switch resume awaits confirmation
+my %zone_pending_resume;          # per "$rec:$zone": single-client pending resume flag
+my %pending_ctrl_source;          # per "$rec:$zone": source selected via control menu awaiting AVR echo
 my %control_refresh_timers;       # Debounced control follow-up refresh timers per "$rec:$zone"
+my %receiver_channel_levels;      # per rec: { FL => -2.0, FR => 1.0, ... } (in dB, -12.0..+12.0)
+my %receiver_channel_order;       # per rec: [ 'FL', 'FR', 'C', 'SW', ... ]
+my %receiver_channel_source;      # per rec: 'avr' | 'fallback'
+my %receiver_channel_probe_time;  # per rec: hires timestamp of last CV? probe
+my %channel_tx_lock;              # per "$rec:$ch": hires timestamp until echo-suppression expires
+my %channel_refresh_timers;       # per rec: debounced CV? refresh timer after soundmode change
+
+my @CHANNEL_ORDER = qw(
+    FL FR C SW SW2 SL SR SBL SBR SB
+    FHL FHR FWL FWR
+    TFL TFR TML TMR TRL TRR
+    SDL SDR FDL FDR SHL SHR
+);
+
+my %CHANNEL_META = (
+    FL  => { str => 'PLUGIN_MARANTZDENONAVRMANAGER_CH_FL',  fallback => 'Front left' },
+    FR  => { str => 'PLUGIN_MARANTZDENONAVRMANAGER_CH_FR',  fallback => 'Front right' },
+    C   => { str => 'PLUGIN_MARANTZDENONAVRMANAGER_CH_C',   fallback => 'Center' },
+    SW  => { str => 'PLUGIN_MARANTZDENONAVRMANAGER_CH_SW',  fallback => 'Subwoofer' },
+    SW2 => { str => 'PLUGIN_MARANTZDENONAVRMANAGER_CH_SW2', fallback => 'Subwoofer 2' },
+    SL  => { str => 'PLUGIN_MARANTZDENONAVRMANAGER_CH_SL',  fallback => 'Surround left' },
+    SR  => { str => 'PLUGIN_MARANTZDENONAVRMANAGER_CH_SR',  fallback => 'Surround right' },
+    SBL => { str => 'PLUGIN_MARANTZDENONAVRMANAGER_CH_SBL', fallback => 'Surround back left' },
+    SBR => { str => 'PLUGIN_MARANTZDENONAVRMANAGER_CH_SBR', fallback => 'Surround back right' },
+    SB  => { str => 'PLUGIN_MARANTZDENONAVRMANAGER_CH_SB',  fallback => 'Surround back' },
+    FHL => { str => 'PLUGIN_MARANTZDENONAVRMANAGER_CH_FHL', fallback => 'Front height left' },
+    FHR => { str => 'PLUGIN_MARANTZDENONAVRMANAGER_CH_FHR', fallback => 'Front height right' },
+    FWL => { str => 'PLUGIN_MARANTZDENONAVRMANAGER_CH_FWL', fallback => 'Front wide left' },
+    FWR => { str => 'PLUGIN_MARANTZDENONAVRMANAGER_CH_FWR', fallback => 'Front wide right' },
+    TFL => { str => 'PLUGIN_MARANTZDENONAVRMANAGER_CH_TFL', fallback => 'Top front left' },
+    TFR => { str => 'PLUGIN_MARANTZDENONAVRMANAGER_CH_TFR', fallback => 'Top front right' },
+    TML => { str => 'PLUGIN_MARANTZDENONAVRMANAGER_CH_TML', fallback => 'Top middle left' },
+    TMR => { str => 'PLUGIN_MARANTZDENONAVRMANAGER_CH_TMR', fallback => 'Top middle right' },
+    TRL => { str => 'PLUGIN_MARANTZDENONAVRMANAGER_CH_TRL', fallback => 'Top rear left' },
+    TRR => { str => 'PLUGIN_MARANTZDENONAVRMANAGER_CH_TRR', fallback => 'Top rear right' },
+    SDL => { str => 'PLUGIN_MARANTZDENONAVRMANAGER_CH_SDL', fallback => 'Surround Dolby left' },
+    SDR => { str => 'PLUGIN_MARANTZDENONAVRMANAGER_CH_SDR', fallback => 'Surround Dolby right' },
+    FDL => { str => 'PLUGIN_MARANTZDENONAVRMANAGER_CH_FDL', fallback => 'Front Dolby left' },
+    FDR => { str => 'PLUGIN_MARANTZDENONAVRMANAGER_CH_FDR', fallback => 'Front Dolby right' },
+    SHL => { str => 'PLUGIN_MARANTZDENONAVRMANAGER_CH_SHL', fallback => 'Surround height left' },
+    SHR => { str => 'PLUGIN_MARANTZDENONAVRMANAGER_CH_SHR', fallback => 'Surround height right' },
+);
 
 # --------------------------------------------------------------------------
 # Logging & Time Helpers
@@ -259,8 +312,8 @@ sub _getZonePref {
 }
 
 sub _getZoneMaxVolume {
-    my ($rec, $zone) = @_;
-    my $raw = _getZonePref($rec, $zone, 'max_volume');
+    my ($rec, $zone, $client) = @_;
+    my $raw = $client ? _getClientZonePref($rec, $zone, $client, 'max_volume') : _getZonePref($rec, $zone, 'max_volume');
     return 98 unless defined $raw && $raw ne '';
     my $max = int($raw);
     $max = 0  if $max < 0;
@@ -269,8 +322,8 @@ sub _getZoneMaxVolume {
 }
 
 sub _getZoneStartupDelay {
-    my ($rec, $zone) = @_;
-    my $raw = _getZonePref($rec, $zone, 'startup_delay');
+    my ($rec, $zone, $client) = @_;
+    my $raw = $client ? _getClientZonePref($rec, $zone, $client, 'startup_delay') : _getZonePref($rec, $zone, 'startup_delay');
     return 1.2 unless defined $raw && $raw ne '';
     my $s = "$raw";
     $s =~ s/^\s+|\s+$//g;
@@ -284,15 +337,15 @@ sub _getZoneStartupDelay {
 }
 
 sub _getZoneStartupGraceSec {
-    my ($rec, $zone) = @_;
-    my $delay = _getZoneStartupDelay($rec, $zone);
+    my ($rec, $zone, $client) = @_;
+    my $delay = _getZoneStartupDelay($rec, $zone, $client);
     my $grace = int($delay + 6 + 0.999);
     return $grace > 8 ? $grace : 8;
 }
 
 sub _getZoneFailSafeGraceSec {
-    my ($rec, $zone) = @_;
-    my $delay = _getZoneStartupDelay($rec, $zone);
+    my ($rec, $zone, $client) = @_;
+    my $delay = _getZoneStartupDelay($rec, $zone, $client);
     my $grace = int($delay + 12 + 0.999);
     return $grace > 15 ? $grace : 15;
 }
@@ -346,24 +399,87 @@ sub _isReceiverEnabled {
     return (_getTargetIp($rec) ne '') ? 1 : 0;
 }
 
+sub _isValidIpv4Format {
+    my $ip = shift;
+    return 0 unless defined $ip && $ip =~ /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/;
+    my ($a, $b, $c, $d) = ($1, $2, $3, $4);
+    return ($a <= 255 && $b <= 255 && $c <= 255 && $d <= 255) ? 1 : 0;
+}
+
+sub _isPrivateOrSavedTarget {
+    my ($raw_ip, $rec_idx) = @_;
+    return 0 unless defined $raw_ip;
+    my $ip = $raw_ip;
+    return 0 if $ip =~ /[\r\n\x00-\x1f\x7f\@]/;
+    $ip =~ s/^\s+|\s+$//g;
+    $ip =~ s{^https?://}{}i;
+    $ip =~ s{/.*$}{};
+    $ip =~ s{:[0-9]+$}{};
+    return 0 unless _isValidIpv4Format($ip);
+
+    my ($a, $b) = split(/\./, $ip);
+    # Always block unspecified, loopback, link-local / cloud metadata, multicast, and reserved ranges
+    return 0 if $a == 0 || $a == 127;
+    return 0 if $a == 169 && $b == 254;
+    return 0 if $a >= 224;
+
+    # Allow RFC1918 private LAN addresses
+    return 1 if $a == 10;
+    return 1 if $a == 172 && $b >= 16 && $b <= 31;
+    return 1 if $a == 192 && $b == 168;
+
+    # Allow exact match to an already saved receiver IP (still subject to blocked ranges above)
+    my @saved_keys = defined($rec_idx)
+        ? (_recPrefix($rec_idx) . 'ip')
+        : ('ip', 'r2_ip');
+    for my $key (@saved_keys) {
+        my $saved = eval { $prefs->get($key) };
+        next unless defined $saved && $saved ne '';
+        $saved =~ s/^\s+|\s+$//g;
+        $saved =~ s{^https?://}{}i;
+        $saved =~ s{/.*$}{};
+        $saved =~ s{:[0-9]+$}{};
+        return 1 if $saved eq $ip;
+    }
+    return 0;
+}
+
+sub _hasUnsafeControlChars {
+    my $val = shift;
+    return 0 unless defined $val;
+    return ($val =~ /[\r\n\x00-\x1f\x7f]/) ? 1 : 0;
+}
+
 sub _cleanCmdParam {
     my $cmd = shift;
     return '' unless defined $cmd;
+    # Reject control characters (CR/LF/NUL/etc.) outright to prevent Telnet command injection
+    return '' if _hasUnsafeControlChars($cmd);
     $cmd =~ s/^\s+|\s+$//g;
     $cmd =~ s/^\?//;
     return '' if $cmd eq '' || $cmd eq 'NONE';
     return $cmd;
 }
 
+sub _isValidRoomPresetCmd {
+    my $cmd = shift;
+    return 0 unless defined $cmd && $cmd ne '';
+    return 0 if _hasUnsafeControlChars($cmd);
+    return ($cmd =~ /^(?:SPPR\s+\d+|PS[A-Z0-9 .:+_-]+)$/i) ? 1 : 0;
+}
+
 sub _formatSoundModeCmd {
     my $mode = _cleanCmdParam(shift);
     return '' if $mode eq '';
     $mode = 'MS' . $mode unless ($mode =~ /^MS/i);
+    return '' unless $mode =~ /^MS[A-Z0-9 .:+_\/-]+$/i;
     return $mode;
 }
 
 sub _formatRoomPresetCmd {
-    return _cleanCmdParam(shift);
+    my $rp = _cleanCmdParam(shift);
+    return '' unless _isValidRoomPresetCmd($rp);
+    return $rp;
 }
 
 sub _encodeDirectCmdParam {
@@ -419,23 +535,23 @@ sub _sendRoomPresetCommand {
 }
 
 sub _applyStartupAudioSettings {
-    my ($rec, $zone, $event_tag, $context_verb) = @_;
+    my ($rec, $zone, $event_tag, $context_verb, $client) = @_;
     return unless $zone eq 'MV';
 
     my $ip   = _getTargetIp($rec);
     my $port = _getTargetPort($rec);
     return unless $ip;
 
-    if (_getZonePref($rec, $zone, 'set_sound_mode_on_power')) {
-        my $sm_cmd = _formatSoundModeCmd(_getZonePref($rec, $zone, 'sound_mode'));
+    if (_getClientZonePref($rec, $zone, $client, 'set_sound_mode_on_power')) {
+        my $sm_cmd = _formatSoundModeCmd(_getClientZonePref($rec, $zone, $client, 'sound_mode'));
         if ($sm_cmd) {
             _infoLog("[$event_tag] Receiver $rec: Geluidsmodus $context_verb: $sm_cmd");
             _sendSoundModeCommand($ip, $port, $sm_cmd, $zone, $rec);
         }
     }
 
-    if (_getZonePref($rec, $zone, 'set_room_preset_on_power')) {
-        my $rp_cmd = _formatRoomPresetCmd(_getZonePref($rec, $zone, 'room_preset'));
+    if (_getClientZonePref($rec, $zone, $client, 'set_room_preset_on_power')) {
+        my $rp_cmd = _formatRoomPresetCmd(_getClientZonePref($rec, $zone, $client, 'room_preset'));
         if ($rp_cmd) {
             _infoLog("[$event_tag] Receiver $rec: Dirac/Audyssey preset $context_verb: $rp_cmd");
             _sendRoomPresetCommand($ip, $port, $rp_cmd, $zone, $rec);
@@ -537,6 +653,23 @@ sub _onPreferencesChanged {
     if (!defined $pref_name || $pref_name =~ /^r2_(?:ip|port|enabled)$/) {
         _clearReceiverDetectionCache(2);
     }
+    if (!defined $pref_name || $pref_name =~ /^(?:r2_)?(?:mac|extra_sources)_z[12]$/ || $pref_name eq 'r2_enabled') {
+        _forAllReceiverZones(sub {
+            my ($rec, $zone, $sk) = @_;
+            my $active = $active_zone_client_mac{$sk} || '';
+            if ($active) {
+                my $bindings = getZoneBindings($rec, $zone);
+                unless (grep { $_->{mac} eq $active } @$bindings) {
+                    delete $active_zone_client_mac{$sk};
+                }
+            }
+        });
+        eval {
+            if (Plugins::MarantzDenonAVRManager::Control->can('refreshMaterialActions')) {
+                Plugins::MarantzDenonAVRManager::Control::refreshMaterialActions();
+            }
+        };
+    }
     syncTelnetConnections();
     checkAndManagePolling();
 }
@@ -545,6 +678,11 @@ sub _cancelAllAutoPauseTimers {
     require Slim::Utils::Timers;
     for my $key (keys %internal_auto_pause_timers) {
         if (my $cb = delete $internal_auto_pause_timers{$key}) {
+            eval { Slim::Utils::Timers::killTimers(undef, $cb); };
+        }
+    }
+    for my $mac (keys %client_internal_ap_timers) {
+        if (my $cb = delete $client_internal_ap_timers{$mac}) {
             eval { Slim::Utils::Timers::killTimers(undef, $cb); };
         }
     }
@@ -595,21 +733,36 @@ sub _forgetClientState {
         delete $mute_syncing_clients{$mac};
         delete $last_marantz_synced_mute{$mac};
         delete $last_marantz_mute_sync_time{$mac};
+        if (my $ap_cb = delete $client_internal_ap_timers{$mac}) {
+            eval { Slim::Utils::Timers::killTimers(undef, $ap_cb); };
+        }
+        delete $client_awaiting_resume{$mac};
+        delete $client_internal_auto_pause{$mac};
+        delete $client_mismatch_counter{$mac};
+        delete $client_match_counter{$mac};
+        delete $client_pending_resume{$mac};
+        for my $sk (keys %active_zone_client_mac) {
+            delete $active_zone_client_mac{$sk} if ($active_zone_client_mac{$sk} || '') eq $mac;
+        }
     }
 
     my ($rec, $zone) = getClientBinding($client);
     if ($rec && $zone) {
         my $state_key = "$rec:$zone";
-        _cancelIdlePowerOff($state_key);
-        _cancelZoneTimers($state_key);
-        if (my $ap_cb = delete $internal_auto_pause_timers{$state_key}) {
-            eval { Slim::Utils::Timers::killTimers(undef, $ap_cb); };
+        unless (_isAnyZoneClientPlaying($rec, $zone, $client)) {
+            _cancelIdlePowerOff($state_key);
+            _cancelZoneTimers($state_key);
+            if (my $ap_cb = delete $internal_auto_pause_timers{$state_key}) {
+                eval { Slim::Utils::Timers::killTimers(undef, $ap_cb); };
+            }
+            delete $zone_is_playing{$state_key};
+            delete $zone_awaiting_resume{$state_key};
+            delete $internal_auto_pause{$state_key};
+            delete $mismatch_counter{$state_key};
+            delete $match_counter{$state_key};
+            delete $zone_pending_resume{$state_key};
+            delete $pending_ctrl_source{$state_key};
         }
-        delete $zone_is_playing{$state_key};
-        delete $zone_awaiting_resume{$state_key};
-        delete $internal_auto_pause{$state_key};
-        delete $mismatch_counter{$state_key};
-        delete $match_counter{$state_key};
     }
 }
 
@@ -630,6 +783,7 @@ sub shutdownPlugin {
     _cancelAllIdleTimers();
     _cancelAllAutoPauseTimers();
     _cancelAllControlRefreshTimers();
+    _cancelAllChannelRefreshTimers();
     require Slim::Utils::Timers;
     for my $mac (keys %sync_unlock_timers) {
         if (my $cb = delete $sync_unlock_timers{$mac}) {
@@ -650,6 +804,12 @@ sub shutdownPlugin {
     %last_marantz_synced_mute    = ();
     %last_marantz_mute_sync_time = ();
     %last_lms_mute_tx            = ();
+    %active_zone_client_mac      = ();
+    %client_awaiting_resume      = ();
+    %client_internal_auto_pause  = ();
+    %client_mismatch_counter     = ();
+    %client_match_counter        = ();
+    %client_pending_resume       = ();
     %receiver_power_state        = ();
     %receiver_source_state       = ();
     %receiver_surround_state     = ();
@@ -661,6 +821,11 @@ sub shutdownPlugin {
     %receiver_sleep_state        = ();
     %receiver_dimmer_state       = ();
     %receiver_eco_state          = ();
+    %receiver_channel_levels     = ();
+    %receiver_channel_order      = ();
+    %receiver_channel_source     = ();
+    %receiver_channel_probe_time = ();
+    %channel_tx_lock             = ();
     %http_poll_in_flight         = ();
     %receiver_model_state        = ();
     %receiver_brand_detected     = ();
@@ -674,6 +839,8 @@ sub shutdownPlugin {
     %last_startup_dispatch_time  = ();
     %mismatch_counter            = ();
     %match_counter               = ();
+    %zone_pending_resume         = ();
+    %pending_ctrl_source         = ();
     %receiver_poll_interval_used = ();
     %receiver_http_errors        = ();
     %telnet_state                = ();
@@ -757,13 +924,13 @@ sub _resyncFixedClientFromAvr {
     my $restore_vol;
     if (defined $receiver_volume_state{$state_key}) {
         $restore_vol = int($receiver_volume_state{$state_key});
-    } elsif (_getZonePref($rec, $zone, 'set_volume_on_power')) {
-        my $pv = _getZonePref($rec, $zone, 'power_volume');
+    } elsif (_getClientZonePref($rec, $zone, $client, 'set_volume_on_power')) {
+        my $pv = _getClientZonePref($rec, $zone, $client, 'power_volume');
         $restore_vol = int($pv) if defined $pv && $pv ne '';
     }
     return unless defined $restore_vol;
 
-    my $max_vol = _getZoneMaxVolume($rec, $zone);
+    my $max_vol = _getZoneMaxVolume($rec, $zone, $client);
     $restore_vol = 0        if $restore_vol < 0;
     $restore_vol = $max_vol if $restore_vol > $max_vol;
 
@@ -800,15 +967,19 @@ sub clientLifecycleCallback {
             my $client_name = _clientName($client);
             my $pwr         = eval { $client->power() };
             if (defined $pwr && !$pwr) {
-                $zone_is_playing{$state_key} = 0;
-                if (_getZonePref($rec, $zone, 'power_off_on_standby')) {
-                    _debugLog("[POWER EVENT] Player '$client_name' ($state_key) powered OFF. Triggering immediate zone power-off (standby).");
-                    _cancelIdlePowerOff($state_key);
-                    _cancelZoneTimers($state_key);
-                    _executeIdlePowerOff($rec, $zone, $client, 0, 'Player Standby');
+                if (_isAnyZoneClientPlaying($rec, $zone, $client)) {
+                    _debugLog("[POWER EVENT] Player '$client_name' ($state_key) powered OFF, but another bound player in Receiver $rec Zone $zone is actively playing. Keeping zone ON.");
                 } else {
-                    _debugLog("[POWER EVENT] Player '$client_name' ($state_key) powered OFF. Scheduling idle power-off check.");
-                    _scheduleIdlePowerOff($rec, $zone, $client, "Player Power OFF");
+                    $zone_is_playing{$state_key} = 0;
+                    if (_getClientZonePref($rec, $zone, $client, 'power_off_on_standby')) {
+                        _debugLog("[POWER EVENT] Player '$client_name' ($state_key) powered OFF. Triggering immediate zone power-off (standby).");
+                        _cancelIdlePowerOff($state_key);
+                        _cancelZoneTimers($state_key);
+                        _executeIdlePowerOff($rec, $zone, $client, 0, 'Player Standby');
+                    } else {
+                        _debugLog("[POWER EVENT] Player '$client_name' ($state_key) powered OFF. Scheduling idle power-off check.");
+                        _scheduleIdlePowerOff($rec, $zone, $client, "Player Power OFF");
+                    }
                 }
             } elsif (defined $pwr && $pwr) {
                 _debugLog("[POWER EVENT] Player '$client_name' ($state_key) powered ON. Cancelling idle timer.");
@@ -869,7 +1040,7 @@ sub _scheduleIdlePowerOff {
     return unless $rec && $zone && $client;
 
     my $state_key = "$rec:$zone";
-    unless (_getZonePref($rec, $zone, 'power_off_on_idle')) {
+    unless (_getClientZonePref($rec, $zone, $client, 'power_off_on_idle')) {
         _debugLog("[IDLE TIMER] Auto power-off on idle disabled for Receiver $rec Zone $zone.");
         return;
     }
@@ -879,12 +1050,19 @@ sub _scheduleIdlePowerOff {
         return;
     }
 
-    if ($internal_auto_pause{$state_key} || $zone_awaiting_resume{$state_key}) {
+    my $c_mac = _clientMac($client);
+    if ($internal_auto_pause{$state_key} || $zone_awaiting_resume{$state_key}
+        || ($c_mac && ($client_internal_auto_pause{$c_mac} || $client_awaiting_resume{$c_mac}))) {
         _debugLog("[IDLE TIMER] Receiver $rec Zone $zone: Internal fail-safe auto-pause in progress. Skipping idle timer.");
         return;
     }
 
-    my $timeout_min = _getZonePref($rec, $zone, 'idle_timeout');
+    if (_isAnyZoneClientPlaying($rec, $zone, $client)) {
+        _debugLog("[IDLE TIMER] Receiver $rec Zone $zone: Another bound player in this zone is actively playing. Skipping idle timer.");
+        return;
+    }
+
+    my $timeout_min = _getClientZonePref($rec, $zone, $client, 'idle_timeout');
     $timeout_min = 10 unless defined $timeout_min && $timeout_min ne '';
     $timeout_min = int($timeout_min);
 
@@ -938,6 +1116,11 @@ sub _executeIdlePowerOff {
         return;
     }
 
+    if (_isAnyZoneClientPlaying($rec, $zone, $client)) {
+        _infoLog("[IDLE TIMER ABORTED] Receiver $rec Zone $zone: Another bound player in this zone is actively playing. Power-off aborted.");
+        return;
+    }
+
     if ($is_standby_trigger && $client && eval { my $p = $client->power(); defined($p) && $p }) {
         _infoLog("[IDLE TIMER ABORTED] Receiver $rec Zone $zone: Player '$client_name' powered back ON. Standby power-off aborted.");
         return;
@@ -950,10 +1133,19 @@ sub _executeIdlePowerOff {
 
     my $configured_source = _getZonePref($rec, $zone, 'source');
     my $reported_source   = $receiver_source_state{$state_key};
-    if (defined $reported_source && $reported_source ne '' && !_isSourceMatch($configured_source, $reported_source)) {
+    if (defined $reported_source && $reported_source ne '' && !_doesInputMatchAnyZoneSource($rec, $zone, $reported_source)) {
         _infoLog(sprintf("[IDLE TIMER ABORTED] Receiver %d Zone %s: Source is currently '%s' (configured: '%s'). Receiver in active use on another input. Power-off aborted.",
             $rec, $zone, $reported_source, $configured_source));
         return;
+    }
+
+    if ($is_standby_trigger && $client && defined $reported_source && $reported_source ne '') {
+        my $trigger_source = _getClientSourceForZone($rec, $zone, $client);
+        if (!_isSourceMatch($trigger_source, $reported_source)) {
+            _infoLog(sprintf("[IDLE TIMER ABORTED] Receiver %d Zone %s: Standby player '%s' uses '%s', while AVR is active on '%s'. Standby power-off aborted.",
+                $rec, $zone, $client_name, $trigger_source, $reported_source));
+            return;
+        }
     }
 
     my $other_zone         = ($zone eq 'MV') ? 'Z2' : 'MV';
@@ -1011,35 +1203,209 @@ sub _cancelAllZoneTimers {
 }
 
 # --------------------------------------------------------------------------
-# Helper: Determine Receiver (1 or 2) and Zone ('MV' or 'Z2') for Client
+# Helper: Multi-Source Zone Bindings & Receiver/Zone Resolution
 # --------------------------------------------------------------------------
-sub getClientBinding {
+sub _decodeJsonArraySafe {
+    my $raw = shift;
+    return [] unless defined $raw && $raw ne '';
+    my $trimmed = "$raw";
+    $trimmed =~ s/^\s+|\s+$//g;
+    return [] unless $trimmed =~ /^\[/;
+
+    my $decoded;
+    for my $mod (qw(JSON::XS JSON JSON::PP)) {
+        $decoded = eval {
+            if ($mod eq 'JSON::XS') {
+                require JSON::XS;
+                return JSON::XS::decode_json($trimmed);
+            } elsif ($mod eq 'JSON') {
+                require JSON;
+                return JSON::decode_json($trimmed);
+            } else {
+                require JSON::PP;
+                return JSON::PP->new->utf8(0)->decode($trimmed);
+            }
+        };
+        last if !$@ && ref($decoded) eq 'ARRAY';
+        $decoded = undef;
+    }
+    return (ref($decoded) eq 'ARRAY') ? $decoded : [];
+}
+
+sub _normalizeZoneSourceCmd {
+    my ($raw_src, $zone) = @_;
+    my $src = _cleanCmdParam($raw_src);
+    return '' unless $src ne '';
+    $zone = ($zone && uc($zone) eq 'Z2') ? 'Z2' : 'MV';
+    $src = uc($src);
+    if ($zone eq 'Z2') {
+        $src =~ s/^SI//;
+        $src = "Z2$src" unless $src =~ /^Z2/;
+    } else {
+        $src =~ s/^Z2//;
+        $src = "SI$src" unless $src =~ /^SI/;
+    }
+    return $src;
+}
+
+my @EXTRA_PLAYER_OPT_KEYS = qw(
+    power_on startup_delay
+    set_sound_mode_on_power
+    set_room_preset_on_power room_preset
+    play_playlist_on_power playlist_type playlist dynamic_playlist shuffle play_only_if_empty
+    pause_on_off_or_source resume_on_source power_off_on_standby power_off_on_idle idle_timeout
+    set_volume_on_power power_volume max_volume
+);
+
+sub parseExtraZoneSources {
+    my ($raw, $zone) = @_;
+    $zone = ($zone && uc($zone) eq 'Z2') ? 'Z2' : 'MV';
+    my $arr = _decodeJsonArraySafe($raw);
+    my (@out, %seen);
+    for my $item (@$arr) {
+        next unless ref($item) eq 'HASH';
+        my $mac = _normalizeMac($item->{mac});
+        next unless $mac && length($mac) == 12;
+        next if $seen{$mac}++;
+        my $src = _normalizeZoneSourceCmd($item->{source}, $zone);
+        my $qs  = _formatQuickSelectCmd($item->{quick_select}, $zone);
+        my $sm  = ($zone eq 'MV') ? _formatSoundModeCmd($item->{sound_mode}) : '';
+        my $rec_out = {
+            mac          => $mac,
+            display_mac  => join(':', ($mac =~ /../g)),
+            source       => $src,
+            quick_select => $qs,
+            sound_mode   => $sm,
+        };
+        for my $k (@EXTRA_PLAYER_OPT_KEYS) {
+            next if $zone ne 'MV' && ($k eq 'set_sound_mode_on_power' || $k eq 'set_room_preset_on_power' || $k eq 'room_preset');
+            if (exists $item->{$k} && defined $item->{$k} && "$item->{$k}" ne '') {
+                my $val = "$item->{$k}";
+                $val =~ s/[\r\n\x00-\x1f]//g;
+                $rec_out->{$k} = $val if $val ne '';
+            }
+        }
+        push @out, $rec_out;
+    }
+    return \@out;
+}
+
+sub getZoneBindings {
+    my ($rec, $zone) = @_;
+    $rec  = ($rec && $rec == 2) ? 2 : 1;
+    $zone = ($zone && uc($zone) eq 'Z2') ? 'Z2' : 'MV';
+
+    my $zone_default_src = _getZonePref($rec, $zone, 'source') || ($zone eq 'Z2' ? 'Z2NET' : 'SISAT/CBL');
+    my $zone_default_qs  = _getZonePref($rec, $zone, 'quick_select') || '';
+    my $zone_default_sm  = ($zone eq 'MV') ? (_getZonePref($rec, $zone, 'sound_mode') || '') : '';
+
+    my (@bindings, %seen);
+    my $primary_mac = _normalizeMac(_getZonePref($rec, $zone, 'mac'));
+    if ($primary_mac) {
+        $seen{$primary_mac} = 1;
+        push @bindings, {
+            rec                    => $rec,
+            zone                   => $zone,
+            mac                    => $primary_mac,
+            display_mac            => join(':', ($primary_mac =~ /../g)),
+            source                 => $zone_default_src,
+            raw_source             => $zone_default_src,
+            quick_select           => $zone_default_qs,
+            sound_mode             => $zone_default_sm,
+            has_custom_source      => 0,
+            has_custom_sound_mode  => 0,
+            is_primary             => 1,
+        };
+    }
+
+    my $extras = parseExtraZoneSources(_getZonePref($rec, $zone, 'extra_sources'), $zone);
+    for my $item (@$extras) {
+        my $mac = $item->{mac};
+        next if !$mac || $seen{$mac}++;
+        my $custom_src  = $item->{source} || '';
+        my $eff_src     = $custom_src || $zone_default_src;
+        my $diff_source = ($custom_src && !_isSourceMatch($custom_src, $zone_default_src)) ? 1 : 0;
+        my $eff_qs      = $item->{quick_select} || ($diff_source ? '' : ($custom_src ? '' : $zone_default_qs));
+        my $custom_sm   = ($zone eq 'MV') ? ($item->{sound_mode} || '') : '';
+        my $eff_sm      = $custom_sm || $zone_default_sm;
+        my $b_entry = {
+            rec                    => $rec,
+            zone                   => $zone,
+            mac                    => $mac,
+            display_mac            => $item->{display_mac},
+            source                 => $eff_src,
+            raw_source             => $custom_src,
+            quick_select           => $eff_qs,
+            sound_mode             => $eff_sm,
+            has_custom_source      => $diff_source,
+            has_custom_sound_mode  => ($custom_sm ? 1 : 0),
+            has_custom_room_preset => ($zone eq 'MV' && defined($item->{room_preset}) && $item->{room_preset} ne '') ? 1 : 0,
+            is_primary             => 0,
+        };
+        for my $k (@EXTRA_PLAYER_OPT_KEYS) {
+            $b_entry->{$k} = $item->{$k} if exists $item->{$k} && defined $item->{$k} && $item->{$k} ne '';
+        }
+        push @bindings, $b_entry;
+    }
+
+    return \@bindings;
+}
+
+sub getClientBindingDetails {
     my $client = shift;
     my $mac = _clientMac($client);
-    return () unless $mac;
+    return undef unless $mac;
 
     for my $rec (@RECEIVERS) {
         next if $rec == 2 && !$prefs->get('r2_enabled');
         for my $zone (@ZONES) {
-            my $bound = _normalizeMac(_getZonePref($rec, $zone, 'mac'));
-            return ($rec, $zone) if $bound && $mac eq $bound;
+            my $bindings = getZoneBindings($rec, $zone);
+            for my $b (@$bindings) {
+                return $b if $b->{mac} eq $mac;
+            }
         }
     }
 
-    # Backward Compatibility Fallback for Receiver 1 Zone 1
-    my $mac_r1_z1 = _normalizeMac($prefs->get('mac_z1'));
-    my $mac_r1_z2 = _normalizeMac($prefs->get('mac_z2'));
-    if (!$mac_r1_z1 && (!$mac_r1_z2 || $mac ne $mac_r1_z2)) {
-        my $r2_on = $prefs->get('r2_enabled') ? 1 : 0;
-        my $r2_z1 = $r2_on ? _normalizeMac($prefs->get('r2_mac_z1')) : '';
-        my $r2_z2 = $r2_on ? _normalizeMac($prefs->get('r2_mac_z2')) : '';
-        if ((!$r2_z1 || $mac ne $r2_z1) && (!$r2_z2 || $mac ne $r2_z2)) {
-            my @all_clients = eval { Slim::Player::Client::clients() };
-            return (1, 'MV') if scalar(@all_clients) <= 1;
+    # Backward Compatibility Fallback for Receiver 1 Zone 1 when no explicit bindings exist
+    my $r1_z1_bindings = getZoneBindings(1, 'MV');
+    if (!scalar(@$r1_z1_bindings)) {
+        my @all_clients = eval { Slim::Player::Client::clients() };
+        if (scalar(@all_clients) <= 1) {
+            my $is_bound_elsewhere = 0;
+            for my $rec (@RECEIVERS) {
+                next if $rec == 2 && !$prefs->get('r2_enabled');
+                for my $zone (@ZONES) {
+                    next if $rec == 1 && $zone eq 'MV';
+                    for my $b (@{ getZoneBindings($rec, $zone) }) {
+                        $is_bound_elsewhere = 1 if $b->{mac} eq $mac;
+                    }
+                }
+            }
+            if (!$is_bound_elsewhere) {
+                return {
+                    rec                   => 1,
+                    zone                  => 'MV',
+                    mac                   => $mac,
+                    display_mac           => join(':', ($mac =~ /../g)),
+                    source                => _getZonePref(1, 'MV', 'source') || 'SISAT/CBL',
+                    raw_source            => '',
+                    quick_select          => _getZonePref(1, 'MV', 'quick_select') || '',
+                    sound_mode            => _getZonePref(1, 'MV', 'sound_mode') || '',
+                    has_custom_source     => 0,
+                    has_custom_sound_mode => 0,
+                    is_primary            => 1,
+                };
+            }
         }
     }
 
-    return ();
+    return undef;
+}
+
+sub getClientBinding {
+    my $client = shift;
+    my $d = getClientBindingDetails($client);
+    return $d ? ($d->{rec}, $d->{zone}) : ();
 }
 
 sub getClientZone {
@@ -1048,34 +1414,187 @@ sub getClientZone {
     return $zone || '';
 }
 
-sub _getClientForReceiverZone {
+sub _getBindingForClientInZone {
+    my ($rec, $zone, $client) = @_;
+    my $mac = _clientMac($client);
+    my $bindings = getZoneBindings($rec, $zone);
+    if ($mac) {
+        for my $b (@$bindings) {
+            return $b if $b->{mac} eq $mac;
+        }
+    }
+    return {
+        rec                   => $rec,
+        zone                  => $zone,
+        mac                   => $mac,
+        source                => _getZonePref($rec, $zone, 'source') || ($zone eq 'Z2' ? 'Z2NET' : 'SISAT/CBL'),
+        raw_source            => '',
+        quick_select          => _getZonePref($rec, $zone, 'quick_select') || '',
+        sound_mode            => ($zone eq 'MV') ? (_getZonePref($rec, $zone, 'sound_mode') || '') : '',
+        has_custom_source     => 0,
+        has_custom_sound_mode => 0,
+        is_primary            => 1,
+    };
+}
+
+sub _getClientZonePref {
+    my ($rec, $zone, $client, $key) = @_;
+    return undef unless $rec && $zone && $key;
+    if ($client) {
+        my $b = _getBindingForClientInZone($rec, $zone, $client);
+        if ($b && exists $b->{$key} && defined $b->{$key} && "$b->{$key}" ne '') {
+            return $b->{$key};
+        }
+    }
+    return _getZonePref($rec, $zone, $key);
+}
+
+sub _getClientSourceForZone {
+    my ($rec, $zone, $client) = @_;
+    my $b = _getBindingForClientInZone($rec, $zone, $client);
+    return $b->{source};
+}
+
+sub _doesInputMatchAnyZoneSource {
+    my ($rec, $zone, $reported_input) = @_;
+    return 0 unless defined $reported_input && $reported_input ne '';
+    my $bindings = getZoneBindings($rec, $zone);
+    if (scalar(@$bindings)) {
+        for my $b (@$bindings) {
+            return 1 if _isSourceMatch($b->{source}, $reported_input);
+        }
+        return 0;
+    }
+    my $fallback_src = _getZonePref($rec, $zone, 'source');
+    return _isSourceMatch($fallback_src, $reported_input);
+}
+
+sub _getZoneBoundClients {
     my ($rec, $zone) = @_;
     my @clients = eval { Slim::Player::Client::clients() };
-    return undef unless scalar(@clients);
+    return () unless scalar(@clients);
 
-    my $target_mac = _normalizeMac(_getZonePref($rec, $zone, 'mac'));
-    if ($target_mac) {
-        for my $c (@clients) {
-            return $c if $c && _clientMac($c) eq $target_mac;
+    my $bindings = getZoneBindings($rec, $zone);
+    if (scalar(@$bindings)) {
+        my %by_mac = map { _clientMac($_) => $_ } grep { $_ && _clientMac($_) } @clients;
+        my @matched;
+        for my $b (@$bindings) {
+            push @matched, $by_mac{$b->{mac}} if $by_mac{$b->{mac}};
         }
-        return undef;
+        return @matched;
     }
 
     if ($rec == 1 && $zone eq 'MV' && scalar(@clients) <= 1) {
-        my $mac_z2 = _normalizeMac($prefs->get('mac_z2'));
-        my $r2_on  = $prefs->get('r2_enabled') ? 1 : 0;
-        my $r2_z1  = $r2_on ? _normalizeMac($prefs->get('r2_mac_z1')) : '';
-        my $r2_z2  = $r2_on ? _normalizeMac($prefs->get('r2_mac_z2')) : '';
+        my %other_macs;
+        for my $r (@RECEIVERS) {
+            next if $r == 2 && !$prefs->get('r2_enabled');
+            for my $z (@ZONES) {
+                next if $r == 1 && $z eq 'MV';
+                $other_macs{$_->{mac}} = 1 for @{ getZoneBindings($r, $z) };
+            }
+        }
         for my $c (@clients) {
             next unless $c;
             my $mac = _clientMac($c);
-            next if $mac_z2 && $mac eq $mac_z2;
-            next if $r2_z1  && $mac eq $r2_z1;
-            next if $r2_z2  && $mac eq $r2_z2;
-            return $c;
+            next if $mac && $other_macs{$mac};
+            return ($c);
         }
     }
-    return undef;
+    return ();
+}
+
+sub _isAnyZoneClientPlaying {
+    my ($rec, $zone, $exclude_client) = @_;
+    my $excl_mac = $exclude_client ? _clientMac($exclude_client) : '';
+    for my $c (_getZoneBoundClients($rec, $zone)) {
+        next unless $c;
+        next if $excl_mac && _clientMac($c) eq $excl_mac;
+        return 1 if eval { $c->isPlaying() };
+    }
+    return 0;
+}
+
+sub _isAnyMatchingZoneClientPlaying {
+    my ($rec, $zone, $exclude_client, $reported_input) = @_;
+    my $excl_mac = $exclude_client ? _clientMac($exclude_client) : '';
+    for my $c (_getZoneBoundClients($rec, $zone)) {
+        next unless $c;
+        next if $excl_mac && _clientMac($c) eq $excl_mac;
+        next unless eval { $c->isPlaying() };
+        return 1 if !defined($reported_input) || $reported_input eq '';
+        my $src = _getClientSourceForZone($rec, $zone, $c);
+        return 1 if _isSourceMatch($src, $reported_input);
+    }
+    return 0;
+}
+
+sub _getClientsForZoneSource {
+    my ($rec, $zone, $reported_input) = @_;
+    return () unless defined $reported_input && $reported_input ne '';
+    my @out;
+    for my $c (_getZoneBoundClients($rec, $zone)) {
+        my $src = _getClientSourceForZone($rec, $zone, $c);
+        push @out, $c if _isSourceMatch($src, $reported_input);
+    }
+    return @out;
+}
+
+sub _getClientForReceiverZone {
+    my ($rec, $zone) = @_;
+    my @bound = _getZoneBoundClients($rec, $zone);
+    return undef unless scalar(@bound);
+
+    my $state_key  = "$rec:$zone";
+    my $active_mac = $active_zone_client_mac{$state_key} || '';
+
+    my @playing = grep { eval { $_->isPlaying() } } @bound;
+    if (@playing) {
+        if ($active_mac) {
+            for my $c (@playing) {
+                return $c if _clientMac($c) eq $active_mac;
+            }
+        }
+        return $playing[0];
+    }
+
+    my $pwr = $receiver_power_state{$state_key} || '';
+    my $inp = $receiver_source_state{$state_key} || '';
+    if ($pwr eq 'ON' && $inp ne '') {
+        my @src_matches = _getClientsForZoneSource($rec, $zone, $inp);
+        if (@src_matches) {
+            if ($active_mac) {
+                for my $c (@src_matches) {
+                    return $c if _clientMac($c) eq $active_mac;
+                }
+            }
+            return $src_matches[0];
+        }
+    }
+
+    if ($active_mac) {
+        for my $c (@bound) {
+            return $c if _clientMac($c) eq $active_mac;
+        }
+    }
+
+    return $bound[0];
+}
+
+sub _isClientActiveForZone {
+    my ($rec, $zone, $client) = @_;
+    return 0 unless $rec && $zone && $client;
+    my $mac = _clientMac($client);
+    return 0 unless $mac;
+
+    my @bound = _getZoneBoundClients($rec, $zone);
+    return 1 if scalar(@bound) <= 1;
+
+    return 1 if eval { $client->isPlaying() };
+    return 0 if _isAnyZoneClientPlaying($rec, $zone, $client);
+
+    my $active_client = _getClientForReceiverZone($rec, $zone);
+    return 1 unless $active_client;
+    return (_clientMac($active_client) eq $mac) ? 1 : 0;
 }
 
 sub _getClientForZone {
@@ -1107,13 +1626,18 @@ sub playTriggerCallback {
     my $is_explicit_pause   = (grep({ defined $_ && $_ eq '1' } @p_vals) || $req_str =~ /\bpause\s+1\b/i);
     my $is_explicit_unpause = (grep({ defined $_ && $_ eq '0' } @p_vals) || $req_str =~ /\bpause\s+0\b/i);
 
-    if ($internal_auto_pause{$state_key}) {
+    my $mac = _clientMac($client);
+    if ($internal_auto_pause{$state_key} || ($mac && $client_internal_auto_pause{$mac})) {
         if ($is_explicit_pause || ($request->isCommand([['pause']]) && !$is_explicit_unpause)) {
-            delete $internal_auto_pause{$state_key};
+            delete $internal_auto_pause{$state_key} unless _isAnyZoneClientPlaying($rec, $zone, $client);
+            delete $client_internal_auto_pause{$mac} if $mac;
             _debugLog("[EVENT IN] playTriggerCallback handled internal fail-safe auto-pause for '$client_name'");
             return;
         }
-        delete $internal_auto_pause{$state_key} if $is_explicit_unpause;
+        if ($is_explicit_unpause) {
+            delete $internal_auto_pause{$state_key};
+            delete $client_internal_auto_pause{$mac} if $mac;
+        }
     }
 
     if ($request->isCommand([['stop']]) ||
@@ -1154,11 +1678,12 @@ sub playTriggerCallback {
 
     _cancelIdlePowerOff($state_key);
 
-    my $configured_source = _getZonePref($rec, $zone, 'source');
+    my $configured_source = _getClientSourceForZone($rec, $zone, $client);
     my $is_already_on     = ($receiver_power_state{$state_key} && $receiver_power_state{$state_key} eq 'ON');
     my $is_source_match   = ($receiver_source_state{$state_key} && _isSourceMatch($configured_source, $receiver_source_state{$state_key}));
+    my $same_active       = (!$active_zone_client_mac{$state_key} || ($mac && $active_zone_client_mac{$state_key} eq $mac)) ? 1 : 0;
 
-    if ($client->isPlaying() && $zone_is_playing{$state_key} && $is_already_on && $is_source_match) {
+    if ($client->isPlaying() && $zone_is_playing{$state_key} && $is_already_on && $is_source_match && $same_active && !_isAnyZoneClientPlaying($rec, $zone, $client)) {
         _debugLog("[EVENT IN] playTriggerCallback ignored for '$client_name': playback already active on Receiver $rec Zone $zone and confirmed ON on correct source ('$req_str')");
         return;
     }
@@ -1169,11 +1694,42 @@ sub playTriggerCallback {
 # --------------------------------------------------------------------------
 # Central Power & Source Manager: Guarantees Marantz Power-ON and Correct Source
 # --------------------------------------------------------------------------
+sub _autoPauseSiblingZoneClients {
+    my ($rec, $zone, $active_client) = @_;
+    my $active_mac = $active_client ? _clientMac($active_client) : '';
+    for my $other (_getZoneBoundClients($rec, $zone)) {
+        next unless $other;
+        my $other_mac = _clientMac($other);
+        next if $active_mac && $other_mac && $other_mac eq $active_mac;
+        next unless eval { $other->isPlaying() };
+        my $other_name = _clientName($other);
+        _infoLog("[MULTI-SOURCE] Auto-pausing sibling player '$other_name' in Receiver $rec Zone $zone because another zone source became active.");
+        if ($other_mac) {
+            $client_internal_auto_pause{$other_mac} = 1;
+            $client_awaiting_resume{$other_mac}     = 1;
+            eval {
+                require Slim::Utils::Timers;
+                if (my $old = delete $client_internal_ap_timers{$other_mac}) {
+                    Slim::Utils::Timers::killTimers(undef, $old);
+                }
+                my $cb = sub {
+                    delete $client_internal_ap_timers{$other_mac};
+                    delete $client_internal_auto_pause{$other_mac};
+                };
+                $client_internal_ap_timers{$other_mac} = $cb;
+                Slim::Utils::Timers::setTimer(undef, _hiresTime() + 3.0, $cb);
+            };
+        }
+        eval { $other->execute(['pause', 1]); };
+    }
+}
+
 sub ensurePowerAndSource {
     my ($client, $rec, $zone, $reason) = @_;
     return unless $client && $rec && $zone;
 
     my $client_name = _clientName($client);
+    my $mac         = _clientMac($client);
     my $ip          = _getTargetIp($rec);
     my $port        = _getTargetPort($rec);
 
@@ -1184,38 +1740,53 @@ sub ensurePowerAndSource {
 
     my $state_key = "$rec:$zone";
     my $now       = time();
+    my $prev_mac  = $active_zone_client_mac{$state_key} || '';
+    my $switched_player = ($mac && $prev_mac && $prev_mac ne $mac) ? 1 : 0;
 
-    if ($last_poweron_time{$state_key} && ($now - $last_poweron_time{$state_key} < 2)) {
+    if (!$switched_player && $last_poweron_time{$state_key} && ($now - $last_poweron_time{$state_key} < 2)) {
         my $elapsed = $now - $last_poweron_time{$state_key};
         _debugLog("[ACTION OUT] Debounce active for Receiver $rec Zone $zone ($elapsed s < 2s). Skipping duplicate dispatch.");
         return;
     }
 
-    $last_poweron_time{$state_key}    = $now;
-    $zone_is_playing{$state_key}      = 1;
-    $zone_awaiting_resume{$state_key} = 0;
-    $mismatch_counter{$state_key}     = 0;
-    $match_counter{$state_key}        = 0;
+    $active_zone_client_mac{$state_key} = $mac if $mac;
+    $last_poweron_time{$state_key}      = $now;
+    $zone_is_playing{$state_key}        = 1;
+    $zone_awaiting_resume{$state_key}   = 0;
+    $mismatch_counter{$state_key}       = 0;
+    $match_counter{$state_key}          = 0;
+    $zone_pending_resume{$state_key}    = 0;
+    delete $pending_ctrl_source{$state_key};
+    if ($mac) {
+        $client_awaiting_resume{$mac}  = 0;
+        $client_mismatch_counter{$mac} = 0;
+        $client_match_counter{$mac}    = 0;
+        $client_pending_resume{$mac}   = 0;
+    }
 
+    _autoPauseSiblingZoneClients($rec, $zone, $client);
+    my $binding          = _getBindingForClientInZone($rec, $zone, $client);
     my $is_already_on    = ($receiver_power_state{$state_key} && $receiver_power_state{$state_key} eq 'ON') ? 1 : 0;
-    my $power_on_enabled = _getZonePref($rec, $zone, 'power_on');
+    my $power_on_enabled = _getClientZonePref($rec, $zone, $client, 'power_on');
     my $power_cmd        = $power_on_enabled ? ($zone eq 'Z2' ? 'Z2ON' : 'ZMON') : undef;
-    my $source_cmd       = _getZonePref($rec, $zone, 'source') || ($zone eq 'Z2' ? 'Z2NET' : 'SISAT/CBL');
-    my $vol              = (!$is_already_on && _getZonePref($rec, $zone, 'set_volume_on_power')) ? _getZonePref($rec, $zone, 'power_volume') : undef;
+    my $source_cmd       = $binding->{source} || _getZonePref($rec, $zone, 'source') || ($zone eq 'Z2' ? 'Z2NET' : 'SISAT/CBL');
+    my $has_player_vol   = (exists($binding->{set_volume_on_power}) && $binding->{set_volume_on_power} && defined($binding->{power_volume}) && $binding->{power_volume} ne '') ? 1 : 0;
+    my $apply_vol        = (!$is_already_on || $has_player_vol) && _getClientZonePref($rec, $zone, $client, 'set_volume_on_power');
+    my $vol              = $apply_vol ? _getClientZonePref($rec, $zone, $client, 'power_volume') : undef;
     if (defined $vol && $vol ne '') {
-        my $max_vol = _getZoneMaxVolume($rec, $zone);
+        my $max_vol = _getZoneMaxVolume($rec, $zone, $client);
         $vol = int($vol);
         $vol = 0        if $vol < 0;
         $vol = $max_vol if $vol > $max_vol;
     }
-    my $sm_log           = ($zone eq 'MV' && _getZonePref($rec, $zone, 'set_sound_mode_on_power')) ? _formatSoundModeCmd(_getZonePref($rec, $zone, 'sound_mode')) : 'DISABLED';
-    my $qs_log           = _formatQuickSelectCmd(_getZonePref($rec, $zone, 'quick_select'), $zone) || 'NONE';
-    my $delay_log        = _getZoneStartupDelay($rec, $zone);
+    my $sm_log           = ($zone eq 'MV' && ($binding->{has_custom_sound_mode} || _getClientZonePref($rec, $zone, $client, 'set_sound_mode_on_power'))) ? _formatSoundModeCmd($binding->{sound_mode}) : 'DISABLED';
+    my $qs_log           = _formatQuickSelectCmd($binding->{quick_select}, $zone) || 'NONE';
+    my $delay_log        = _getZoneStartupDelay($rec, $zone, $client);
 
     _infoLog(sprintf("[TRIGGER] Ensuring Power & Source for Receiver %d Zone %s ('%s') | Reason: %s | PowerCmd: %s | Source: %s | QuickSelect: %s | Delay: %.1fs | SoundMode: %s | InitialVol: %s | AVR: %s",
         $rec, $zone, $client_name, $reason || 'Play Trigger', $power_cmd // 'NONE', $source_cmd // 'NONE', $qs_log, $delay_log, $sm_log || 'DISABLED', defined $vol ? $vol : 'PRESERVED', $is_already_on ? 'ON' : 'STANDBY/UNKNOWN'));
 
-    _sendPowerSourceAndVolume($rec, $ip, $port, $power_cmd, $source_cmd, $zone, $vol, $client, $is_already_on);
+    _sendPowerSourceAndVolume($rec, $ip, $port, $power_cmd, $source_cmd, $zone, $vol, $client, $is_already_on, $binding);
 }
 
 # --------------------------------------------------------------------------
@@ -1234,33 +1805,57 @@ sub playbackCallback {
 
     if ($rec && $zone) {
         my $state_key = "$rec:$zone";
+        my $mac       = _clientMac($client);
+        my $configured_source = _getClientSourceForZone($rec, $zone, $client);
+        my $sibling_playing   = _isAnyZoneClientPlaying($rec, $zone, $client);
         if ($client->isStopped()) {
-            $zone_is_playing{$state_key} = 0;
-            _cancelZoneTimers($state_key);
-            _debugLog("[STATUS] Receiver $rec Zone $zone player is STOPPED.");
-            _scheduleIdlePowerOff($rec, $zone, $client, "Playback Stopped");
-        } elsif ($client->isPaused()) {
-            $zone_is_playing{$state_key} = 0;
-            my $configured_source = _getZonePref($rec, $zone, 'source');
-            my $is_on_lyrion = ($receiver_power_state{$state_key} && $receiver_power_state{$state_key} eq 'ON' &&
-                                $receiver_source_state{$state_key} && _isSourceMatch($configured_source, $receiver_source_state{$state_key}));
-            if ($is_on_lyrion && !$zone_awaiting_resume{$state_key}) {
-                $zone_awaiting_resume{$state_key} = 0;
-                $match_counter{$state_key} = 0;
-                _debugLog("[STATUS] Receiver $rec Zone $zone player is PAUSED manually by user while on Lyrion source. Auto-Resume disarmed.");
+            if ($sibling_playing) {
+                _debugLog("[STATUS] Receiver $rec Zone $zone player '$client_name' is STOPPED, but another bound player in this zone is playing.");
             } else {
-                _debugLog("[STATUS] Receiver $rec Zone $zone player is PAUSED (awaiting Marantz return to Lyrion source).");
+                $zone_is_playing{$state_key} = 0;
+                _cancelZoneTimers($state_key);
+                _debugLog("[STATUS] Receiver $rec Zone $zone player is STOPPED.");
+                _scheduleIdlePowerOff($rec, $zone, $client, "Playback Stopped");
             }
-            _scheduleIdlePowerOff($rec, $zone, $client, "Playback Paused");
+        } elsif ($client->isPaused()) {
+            if ($sibling_playing) {
+                _debugLog("[STATUS] Receiver $rec Zone $zone player '$client_name' is PAUSED, while another bound player in this zone is playing.");
+            } else {
+                $zone_is_playing{$state_key} = 0;
+                my $is_on_lyrion = ($receiver_power_state{$state_key} && $receiver_power_state{$state_key} eq 'ON' &&
+                                    $receiver_source_state{$state_key} && _isSourceMatch($configured_source, $receiver_source_state{$state_key}));
+                my $awaiting = $zone_awaiting_resume{$state_key} || ($mac ? $client_awaiting_resume{$mac} : 0);
+                if ($is_on_lyrion && !$awaiting) {
+                    $zone_awaiting_resume{$state_key} = 0;
+                    $match_counter{$state_key} = 0;
+                    $zone_pending_resume{$state_key} = 0;
+                    delete $pending_ctrl_source{$state_key};
+                    if ($mac) {
+                        $client_awaiting_resume{$mac} = 0;
+                        $client_match_counter{$mac}   = 0;
+                        $client_pending_resume{$mac}  = 0;
+                    }
+                    _debugLog("[STATUS] Receiver $rec Zone $zone player is PAUSED manually by user while on Lyrion source. Auto-Resume disarmed.");
+                } else {
+                    _debugLog("[STATUS] Receiver $rec Zone $zone player is PAUSED (awaiting Marantz return to Lyrion source).");
+                }
+                _scheduleIdlePowerOff($rec, $zone, $client, "Playback Paused");
+            }
         } elsif ($client->isPlaying()) {
             _cancelIdlePowerOff($state_key);
+            $active_zone_client_mac{$state_key} = $mac if $mac;
             $zone_awaiting_resume{$state_key} = 0;
             $match_counter{$state_key} = 0;
+            $zone_pending_resume{$state_key} = 0;
+            if ($mac) {
+                $client_awaiting_resume{$mac} = 0;
+                $client_match_counter{$mac}   = 0;
+                $client_pending_resume{$mac}  = 0;
+            }
             _debugLog("[STATUS] Receiver $rec Zone $zone player is PLAYING.");
 
             my $now = time();
             my $last_start = $last_poweron_time{$state_key} || 0;
-            my $configured_source = _getZonePref($rec, $zone, 'source');
             my $receiver_is_on_other_source = ($receiver_source_state{$state_key} && !_isSourceMatch($configured_source, $receiver_source_state{$state_key}));
 
             my $is_newsong = ($request->isCommand([['playlist'], ['newsong']]) ||
@@ -1306,8 +1901,10 @@ sub _scheduleZoneTimer {
 }
 
 sub _sendPowerSourceAndVolume {
-    my ($rec, $ip, $port, $power_cmd, $source_cmd, $zone, $initial_volume, $client, $is_already_on) = @_;
+    my ($rec, $ip, $port, $power_cmd, $source_cmd, $zone, $initial_volume, $client, $is_already_on, $binding) = @_;
     return unless $ip;
+
+    $binding ||= ($client ? _getBindingForClientInZone($rec, $zone, $client) : {});
 
     my $state_key = "$rec:$zone";
     my $now = _hiresTime();
@@ -1317,10 +1914,11 @@ sub _sendPowerSourceAndVolume {
     $zone_pending_timers{$state_key} = [];
     $last_startup_dispatch_time{$state_key} = $now;
 
-    my $startup_delay         = _getZoneStartupDelay($rec, $zone);
+    my $startup_delay         = _getZoneStartupDelay($rec, $zone, $client);
     my $base_delay            = $is_already_on ? 0.0 : $startup_delay;
     my $max_audio_setup_delay = $base_delay;
-    my $quick_cmd             = _formatQuickSelectCmd(_getZonePref($rec, $zone, 'quick_select'), $zone);
+    my $qs_pref               = exists($binding->{quick_select}) ? $binding->{quick_select} : _getZonePref($rec, $zone, 'quick_select');
+    my $quick_cmd             = _formatQuickSelectCmd($qs_pref, $zone);
 
     # Guard: if Auto Power On is disabled and AVR is known to be in STANDBY, do not send wake-prone commands
     if (! _cleanCmdParam($power_cmd) && !$is_already_on && ($receiver_power_state{$state_key} || '') eq 'STANDBY') {
@@ -1371,36 +1969,42 @@ sub _sendPowerSourceAndVolume {
         }
     }
 
-    # 2b & 2c. Sound Mode & Room Calibration Preset (Main Zone, initial power-on only)
-    if ($zone eq 'MV' && !$is_already_on) {
-        my $sound_mode_cmd = _formatSoundModeCmd(_getZonePref($rec, $zone, 'sound_mode'));
-        if (_getZonePref($rec, $zone, 'set_sound_mode_on_power') && $sound_mode_cmd) {
+    # 2b & 2c. Sound Mode & Room Calibration Preset (on power-on or per-player override)
+    if ($zone eq 'MV') {
+        my $sm_raw          = (exists($binding->{sound_mode}) && $binding->{sound_mode} ne '') ? $binding->{sound_mode} : _getClientZonePref($rec, $zone, $client, 'sound_mode');
+        my $sound_mode_cmd  = _formatSoundModeCmd($sm_raw);
+        my $apply_custom_sm = ($binding->{has_custom_sound_mode} && (!exists($binding->{set_sound_mode_on_power}) || $binding->{set_sound_mode_on_power}) && $sound_mode_cmd) ? 1 : 0;
+        my $apply_power_sm  = (!$is_already_on && _getClientZonePref($rec, $zone, $client, 'set_sound_mode_on_power') && $sound_mode_cmd) ? 1 : 0;
+        if ($apply_power_sm || $apply_custom_sm) {
             my $sm_delay = $base_delay + 0.3;
-            _debugLog(sprintf("[ACTION OUT] Receiver %d: Scheduling initial power-on Sound Mode command: %s (+%.1fs delay)", $rec, $sound_mode_cmd, $sm_delay));
+            _debugLog(sprintf("[ACTION OUT] Receiver %d: Scheduling Sound Mode command: %s (+%.1fs delay)", $rec, $sound_mode_cmd, $sm_delay));
             _scheduleZoneTimer($state_key, $now + $sm_delay, sub {
-                _debugLog("[ACTION OUT] Receiver $rec: Executing delayed Sound Mode command on power-on: $sound_mode_cmd");
+                _debugLog("[ACTION OUT] Receiver $rec: Executing delayed Sound Mode command: $sound_mode_cmd");
                 _sendSoundModeCommand($ip, $port, $sound_mode_cmd, $zone, $rec);
             });
             $max_audio_setup_delay = $sm_delay if $max_audio_setup_delay < $sm_delay;
         }
 
-        my $room_preset_cmd = _formatRoomPresetCmd(_getZonePref($rec, $zone, 'room_preset'));
-        if (_getZonePref($rec, $zone, 'set_room_preset_on_power') && $room_preset_cmd) {
+        my $room_preset_cmd = _formatRoomPresetCmd(_getClientZonePref($rec, $zone, $client, 'room_preset'));
+        my $apply_custom_rp = ($binding->{has_custom_room_preset} && _getClientZonePref($rec, $zone, $client, 'set_room_preset_on_power') && $room_preset_cmd) ? 1 : 0;
+        my $apply_power_rp  = (!$is_already_on && _getClientZonePref($rec, $zone, $client, 'set_room_preset_on_power') && $room_preset_cmd) ? 1 : 0;
+        if ($apply_power_rp || $apply_custom_rp) {
             my $rp_delay = $base_delay + 0.6;
-            _debugLog(sprintf("[ACTION OUT] Receiver %d: Scheduling initial power-on Dirac/Audyssey Preset command: %s (+%.1fs delay)", $rec, $room_preset_cmd, $rp_delay));
+            _debugLog(sprintf("[ACTION OUT] Receiver %d: Scheduling Dirac/Audyssey Preset command: %s (+%.1fs delay)", $rec, $room_preset_cmd, $rp_delay));
             _scheduleZoneTimer($state_key, $now + $rp_delay, sub {
-                _debugLog("[ACTION OUT] Receiver $rec: Executing delayed Dirac/Audyssey Preset command on power-on: $room_preset_cmd");
+                _debugLog("[ACTION OUT] Receiver $rec: Executing delayed Dirac/Audyssey Preset command: $room_preset_cmd");
                 _sendRoomPresetCommand($ip, $port, $room_preset_cmd, $zone, $rec);
             });
             $max_audio_setup_delay = $rp_delay if $max_audio_setup_delay < $rp_delay;
         }
     }
 
-    # 3. Initial Volume (only on initial power-on from Standby/Off)
-    if (!$is_already_on && defined $initial_volume && $initial_volume ne '') {
+    # 3. Initial Volume (on power-on from Standby/Off, or per-player startup volume override)
+    my $has_player_vol = (exists($binding->{set_volume_on_power}) && $binding->{set_volume_on_power} && defined($binding->{power_volume}) && $binding->{power_volume} ne '') ? 1 : 0;
+    if ((!$is_already_on || $has_player_vol) && defined $initial_volume && $initial_volume ne '') {
         my $vol = int($initial_volume);
         $vol = 0 if $vol < 0;
-        my $max_vol = _getZoneMaxVolume($rec, $zone);
+        my $max_vol = _getZoneMaxVolume($rec, $zone, $client);
         $vol = $max_vol if $vol > $max_vol;
         my $vol_cmd = ($zone eq 'Z2' ? 'Z2' : 'MV') . sprintf("%02d", $vol);
         my $vol_delay = $base_delay + 0.9;
@@ -1647,19 +2251,19 @@ sub _loadAndPlayDynamicPlaylist {
 sub _playConfiguredPlaylist {
     my ($client, $rec, $zone, $reason, $delay_sec) = @_;
     return unless $client && $rec && $zone;
-    return unless _getZonePref($rec, $zone, 'play_playlist_on_power');
+    return unless _getClientZonePref($rec, $zone, $client, 'play_playlist_on_power');
 
     $delay_sec = 1.0 unless defined $delay_sec && $delay_sec >= 0;
 
-    my $playlist_type = _getZonePref($rec, $zone, 'playlist_type') || 'standard';
-    my $playlist = _getZonePref($rec, $zone, $playlist_type eq 'dynamic' ? 'dynamic_playlist' : 'playlist');
+    my $playlist_type = _getClientZonePref($rec, $zone, $client, 'playlist_type') || 'standard';
+    my $playlist = _getClientZonePref($rec, $zone, $client, $playlist_type eq 'dynamic' ? 'dynamic_playlist' : 'playlist');
     return unless defined $playlist && $playlist ne '';
 
-    my $raw_shuffle = _getZonePref($rec, $zone, 'shuffle');
+    my $raw_shuffle = _getClientZonePref($rec, $zone, $client, 'shuffle');
     my $shuffle     = (defined($raw_shuffle) && $raw_shuffle =~ /^\s*1\s*$/) ? 1 : 0;
     my $client_name = _clientName($client);
 
-    if (_getZonePref($rec, $zone, 'play_only_if_empty')) {
+    if (_getClientZonePref($rec, $zone, $client, 'play_only_if_empty')) {
         my $is_playing  = eval { $client->isPlaying() } || 0;
         my $queue_count = eval { Slim::Player::Playlist::count($client) };
         $queue_count = eval { scalar(@{Slim::Player::Playlist::playList($client) || []}) } || 0 unless defined $queue_count;
@@ -1763,10 +2367,15 @@ sub volumeCallback {
         return;
     }
 
+    unless (_isClientActiveForZone($rec, $zone, $client)) {
+        _debugLog("[VOLUME] Ignoring volume change from inactive sibling player '$client_name' ($mac) in Receiver $rec Zone $zone.");
+        return;
+    }
+
     my $raw_vol = $client->volume();
     return if !defined($raw_vol) || $raw_vol < 0;
 
-    my $max_vol = _getZoneMaxVolume($rec, $zone);
+    my $max_vol = _getZoneMaxVolume($rec, $zone, $client);
     if (_isFixedOutputClient($client) && $raw_vol >= 100) {
         my $is_abs_100 = (!defined($param_val) || $param_val =~ /^\s*100(?:\.0+)?\s*$/) ? 1 : 0;
         if ($is_abs_100 || _isFixedVolGuardActive($mac)) {
@@ -1844,6 +2453,11 @@ sub mutingCallback {
         return;
     }
 
+    unless (_isClientActiveForZone($rec, $zone, $client)) {
+        _debugLog("[MUTE] Ignoring mute change from inactive sibling player '$client_name' ($mac) in Receiver $rec Zone $zone.");
+        return;
+    }
+
     my $param_val = eval { $request->getParam('_newvalue') };
     return if defined($param_val) && $param_val eq '?';
     my $mute;
@@ -1889,6 +2503,9 @@ sub shouldPollReceiver {
         return 1 if _getZonePref($rec, $zone, 'pause_on_off_or_source');
         return 1 if _getZonePref($rec, $zone, 'resume_on_source');
         return 1 if $zone_idle_timers{"$rec:$zone"};
+        for my $b (@{ getZoneBindings($rec, $zone) }) {
+            return 1 if $b->{play_playlist_on_power} || $b->{pause_on_off_or_source} || $b->{resume_on_source};
+        }
     }
 
     my @clients = eval { Slim::Player::Client::clients() };
@@ -1941,8 +2558,7 @@ sub _isReceiverIdleStandby {
         return 0 if $zone_idle_timers{$state_key};
         return 0 if ($now - ($last_poweron_time{$state_key} || 0)) < 15;
 
-        my $client = _getClientForReceiverZone($rec, $zone);
-        return 0 if $client && eval { $client->isPlaying() };
+        return 0 if _isAnyZoneClientPlaying($rec, $zone);
 
         my $pwr = $receiver_power_state{$state_key};
         if (defined $pwr && $pwr eq 'ON' && ($receiver_http_errors{$rec} || 0) < 2) {
@@ -3583,8 +4199,13 @@ sub _resetTestPowerDebounce {
     my $state_key = shift;
     if ($state_key) {
         delete $last_poweron_time{$state_key};
+        delete $zone_pending_resume{$state_key};
+        delete $pending_ctrl_source{$state_key};
     } else {
-        %last_poweron_time = ();
+        %last_poweron_time   = ();
+        %zone_pending_resume = ();
+        %pending_ctrl_source = ();
+        %client_pending_resume = ();
     }
 }
 
@@ -3596,6 +4217,10 @@ sub _getTelnetTestState {
 sub _sendTelnetRaw {
     my ($rec, $cmd) = @_;
     return 0 unless defined $cmd && $cmd ne '';
+    if (_hasUnsafeControlChars($cmd)) {
+        _warnLog("[TELNET] Receiver $rec: Rejected command containing unsafe control characters.");
+        return 0;
+    }
     my $st = $telnet_state{$rec};
     return 0 unless $st && $st->{connected} && $st->{sock};
 
@@ -3617,6 +4242,13 @@ sub _sendTelnetRaw {
         return 0;
     }
     $st->{last_tx_time} = time();
+    if (uc($cmd) eq 'CV?') {
+        $st->{cv_collecting} = {
+            items => [],
+            seen  => {},
+            ts    => _hiresTime(),
+        };
+    }
     return 1;
 }
 
@@ -3637,7 +4269,7 @@ sub _stripTelnetIac {
 
 sub _sendTelnetInitialQueries {
     my $rec = shift || 1;
-    my @queries = ('ZM?', 'MV?', 'MU?', 'SI?', 'MS?', 'PSDIRAC ?', 'PSMULTEQ ?');
+    my @queries = ('ZM?', 'MV?', 'MU?', 'SI?', 'MS?', 'PSDIRAC ?', 'PSMULTEQ ?', 'CV?');
     if (_getZonePref($rec, 'Z2', 'mac') ||
         _getZonePref($rec, 'Z2', 'power_on') ||
         _getZonePref($rec, 'Z2', 'play_playlist_on_power')) {
@@ -3944,6 +4576,28 @@ sub _handleTelnetLine {
         $receiver_sleep_state{"$rec:Z2"} = 'off';
     } elsif ($u_ctrl =~ /^Z2SLP(\d{3})$/) {
         $receiver_sleep_state{"$rec:Z2"} = '' . int($1);
+    } elsif ($u_ctrl eq 'CVEND') {
+        if ($telnet_state{$rec} && $telnet_state{$rec}->{cv_collecting}) {
+            my $col = delete $telnet_state{$rec}->{cv_collecting};
+            _finalizeChannelVolumeBatch($rec, $col->{items});
+        }
+        return;
+    } elsif ($u_ctrl =~ /^CV([A-Z0-9]{1,4})\s+(\d{2,3})$/) {
+        my ($ch_code, $raw_val) = ($1, $2);
+        if (exists $CHANNEL_META{$ch_code}) {
+            _applyChannelVolumeReading($rec, $ch_code, $raw_val, 0);
+            if ($telnet_state{$rec} && $telnet_state{$rec}->{cv_collecting}) {
+                my $col = $telnet_state{$rec}->{cv_collecting};
+                if ((_hiresTime() - ($col->{ts} || 0)) <= 4.0) {
+                    push @{ $col->{items} }, [ $ch_code, $raw_val ] unless $col->{seen}{$ch_code}++;
+                } else {
+                    delete $telnet_state{$rec}->{cv_collecting};
+                }
+            }
+        }
+        return;
+    } elsif ($u_ctrl =~ /^MS(?!SMART|QUICK)/) {
+        _scheduleChannelLevelRefresh($rec, 0.7);
     } elsif ($u_ctrl =~ /^(MS|Z2)(SMART|QUICK)([1-5])$/) {
         my $z_key = ($1 eq 'Z2') ? 'Z2' : 'MV';
         $receiver_quick_select_state{"$rec:$z_key"} = "$1$2$3";
@@ -4148,13 +4802,15 @@ sub _scheduleTelnetFailSafeCheck {
     Slim::Utils::Timers::setTimer(undef, _hiresTime() + 1.5, $cb);
 }
 
-sub _evaluateFailSafeState {
-    my ($rec, $zone, $client, $origin, $immediate, $power_turned_on, $source_switched_to_lyrion) = @_;
-    return unless $client;
+sub _evaluateFailSafeStateForClient {
+    my ($rec, $zone, $client, $origin, $immediate, $power_turned_on, $source_switched_to_lyrion, $is_single_client) = @_;
+    return unless $rec && $zone && $client;
 
+    $origin ||= 'http';
     my $state_key         = "$rec:$zone";
+    my $mac               = _clientMac($client);
     my $client_name       = _clientName($client);
-    my $configured_source = _getZonePref($rec, $zone, 'source');
+    my $configured_source = _getClientSourceForZone($rec, $zone, $client);
     my $pwr               = $receiver_power_state{$state_key};
     my $raw_input         = $receiver_source_state{$state_key};
     my $is_standby        = (defined $pwr && $pwr eq 'STANDBY') ? 1 : 0;
@@ -4164,15 +4820,51 @@ sub _evaluateFailSafeState {
         $source_matches = _isSourceMatch($configured_source, $raw_input);
     }
 
-    # Fail-Safe Auto-Pause on Receiver Power-OFF / Source Change
-    if (_getZonePref($rec, $zone, 'pause_on_off_or_source') && $client->isPlaying()) {
+    my $get_mm = sub { return $is_single_client ? ($mismatch_counter{$state_key} || 0) : ($mac ? ($client_mismatch_counter{$mac} || 0) : 0); };
+    my $set_mm = sub {
+        my $v = shift;
+        $mismatch_counter{$state_key} = $v if $is_single_client;
+        $client_mismatch_counter{$mac} = $v if $mac;
+    };
+    my $get_mc = sub { return $is_single_client ? ($match_counter{$state_key} || 0) : ($mac ? ($client_match_counter{$mac} || 0) : 0); };
+    my $set_mc = sub {
+        my $v = shift;
+        $match_counter{$state_key} = $v if $is_single_client;
+        $client_match_counter{$mac} = $v if $mac;
+    };
+    my $is_awaiting = sub {
+        return 1 if $mac && $client_awaiting_resume{$mac};
+        return 1 if $is_single_client && $zone_awaiting_resume{$state_key};
+        return 0;
+    };
+    my $set_awaiting = sub {
+        my $v = shift;
+        $zone_awaiting_resume{$state_key} = $v if $is_single_client;
+        $client_awaiting_resume{$mac} = $v if $mac;
+    };
+    my $is_pending = sub {
+        return 1 if $mac && $client_pending_resume{$mac};
+        return 1 if $is_single_client && $zone_pending_resume{$state_key};
+        return 0;
+    };
+    my $set_pending = sub {
+        my $v = shift;
+        $zone_pending_resume{$state_key} = $v if $is_single_client;
+        $client_pending_resume{$mac} = $v if $mac;
+    };
+
+    if ($is_standby || !$source_matches) {
+        $set_pending->(0);
+    }
+
+    if (_getClientZonePref($rec, $zone, $client, 'pause_on_off_or_source') && $client->isPlaying()) {
         my $now        = time();
         my $last_start = $last_poweron_time{$state_key} || 0;
-        my $fail_safe_grace = _getZoneFailSafeGraceSec($rec, $zone);
+        my $fail_safe_grace = _getZoneFailSafeGraceSec($rec, $zone, $client);
         if ($now - $last_start < $fail_safe_grace) {
             my $rem = $fail_safe_grace - ($now - $last_start);
             _debugLog(sprintf("[FAIL-SAFE GRACE PERIOD] Receiver %d Zone %s: Playback transition in progress (%ds grace remaining). Auto-pause suppressed.", $rec, $zone, $rem));
-            $mismatch_counter{$state_key} = 0;
+            $set_mm->(0);
             return;
         }
 
@@ -4183,17 +4875,33 @@ sub _evaluateFailSafeState {
                 return;
             }
 
-            $mismatch_counter{$state_key} = $immediate ? 3 : (($mismatch_counter{$state_key} || 0) + 1);
-            _debugLog(sprintf("[FAIL-SAFE AUTO-PAUSE] Receiver %d Zone %s mismatch detected (%d/3 checks) | Standby=%d, SourceMatch=%d, Reported='%s', Configured='%s'",
-                $rec, $zone, $mismatch_counter{$state_key}, $is_standby, $source_matches, $raw_input // 'N/A', $configured_source // 'N/A'));
+            my $mm = $immediate ? 3 : ($get_mm->() + 1);
+            $set_mm->($mm);
+            _debugLog(sprintf("[FAIL-SAFE AUTO-PAUSE] Receiver %d Zone %s ('%s') mismatch detected (%d/3 checks) | Standby=%d, SourceMatch=%d, Reported='%s', Configured='%s'",
+                $rec, $zone, $client_name, $mm, $is_standby, $source_matches, $raw_input // 'N/A', $configured_source // 'N/A'));
 
-            if ($mismatch_counter{$state_key} >= 3) {
-                $mismatch_counter{$state_key} = 0;
+            if ($mm >= 3) {
+                $set_mm->(0);
                 if ($client->isPlaying()) {
                     _infoLog("[FAIL-SAFE TRIGGER] Auto-Pausing '$client_name' (Receiver $rec Zone $zone) because AVR is " . ($is_standby ? 'STANDBY' : 'ON') . " and source is '" . ($raw_input // 'N/A') . "' (configured '$configured_source')");
-                    $internal_auto_pause{$state_key}  = 1;
-                    $zone_awaiting_resume{$state_key} = 1;
-                    $zone_is_playing{$state_key}      = 0;
+                    $internal_auto_pause{$state_key} = 1;
+                    $set_awaiting->(1);
+                    $zone_is_playing{$state_key} = 0 unless _isAnyZoneClientPlaying($rec, $zone, $client);
+                    if ($mac) {
+                        $client_internal_auto_pause{$mac} = 1;
+                        eval {
+                            require Slim::Utils::Timers;
+                            if (my $old_cap = delete $client_internal_ap_timers{$mac}) {
+                                Slim::Utils::Timers::killTimers(undef, $old_cap);
+                            }
+                            my $cap_cb = sub {
+                                delete $client_internal_ap_timers{$mac};
+                                delete $client_internal_auto_pause{$mac};
+                            };
+                            $client_internal_ap_timers{$mac} = $cap_cb;
+                            Slim::Utils::Timers::setTimer(undef, _hiresTime() + 3.0, $cap_cb);
+                        };
+                    }
                     eval {
                         require Slim::Utils::Timers;
                         if (my $old_ap = delete $internal_auto_pause_timers{$state_key}) {
@@ -4210,37 +4918,49 @@ sub _evaluateFailSafeState {
                 }
             }
         } else {
-            $mismatch_counter{$state_key} = 0;
+            $set_mm->(0);
         }
     }
 
-    # Only arm awaiting_resume if zone was actively playing before standby/source switch
-    if (($is_standby || !$source_matches) && $zone_is_playing{$state_key}) {
-        $zone_awaiting_resume{$state_key} = 1;
+    my $should_mark_awaiting = $is_single_client
+        ? ($zone_is_playing{$state_key} || $client->isPlaying())
+        : ($client->isPlaying() || ($mac && $active_zone_client_mac{$state_key} && $active_zone_client_mac{$state_key} eq $mac && $zone_is_playing{$state_key}));
+    if (($is_standby || !$source_matches) && $should_mark_awaiting) {
+        $set_awaiting->(1);
     }
 
-    # Fail-Safe Auto-Resume on Source Selection
-    if (_getZonePref($rec, $zone, 'resume_on_source') && !$client->isPlaying()) {
-        my $should_resume = (!$is_standby && $source_matches && ($zone_awaiting_resume{$state_key} || $power_turned_on || $source_switched_to_lyrion));
+    if (_getClientZonePref($rec, $zone, $client, 'resume_on_source') && !$client->isPlaying()) {
+        my $can_take_floor = $is_single_client
+            ? 1
+            : ($is_awaiting->() || ($mac && (!$active_zone_client_mac{$state_key} || $active_zone_client_mac{$state_key} eq $mac)));
+        my $sibling_already_playing = (!$is_single_client && _isAnyMatchingZoneClientPlaying($rec, $zone, $client, $raw_input) && !$is_awaiting->()) ? 1 : 0;
+        my $should_resume = (!$is_standby && $source_matches && !$sibling_already_playing && $can_take_floor && ($is_awaiting->() || $is_pending->() || $power_turned_on || $source_switched_to_lyrion));
 
         if ($should_resume) {
+            if ($power_turned_on || $source_switched_to_lyrion) {
+                $set_pending->(1);
+            }
             if ($origin eq 'telnet' && !$immediate) {
                 _debugLog(sprintf("[TELNET FAIL-SAFE] Receiver %d Zone %s resume match detected. Scheduling 1.5s settle check.", $rec, $zone));
                 _scheduleTelnetFailSafeCheck($rec, $zone, $client);
                 return;
             }
 
-            $match_counter{$state_key} = $immediate ? 2 : (($match_counter{$state_key} || 0) + 1);
-            _debugLog(sprintf("[FAIL-SAFE AUTO-RESUME] Receiver %d Zone %s match confirmed (%d/2 checks) | Source=%s | AwaitingResume=%d | PwrTurnedOn=%d | SrcSwitched=%d",
-                $rec, $zone, $match_counter{$state_key}, $raw_input // '', $zone_awaiting_resume{$state_key} || 0, $power_turned_on ? 1 : 0, $source_switched_to_lyrion ? 1 : 0));
+            my $mc = $immediate ? 2 : ($get_mc->() + 1);
+            $set_mc->($mc);
+            _debugLog(sprintf("[FAIL-SAFE AUTO-RESUME] Receiver %d Zone %s ('%s') match confirmed (%d/2 checks) | Source=%s | AwaitingResume=%d | PendingResume=%d | PwrTurnedOn=%d | SrcSwitched=%d",
+                $rec, $zone, $client_name, $mc, $raw_input // '', $is_awaiting->(), $is_pending->(), $power_turned_on ? 1 : 0, $source_switched_to_lyrion ? 1 : 0));
 
-            if ($match_counter{$state_key} >= 2) {
-                $match_counter{$state_key}        = 0;
-                $zone_awaiting_resume{$state_key} = 0;
-                $mismatch_counter{$state_key}     = 0;
-                $last_poweron_time{$state_key}    = time();
-                $zone_is_playing{$state_key}      = 1;
+            if ($mc >= 2) {
+                $set_mc->(0);
+                $set_awaiting->(0);
+                $set_pending->(0);
+                $set_mm->(0);
+                $last_poweron_time{$state_key} = time() if $is_single_client;
+                $zone_is_playing{$state_key}   = 1;
+                $active_zone_client_mac{$state_key} = $mac if $mac;
 
+                _autoPauseSiblingZoneClients($rec, $zone, $client) unless $is_single_client;
                 _infoLog("[FAIL-SAFE TRIGGER] Auto-Resuming '$client_name' (Receiver $rec Zone $zone) because AVR is ON and source matches '$configured_source'");
                 if ($client->isPaused()) {
                     $client->execute(['pause', 0]);
@@ -4249,8 +4969,41 @@ sub _evaluateFailSafeState {
                 }
             }
         } else {
-            $match_counter{$state_key} = 0;
+            $set_mc->(0);
+            $set_pending->(0);
         }
+    }
+}
+
+sub _evaluateFailSafeState {
+    my ($rec, $zone, $client, $origin, $immediate, $power_turned_on, $source_switched_to_lyrion) = @_;
+    return unless $rec && $zone;
+
+    my @bound = _getZoneBoundClients($rec, $zone);
+    my %seen;
+    my @targets;
+    for my $c (@bound) {
+        next unless $c;
+        my $cmac = _clientMac($c);
+        next if $cmac && $seen{$cmac}++;
+        push @targets, $c;
+    }
+    if ($client) {
+        my $pmac = _clientMac($client);
+        if (!$pmac || !$seen{$pmac}) {
+            push @targets, $client;
+        }
+    }
+    return unless @targets;
+
+    my $is_single = (scalar(@targets) <= 1) ? 1 : 0;
+    my $state_key = "$rec:$zone";
+    my $raw_input = $receiver_source_state{$state_key};
+
+    for my $tc (@targets) {
+        my $t_src = _getClientSourceForZone($rec, $zone, $tc);
+        my $t_sw  = ($source_switched_to_lyrion && defined($raw_input) && _isSourceMatch($t_src, $raw_input)) ? 1 : 0;
+        _evaluateFailSafeStateForClient($rec, $zone, $tc, $origin, $immediate, $power_turned_on, $t_sw, $is_single);
     }
 }
 
@@ -4259,7 +5012,6 @@ sub _applyMarantzZoneState {
     return unless $state;
 
     $origin ||= 'http';
-    my $client_name = $client ? _clientName($client) : 'unbound';
     my $state_key   = "$rec:$zone";
 
     my $raw_power    = $state->{power};
@@ -4295,19 +5047,36 @@ sub _applyMarantzZoneState {
 
     $receiver_source_state{$state_key} = uc($raw_input) if defined $raw_input && $raw_input ne '';
 
-    my $effective_input   = $receiver_source_state{$state_key};
-    my $configured_source = _getZonePref($rec, $zone, 'source');
+    my $effective_input = $receiver_source_state{$state_key};
+    if (!$is_standby && defined $effective_input && $effective_input ne '') {
+        my @matching = _getClientsForZoneSource($rec, $zone, $effective_input);
+        if (@matching) {
+            my $cur_active = $active_zone_client_mac{$state_key} || '';
+            my ($active_match) = $cur_active ? grep { _clientMac($_) eq $cur_active } @matching : ();
+            if (!$active_match) {
+                my $m_mac = _clientMac($matching[0]);
+                $active_zone_client_mac{$state_key} = $m_mac if $m_mac;
+                $active_match = $matching[0];
+            }
+            if (!$client || !_isSourceMatch(_getClientSourceForZone($rec, $zone, $client), $effective_input)) {
+                $client = $active_match;
+            }
+        }
+    }
+
+    my $target_client     = $client || _getClientForReceiverZone($rec, $zone);
+    my $client_name       = $target_client ? _clientName($target_client) : 'unbound';
+    my $configured_source = $target_client ? _getClientSourceForZone($rec, $zone, $target_client) : _getZonePref($rec, $zone, 'source');
     my $source_matches    = 1;
     if (!$is_standby && defined $effective_input && $effective_input ne '') {
         $source_matches = _isSourceMatch($configured_source, $effective_input);
     }
 
-    # Detect AVR Power-ON transition (STANDBY/OFF -> ON)
     my $power_turned_on  = (defined $raw_power && $prev_power eq 'STANDBY' && !$is_standby) ? 1 : 0;
     my $power_turned_off = (defined $raw_power && $prev_power eq 'ON' && $is_standby) ? 1 : 0;
 
     my $now_hires        = _hiresTime();
-    my $startup_grace    = _getZoneStartupGraceSec($rec, $zone);
+    my $startup_grace    = _getZoneStartupGraceSec($rec, $zone, $target_client);
     my $in_startup_grace = ($last_startup_dispatch_time{$state_key} && ($now_hires - $last_startup_dispatch_time{$state_key} < $startup_grace)) ? 1 : 0;
 
     if ($power_turned_on) {
@@ -4319,8 +5088,9 @@ sub _applyMarantzZoneState {
             _infoLog("[POWER EVENT] ($origin) Receiver $rec Zone $zone is ingeschakeld (STANDBY -> ON)!");
             $last_startup_dispatch_time{$state_key} = $now_hires;
 
-            if (_getZonePref($rec, $zone, 'play_playlist_on_power') && $source_matches) {
-                my $qs_cmd  = _formatQuickSelectCmd(_getZonePref($rec, $zone, 'quick_select'), $zone);
+            my $t_binding = $target_client ? _getBindingForClientInZone($rec, $zone, $target_client) : {};
+            if (_getClientZonePref($rec, $zone, $target_client, 'play_playlist_on_power') && $source_matches) {
+                my $qs_cmd  = _formatQuickSelectCmd($t_binding->{quick_select} || _getZonePref($rec, $zone, 'quick_select'), $zone);
                 my $sel_cmd = $qs_cmd || _cleanCmdParam($configured_source);
                 my $sel_lbl = $qs_cmd ? 'Smart/Quick Select' : 'Source Switch';
                 if ($sel_cmd && !defined $effective_input) {
@@ -4332,34 +5102,38 @@ sub _applyMarantzZoneState {
                 }
             }
 
-            _applyStartupAudioSettings($rec, $zone, 'POWER EVENT', 'bekrachtigen voor Hoofdzone');
+            _applyStartupAudioSettings($rec, $zone, 'POWER EVENT', 'bekrachtigen voor Hoofdzone', $target_client);
 
-            if ($client && _getZonePref($rec, $zone, 'play_playlist_on_power')) {
-                _playConfiguredPlaylist($client, $rec, $zone, "Receiver $rec AVR Power-On Detected", 1.2);
+            if ($target_client && _getClientZonePref($rec, $zone, $target_client, 'play_playlist_on_power')) {
+                _playConfiguredPlaylist($target_client, $rec, $zone, "Receiver $rec AVR Power-On Detected", 1.2);
             }
         }
     }
 
-    # Re-evaluate adaptive polling cadence immediately when power transitions
     if ($power_turned_on || $power_turned_off || ($prev_power eq 'UNKNOWN' && defined $raw_power)) {
         _rescheduleReceiverPoll($rec);
     }
 
-    # Detect input source switch to Lyrion while already powered on
-    my $source_switched_to_lyrion = (defined $raw_input && $raw_input ne '' && !$is_standby && $prev_source ne 'UNKNOWN' && !_isSourceMatch($configured_source, $prev_source) && $source_matches) ? 1 : 0;
+    my $ctrl_src = $pending_ctrl_source{$state_key};
+    my $ctrl_source_confirmed = (defined $raw_input && $raw_input ne '' && !$is_standby && defined $ctrl_src && $ctrl_src ne '' && _isSourceMatch($ctrl_src, $raw_input)) ? 1 : 0;
+    if ($ctrl_source_confirmed || $is_standby || (defined $raw_input && $raw_input ne '' && defined $ctrl_src && $ctrl_src ne '' && !_isSourceMatch($ctrl_src, $raw_input))) {
+        delete $pending_ctrl_source{$state_key};
+    }
+    my $source_switched_to_lyrion = (defined $raw_input && $raw_input ne '' && !$is_standby && $source_matches && ($ctrl_source_confirmed || ($prev_source ne 'UNKNOWN' && !_isSourceMatch($configured_source, $prev_source)))) ? 1 : 0;
     if ($source_switched_to_lyrion) {
         if ($power_turned_on || $in_startup_grace) {
             _debugLog("[SOURCE EVENT] ($origin) Receiver $rec Zone $zone bronwissel naar Lyrion binnen startup-grace genegeerd (dubbele startup-commando's voorkomen).");
         } else {
             _infoLog("[SOURCE EVENT] ($origin) Receiver $rec Zone $zone bron gewijzigd naar Lyrion '$configured_source'.");
             $last_startup_dispatch_time{$state_key} = $now_hires;
-            _applyStartupAudioSettings($rec, $zone, 'SOURCE EVENT', 'bekrachtigen voor Lyrion');
+            _applyStartupAudioSettings($rec, $zone, 'SOURCE EVENT', 'bekrachtigen voor Lyrion', $target_client);
 
-            if ($client && _getZonePref($rec, $zone, 'play_playlist_on_power') && !$client->isPlaying()) {
-                _playConfiguredPlaylist($client, $rec, $zone, "Receiver $rec Source Switched to Lyrion", 1.0);
+            if ($target_client && _getClientZonePref($rec, $zone, $target_client, 'play_playlist_on_power') && !$target_client->isPlaying()) {
+                _playConfiguredPlaylist($target_client, $rec, $zone, "Receiver $rec Source Switched to Lyrion", 1.0);
             }
         }
     }
+    $client = $target_client;
 
     _debugLog(sprintf("[%s STATE] Receiver %d Zone %s: Power='%s' | Source='%s' (configured='%s', match=%d)",
         uc($origin), $rec, $zone, $raw_power // ($receiver_power_state{$state_key} || 'N/A'),
@@ -4386,7 +5160,7 @@ sub _applyMarantzZoneState {
     # 2. Volume Sync: Marantz -> Lyrion (skip when standby to avoid -- / 0 overwrite)
     if (_getReceiverPref($rec, 'sync_volume') && defined $state->{volume} && !$effective_mute && !$is_standby) {
         my $vol = int($state->{volume});
-        my $max_vol = _getZoneMaxVolume($rec, $zone);
+        my $max_vol = _getZoneMaxVolume($rec, $zone, $client);
         $vol = 0        if $vol < 0;
         $vol = $max_vol if $vol > $max_vol;
 
@@ -4848,6 +5622,303 @@ sub mergeHiddenSourceKeys {
     return join('; ', @out);
 }
 
+sub _cancelAllChannelRefreshTimers {
+    require Slim::Utils::Timers;
+    for my $rec (keys %channel_refresh_timers) {
+        if (my $cb = delete $channel_refresh_timers{$rec}) {
+            eval { Slim::Utils::Timers::killTimers(undef, $cb); };
+        }
+    }
+}
+
+sub _scheduleChannelLevelRefresh {
+    my ($rec, $delay) = @_;
+    $rec   = ($rec && $rec == 2) ? 2 : 1;
+    $delay = defined($delay) ? $delay : 0.7;
+    return unless _isReceiverEnabled($rec);
+    eval {
+        require Slim::Utils::Timers;
+        if (my $old = delete $channel_refresh_timers{$rec}) {
+            Slim::Utils::Timers::killTimers(undef, $old);
+        }
+        my $cb = sub {
+            delete $channel_refresh_timers{$rec};
+            refreshChannelLevels($rec, 1);
+        };
+        $channel_refresh_timers{$rec} = $cb;
+        Slim::Utils::Timers::setTimer(undef, _hiresTime() + $delay, $cb);
+    };
+}
+
+sub _snapChannelDb {
+    my $db = shift;
+    return undef unless defined $db && $db =~ /^[+-]?\d+(?:\.\d+)?$/;
+    my $n = $db + 0;
+    my $snapped = int(sprintf('%.0f', $n * 2.0)) / 2.0;
+    $snapped = -12.0 if $snapped < -12.0;
+    $snapped =  12.0 if $snapped >  12.0;
+    return $snapped;
+}
+
+sub parseChannelVolumeRaw {
+    my $raw = shift;
+    return undef unless defined $raw;
+    $raw =~ s/^\s+|\s+$//g;
+    return undef unless $raw =~ /^(\d{2,3})$/;
+    my $len = length($1);
+    my $val = int($1);
+    my $db;
+    if ($len == 2) {
+        return -12.0 if $val == 0;
+        $db = ($val - 50) * 1.0;
+    } else {
+        $db = ($val - 500) / 10.0;
+    }
+    return _snapChannelDb($db);
+}
+
+sub formatChannelVolumeRaw {
+    my $db = _snapChannelDb(shift);
+    $db = 0.0 unless defined $db;
+    my $tenths = int(sprintf('%.0f', $db * 10.0));
+    if ($tenths % 10 == 0) {
+        my $two = 50 + int($tenths / 10);
+        $two = 38 if $two < 38;
+        $two = 62 if $two > 62;
+        return sprintf('%02d', $two);
+    }
+    my $three = 500 + $tenths;
+    $three = 385 if $three < 385;
+    $three = 615 if $three > 615;
+    return sprintf('%03d', $three);
+}
+
+sub formatChannelVolumeDb {
+    my $db = _snapChannelDb(shift);
+    return '0 dB' unless defined $db;
+    my $tenths = int(sprintf('%.0f', $db * 10.0));
+    return '0 dB' if $tenths == 0;
+    my $sign = ($tenths > 0) ? '+' : '-';
+    my $abs_t = abs($tenths);
+    if ($abs_t % 10 == 0) {
+        return sprintf('%s%d dB', $sign, int($abs_t / 10));
+    }
+    return sprintf('%s%.1f dB', $sign, $abs_t / 10.0);
+}
+
+sub _channelLabel {
+    my $code = uc(shift || '');
+    my $meta = $CHANNEL_META{$code};
+    return $code unless $meta;
+    my $val = eval { Slim::Utils::Strings::string($meta->{str}) };
+    return ($val && $val ne $meta->{str}) ? $val : $meta->{fallback};
+}
+
+sub getFallbackChannelsForSurround {
+    my $surround = uc(defined $_[0] ? $_[0] : '');
+    if ($surround =~ /(?:PURE\s*DIRECT|\bDIRECT\b)/) {
+        return [qw(FL FR)];
+    }
+    if ($surround =~ /STEREO/ && $surround !~ /MCH|MULTI|ALL/) {
+        return [qw(FL FR SW)];
+    }
+    return [qw(FL FR C SW SL SR)];
+}
+
+sub _sortChannelCodes {
+    my ($codes) = @_;
+    my %rank;
+    for my $i (0 .. $#CHANNEL_ORDER) {
+        $rank{$CHANNEL_ORDER[$i]} = $i;
+    }
+    my %seen;
+    my @uniq = grep { defined $_ && $_ ne '' && !$seen{$_}++ } @$codes;
+    return [ sort {
+        (exists $rank{$a} ? $rank{$a} : 999) <=> (exists $rank{$b} ? $rank{$b} : 999)
+        || ($a cmp $b)
+    } @uniq ];
+}
+
+sub _applyChannelVolumeReading {
+    my ($rec, $ch, $raw, $force) = @_;
+    $rec = ($rec && $rec == 2) ? 2 : 1;
+    $ch  = uc(defined $ch ? $ch : '');
+    return 0 unless exists $CHANNEL_META{$ch};
+    my $db = parseChannelVolumeRaw($raw);
+    return 0 unless defined $db;
+
+    my $lock_key = "$rec:$ch";
+    if (!$force && $channel_tx_lock{$lock_key} && _hiresTime() < $channel_tx_lock{$lock_key}) {
+        return 1;
+    }
+    $receiver_channel_levels{$rec} ||= {};
+    $receiver_channel_levels{$rec}{$ch} = $db;
+    $receiver_channel_source{$rec} = 'avr';
+
+    my $ord = $receiver_channel_order{$rec} ||= [];
+    if (!grep { $_ eq $ch } @$ord) {
+        push @$ord, $ch;
+        $receiver_channel_order{$rec} = _sortChannelCodes($ord);
+    }
+    return 1;
+}
+
+sub _finalizeChannelVolumeBatch {
+    my ($rec, $items) = @_;
+    $rec = ($rec && $rec == 2) ? 2 : 1;
+    return unless $items && ref($items) eq 'ARRAY' && @$items;
+    my @new_codes;
+    for my $pair (@$items) {
+        next unless ref($pair) eq 'ARRAY';
+        my ($ch, $raw) = @$pair;
+        $ch = uc(defined $ch ? $ch : '');
+        next unless exists $CHANNEL_META{$ch};
+        _applyChannelVolumeReading($rec, $ch, $raw, 0);
+        push @new_codes, $ch;
+    }
+    if (@new_codes) {
+        $receiver_channel_order{$rec} = _sortChannelCodes(\@new_codes);
+        $receiver_channel_source{$rec} = 'avr';
+    }
+}
+
+sub getChannelLevelsForReceiver {
+    my $rec = shift || 1;
+    $rec = ($rec && $rec == 2) ? 2 : 1;
+    my $ord = $receiver_channel_order{$rec};
+    my $codes = ($ord && ref($ord) eq 'ARRAY' && @$ord)
+        ? $ord
+        : getFallbackChannelsForSurround($receiver_surround_state{"$rec:MV"});
+    my $levels = $receiver_channel_levels{$rec} || {};
+    my @out;
+    for my $ch (@$codes) {
+        next unless exists $CHANNEL_META{$ch};
+        my $db = exists($levels->{$ch}) ? _snapChannelDb($levels->{$ch}) : 0.0;
+        $db = 0.0 unless defined $db;
+        push @out, {
+            code     => $ch,
+            label    => _channelLabel($ch),
+            db       => $db + 0,
+            db_label => formatChannelVolumeDb($db),
+            raw_code => formatChannelVolumeRaw($db),
+        };
+    }
+    return \@out;
+}
+
+sub refreshChannelLevels {
+    my ($rec, $force) = @_;
+    $rec = ($rec && $rec == 2) ? 2 : 1;
+    return 0 unless _isReceiverEnabled($rec);
+    my $ip = _getTargetIp($rec);
+    return 0 unless $ip;
+
+    my $now = _hiresTime();
+    if (!$force && $receiver_channel_probe_time{$rec} && ($now - $receiver_channel_probe_time{$rec}) < 2.0) {
+        return 1;
+    }
+    $receiver_channel_probe_time{$rec} = $now;
+
+    if (_isTelnetConnected($rec)) {
+        return _sendTelnetRaw($rec, 'CV?') ? 1 : 0;
+    }
+
+    my $tport = _getTelnetPort($rec);
+    my $sock;
+    eval {
+        require IO::Socket::INET;
+        require Fcntl;
+        $sock = IO::Socket::INET->new(
+            PeerAddr => $ip,
+            PeerPort => $tport,
+            Proto    => 'tcp',
+            Blocking => 0,
+        );
+        if ($sock) {
+            my $flags = fcntl($sock, Fcntl::F_GETFL(), 0);
+            fcntl($sock, Fcntl::F_SETFL(), $flags | Fcntl::O_NONBLOCK()) if defined $flags;
+        }
+    };
+    return 0 unless $sock;
+
+    my $done  = 0;
+    my $buf   = '';
+    my @items = ();
+    my %seen  = ();
+    my $weak_timer;
+    my $finish = sub {
+        return if $done;
+        $done = 1;
+        if ($weak_timer) {
+            require Slim::Utils::Timers;
+            eval { Slim::Utils::Timers::killTimers(undef, $weak_timer); };
+        }
+        eval {
+            require Slim::Networking::Select;
+            Slim::Networking::Select::removeRead($sock);
+            Slim::Networking::Select::removeWrite($sock);
+            Slim::Networking::Select::removeError($sock);
+        };
+        eval { close($sock); };
+        _finalizeChannelVolumeBatch($rec, \@items) if @items;
+    };
+    my $timer_cb = sub { $finish->(); };
+    $weak_timer = $timer_cb;
+    Scalar::Util::weaken($weak_timer);
+    require Slim::Utils::Timers;
+    Slim::Utils::Timers::setTimer(undef, _hiresTime() + 1.2, $timer_cb);
+
+    eval {
+        require Slim::Networking::Select;
+        Slim::Networking::Select::addWrite($sock, sub {
+            return if $done;
+            eval { Slim::Networking::Select::removeWrite($sock); };
+            my $sock_err = 0;
+            eval {
+                require Socket;
+                my $packed = getsockopt($sock, Socket::SOL_SOCKET(), Socket::SO_ERROR());
+                $sock_err = unpack('i', $packed) if defined $packed;
+            };
+            if ($sock_err) { $finish->(); return; }
+            local $SIG{PIPE} = 'IGNORE';
+            my $w = eval { syswrite($sock, "CV?\r") };
+            unless (defined $w && $w > 0) { $finish->(); return; }
+            Slim::Networking::Select::addRead($sock, sub {
+                return if $done;
+                require Errno;
+                my $chunk = '';
+                my $n = sysread($sock, $chunk, 4096);
+                if (!defined $n) {
+                    return if $!{EAGAIN} || $!{EWOULDBLOCK} || $!{EINTR};
+                    $finish->();
+                    return;
+                }
+                if ($n == 0) { $finish->(); return; }
+                $buf .= $chunk;
+                _stripTelnetIac(\$buf);
+                while ($buf =~ s/^([^\r\n]*)[\r\n]+//) {
+                    my $ln = uc($1);
+                    $ln =~ s/^\s+|\s+$//g;
+                    next if $ln eq '';
+                    if ($ln eq 'CVEND') {
+                        $finish->();
+                        return;
+                    }
+                    if ($ln =~ /^CV([A-Z0-9]{1,4})\s+(\d{2,3})$/ && exists $CHANNEL_META{$1}) {
+                        push @items, [ $1, $2 ] unless $seen{$1}++;
+                    }
+                }
+                $finish->() if length($buf) > 8192;
+            });
+        });
+        Slim::Networking::Select::addError($sock, sub { $finish->(); });
+    };
+    if ($@) {
+        $finish->();
+    }
+    return 1;
+}
+
 sub _formatZoneVolumeDb {
     my $vol = shift;
     return '--' unless defined $vol && $vol =~ /^\d+$/;
@@ -4883,12 +5954,37 @@ sub getControlSnapshot {
 
     my $idle_remaining;
     if ($zone_idle_timers{$state_key} && $zone_idle_start_time{$state_key}) {
-        my $timeout_min = _getZonePref($rec, $zone, 'idle_timeout');
+        my $timeout_min = _getClientZonePref($rec, $zone, $client, 'idle_timeout');
         $timeout_min = 10 unless defined $timeout_min && $timeout_min ne '';
         my $elapsed = time() - $zone_idle_start_time{$state_key};
         my $rem = int($timeout_min * 60 - $elapsed);
         $idle_remaining = $rem > 0 ? $rem : 0;
     }
+
+    my @all_clients = eval { Slim::Player::Client::clients() };
+    my %online_by_mac = map { _clientMac($_) => $_ } grep { $_ && _clientMac($_) } @all_clients;
+    my $active_mac = $client ? _clientMac($client) : ($active_zone_client_mac{$state_key} || '');
+    my @zone_players;
+    for my $b (@{ getZoneBindings($rec, $zone) }) {
+        my $c_obj = $online_by_mac{ $b->{mac} };
+        my $src   = $b->{source} || '';
+        (my $src_short = $src) =~ s/^(?:SI|Z2)//i;
+        push @zone_players, {
+            mac          => $b->{mac},
+            display_mac  => $b->{display_mac},
+            name         => $c_obj ? _clientName($c_obj) : ($b->{display_mac} . ' (Offline)'),
+            source       => $src,
+            source_label => $src_short ? getCustomInputLabel($rec, $src_short, $src_short) : '',
+            quick_select => $b->{quick_select} || '',
+            sound_mode   => $b->{sound_mode} || '',
+            is_primary   => $b->{is_primary} ? 1 : 0,
+            is_active    => ($active_mac && $b->{mac} eq $active_mac) ? 1 : 0,
+            is_playing   => ($c_obj && eval { $c_obj->isPlaying() }) ? 1 : 0,
+            online       => $c_obj ? 1 : 0,
+        };
+    }
+
+    my $eff_configured_src = $client ? _getClientSourceForZone($rec, $zone, $client) : (_getZonePref($rec, $zone, 'source') || '');
 
     return {
         receiver          => $rec,
@@ -4904,7 +6000,7 @@ sub getControlSnapshot {
         power             => $receiver_power_state{$state_key} || 'UNKNOWN',
         source            => $receiver_source_state{$state_key} || '',
         source_label      => ($receiver_source_state{$state_key} ? getCustomInputLabel($rec, $receiver_source_state{$state_key}, $receiver_source_state{$state_key}) : ''),
-        configured_source => _getZonePref($rec, $zone, 'source') || '',
+        configured_source => $eff_configured_src,
         surround          => ($zone eq 'MV') ? ($receiver_surround_state{$state_key} || '') : '',
         quick_select      => $receiver_quick_select_state{$state_key} || '',
         room_preset       => ($zone eq 'MV') ? ($receiver_room_preset_state{$rec} || '') : '',
@@ -4918,7 +6014,10 @@ sub getControlSnapshot {
         mute              => defined($mute) ? ($mute ? 1 : 0) : 0,
         client_id         => $client ? _clientMac($client) : '',
         client_name       => $client ? _clientName($client) : '',
+        zone_players      => \@zone_players,
         idle_remaining    => $idle_remaining,
+        channels          => ($zone eq 'MV') ? getChannelLevelsForReceiver($rec) : [],
+        channel_source    => ($zone eq 'MV') ? ($receiver_channel_source{$rec} || 'fallback') : 'none',
     };
 }
 
@@ -5008,7 +6107,7 @@ sub dispatchControlCommand {
     } elsif ($action eq 'volume') {
         my $v_str = defined $value ? "$value" : '';
         $v_str =~ s/^\s+|\s+$//g;
-        my $max_vol = _getZoneMaxVolume($rec, $zone);
+        my $max_vol = _getZoneMaxVolume($rec, $zone, $client);
         my $target_vol;
         if ($v_str =~ /^([+-]\d+)$/) {
             my $cur = defined($receiver_volume_state{$state_key})
@@ -5072,7 +6171,38 @@ sub dispatchControlCommand {
         $raw_cmd = $src;
         $label   = 'Control Source';
         (my $disp = $src) =~ s/^(?:SI|Z2)//;
+        my $prev_src = $receiver_source_state{$state_key} || '';
         $receiver_source_state{$state_key} = $disp;
+        my @bound_z = _getZoneBoundClients($rec, $zone);
+        my $is_single_z = (scalar(@bound_z) <= 1) ? 1 : 0;
+        my $first_matched;
+        my $switched_any = 0;
+        for my $bc (@bound_z) {
+            my $bmac = _clientMac($bc);
+            my $bsrc = _getClientSourceForZone($rec, $zone, $bc);
+            if (_isSourceMatch($bsrc, $disp)) {
+                $first_matched ||= $bc;
+                my $was_matched = ($prev_src ne '' && _isSourceMatch($bsrc, $prev_src)) ? 1 : 0;
+                if (!$was_matched || $bc->isStopped()) {
+                    $switched_any = 1;
+                    if (_getClientZonePref($rec, $zone, $bc, 'resume_on_source') && !$bc->isPlaying()) {
+                        $client_pending_resume{$bmac} = 1 if $bmac;
+                        $zone_pending_resume{$state_key} = 1 if $is_single_z;
+                    }
+                }
+            } elsif ($bmac) {
+                $client_pending_resume{$bmac} = 0;
+            }
+        }
+        if ($first_matched) {
+            my $fm_mac = _clientMac($first_matched);
+            my $cur_act = $active_zone_client_mac{$state_key} || '';
+            my $cur_matches = ($cur_act && grep { _clientMac($_) eq $cur_act && _isSourceMatch(_getClientSourceForZone($rec, $zone, $_), $disp) } @bound_z) ? 1 : 0;
+            $active_zone_client_mac{$state_key} = $fm_mac if $fm_mac && !$cur_matches;
+            $pending_ctrl_source{$state_key} = $disp if $switched_any;
+        } else {
+            delete $pending_ctrl_source{$state_key};
+        }
     } elsif ($action eq 'soundmode') {
         return { ok => 0, error => 'Sound modes are only supported on Main Zone' } unless $zone eq 'MV';
         my $sm = _formatSoundModeCmd($value);
@@ -5082,11 +6212,11 @@ sub dispatchControlCommand {
         $label   = 'Control Sound Mode';
         (my $disp = uc($sm)) =~ s/^MS//;
         $receiver_surround_state{$state_key} = $disp;
+        _scheduleChannelLevelRefresh($rec, 0.7);
     } elsif ($action eq 'roompreset') {
         return { ok => 0, error => 'Room presets are only supported on Main Zone' } unless $zone eq 'MV';
         my $rp = _formatRoomPresetCmd($value);
-        $rp =~ s/[\r\n\x00-\x1f]//g;
-        return { ok => 0, error => 'Invalid room preset command' } unless $rp =~ /^(?:SPPR\s+\d+|PS[A-Z0-9 .:+_-]+)$/i;
+        return { ok => 0, error => 'Invalid room preset command' } unless _isValidRoomPresetCmd($rp);
         $raw_cmd = $rp;
         $label   = 'Control Room Preset';
         if (uc($rp) =~ /^PSDYNVOL\s+(OFF|LIT|MED|HEV)$/) {
@@ -5131,6 +6261,102 @@ sub dispatchControlCommand {
         $raw_cmd = "ECO$v";
         $label   = 'Control Eco Mode';
         $receiver_eco_state{$rec} = $v;
+    } elsif ($action eq 'channellevel') {
+        return { ok => 0, error => 'Channel levels are only supported on Main Zone' } unless $zone eq 'MV';
+        my $v_str = defined $value ? "$value" : '';
+        $v_str =~ s/^\s+|\s+$//g;
+        if (lc($v_str) eq 'reset' || uc($v_str) eq 'CVZRL') {
+            $raw_cmd = 'CVZRL';
+            $label   = 'Control Reset Channel Levels';
+            $receiver_channel_levels{$rec} ||= {};
+            my $cur_list = getChannelLevelsForReceiver($rec);
+            for my $entry (@$cur_list) {
+                my $c = $entry->{code};
+                $receiver_channel_levels{$rec}{$c} = 0.0;
+                $channel_tx_lock{"$rec:$c"} = _hiresTime() + 1.5;
+            }
+        } elsif ($v_str =~ /^([A-Za-z0-9]{1,4})\s*[:=]\s*(.+)$/) {
+            my ($ch, $arg) = (uc($1), $2);
+            $ch =~ s/^CV// if $ch =~ /^CV(.+)$/ && exists $CHANNEL_META{$1};
+            return { ok => 0, error => "Unknown channel '$ch'" } unless exists $CHANNEL_META{$ch};
+            $arg =~ s/^\s+|\s+$//g;
+            my $cur_db = (exists $receiver_channel_levels{$rec} && exists $receiver_channel_levels{$rec}{$ch})
+                ? $receiver_channel_levels{$rec}{$ch}
+                : 0.0;
+            my $target_db;
+            if (uc($arg) eq 'UP') {
+                $target_db = _snapChannelDb($cur_db + 0.5);
+            } elsif (uc($arg) eq 'DOWN') {
+                $target_db = _snapChannelDb($cur_db - 0.5);
+            } elsif ($arg =~ /^step\s*[:=]?\s*([+-]?\d+(?:\.\d+)?)$/i) {
+                $target_db = _snapChannelDb($cur_db + ($1 + 0));
+            } elsif ($arg =~ /^[+-]?\d+(?:\.\d+)?$/) {
+                $target_db = _snapChannelDb($arg + 0);
+            } else {
+                return { ok => 0, error => "Invalid channel level value '$arg'" };
+            }
+            my $raw_code = formatChannelVolumeRaw($target_db);
+            $raw_cmd = "CV$ch $raw_code";
+            $label   = "Control Channel $ch";
+            $receiver_channel_levels{$rec} ||= {};
+            $receiver_channel_levels{$rec}{$ch} = $target_db;
+            $channel_tx_lock{"$rec:$ch"} = _hiresTime() + 1.5;
+            my $ord = $receiver_channel_order{$rec} ||= getFallbackChannelsForSurround($receiver_surround_state{$state_key});
+            if (!grep { $_ eq $ch } @$ord) {
+                push @$ord, $ch;
+                $receiver_channel_order{$rec} = _sortChannelCodes($ord);
+            }
+        } else {
+            return { ok => 0, error => "Invalid channellevel value '$v_str'" };
+        }
+    } elsif ($action eq 'activate_player') {
+        my $target_mac = _normalizeMac($value);
+        return { ok => 0, error => 'Missing player MAC' } unless $target_mac;
+        my ($found) = grep { $_->{mac} eq $target_mac } @{ getZoneBindings($rec, $zone) };
+        return { ok => 0, error => "Player '$value' is not bound to Receiver $rec Zone $zone" } unless $found;
+
+        $active_zone_client_mac{$state_key} = $target_mac;
+        my ($target_client) = grep { _clientMac($_) eq $target_mac } _getZoneBoundClients($rec, $zone);
+        _autoPauseSiblingZoneClients($rec, $zone, $target_client);
+
+        my $is_standby = (($receiver_power_state{$state_key} || '') eq 'STANDBY') ? 1 : 0;
+        my $qs_cmd  = _formatQuickSelectCmd($found->{quick_select}, $zone);
+        my $src_cmd = _normalizeZoneSourceCmd($found->{source}, $zone);
+        if ($is_standby && _getClientZonePref($rec, $zone, $target_client, 'power_on')) {
+            my $pwr_cmd = ($zone eq 'Z2') ? 'Z2ON' : 'ZMON';
+            _sendReceiverCommand($rec, $ip, $port, $pwr_cmd, 'Control Activate Player Power');
+            $receiver_power_state{$state_key} = 'ON';
+            $last_poweron_time{$state_key}    = time();
+            $last_startup_dispatch_time{$state_key} = _hiresTime();
+        }
+        $raw_cmd = $qs_cmd || $src_cmd;
+        return { ok => 0, error => 'No AVR source configured for player' } unless $raw_cmd;
+        $label = 'Control Activate Zone Player';
+        (my $disp = $src_cmd) =~ s/^(?:SI|Z2)//;
+        my $prev_src = $receiver_source_state{$state_key} || '';
+        $receiver_source_state{$state_key} = $disp if $disp;
+        if ($disp) {
+            $pending_ctrl_source{$state_key} = $disp if !$prev_src || !_isSourceMatch($disp, $prev_src);
+        }
+        my @bound_z = _getZoneBoundClients($rec, $zone);
+        my $is_single_z = (scalar(@bound_z) <= 1) ? 1 : 0;
+        for my $bc (@bound_z) {
+            my $bmac = _clientMac($bc);
+            next unless $bmac && $bmac ne $target_mac;
+            $client_pending_resume{$bmac} = 0;
+        }
+        if ($target_client && !$target_client->isPlaying() && _getClientZonePref($rec, $zone, $target_client, 'resume_on_source')) {
+            $client_pending_resume{$target_mac} = 1;
+            $zone_pending_resume{$state_key} = 1 if $is_single_z;
+        }
+        if ($zone eq 'MV' && $found->{has_custom_sound_mode} && $found->{sound_mode}) {
+            my $sm_cmd = _formatSoundModeCmd($found->{sound_mode});
+            if ($sm_cmd) {
+                _scheduleZoneTimer($state_key, _hiresTime() + 0.35, sub {
+                    _sendSoundModeCommand($ip, $port, $sm_cmd, $zone, $rec);
+                });
+            }
+        }
     } elsif ($action eq 'raw') {
         return { ok => 0, error => 'Invalid raw command' } if defined($value) && $value =~ /[\r\n\x00-\x1f]/;
         my $cmd = _cleanCmdParam($value);

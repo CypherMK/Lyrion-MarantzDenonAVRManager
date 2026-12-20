@@ -3,7 +3,7 @@
 A hardware integration plugin for **Lyrion Music Server (LMS)** to control Marantz and Denon AVRs independently across two receivers and multiple zones via HTTP and optional bidirectional Telnet.
 
 - **Community Discussion & Support Thread**: https://forums.lyrion.org/forum/user-forums/3rd-party-software/1835219-announce-marantzhttp
-- **Latest Release**: v2.6.5
+- **Latest Release**: v2.6.7
 
 ---
 
@@ -12,11 +12,12 @@ A hardware integration plugin for **Lyrion Music Server (LMS)** to control Maran
 ### 1. Dedicated Backup & Restore Tab
 - **One-Click JSON Export**: Export all plugin settings across both receivers, zones, player bindings, custom source renames, hidden inputs, volume limits, and startup presets to a portable JSON file.
 - **Browser Download & Clipboard Copy**: Download `marantzdenonavrmanager-backup.json` or copy the JSON payload directly to your clipboard.
-- **Validated & Safe Restore**: Upload a backup file or paste JSON to instantly restore settings. Validates plugin identity (`MarantzDenonAVRManager` or legacy `MarantzHTTP`), sanitizes IP addresses, ports, and delays, clamps volume limits, skips unwhitelisted keys, and applies changes immediately to live memory and disk without restarting LMS.
+- **Validated & Safe Restore**: Upload a backup file or paste JSON to instantly restore settings over `POST` with CSRF and same-origin verification. Validates plugin identity (`MarantzDenonAVRManager` or legacy `MarantzHTTP`), strips URL/path/port prefixes and validates receiver IPs against private LAN or saved addresses (blocking loopback, link-local/metadata, and multicast ranges), clamps volume limits and delays, enforces the room-preset command whitelist without control characters, skips unwhitelisted keys, and applies changes immediately without restarting LMS.
 - **Live DOM Synchronization**: Restoring settings updates all visible form fields, dropdowns, and checkboxes on the settings page in real time.
 
-### 2. Dual-Receiver & Multi-Zone Management
+### 2. Dual-Receiver & Multi-Zone Management (with Multi-Source per Zone in v2.6.6)
 - Independently configure and control up to two AVRs (`Receiver 1` and `Receiver 2`), each with independent **Main Zone (`MV`)** and **Zone 2 (`Z2`)** player bindings mapped to LMS player MAC addresses.
+- **Multiple Players / Sources per Zone (v2.6.6)**: Bind additional LMS players to the same AVR zone, each with its own AVR input source (e.g. *WiiM Ultra* -> `MPLAY`, *Living TV / Squeezelite* -> `TV`) and optional Sound Mode or Quick/Smart Select override. Starting playback on any bound player automatically switches the AVR input, pauses other playing players in that zone, routes bidirectional volume sync to the active player, and prevents auto-standby while any bound player is active.
 - Multi-receiver tabbed settings interface with 1-click activation/deactivation for the secondary receiver.
 
 ### 3. Smart Select (Marantz) & Quick Select (Denon) Presets
@@ -63,7 +64,12 @@ A hardware integration plugin for **Lyrion Music Server (LMS)** to control Maran
 - Responsive web remote interface with volume sliders, mute toggles, input selection, sound modes, Dirac/Audyssey switching, sleep timer, dimmer, and Eco mode.
 - Integrated with LMS CLI, JSON-RPC, and Jive Extras menu on SqueezePlay, iPeng, and hardware players.
 
-### 13. Multi-Language Localization
+### 13. Per-Channel Level Adjustment (0.5 dB Steps)
+- **Dynamic AVR Channel Discovery**: Automatically queries active speaker channels (`CV?` / `CVEND` over Telnet or one-shot probe with Sound Mode fallback) so only active speakers for the current Sound Mode (e.g., *Stereo*, *Multichannel Stereo*, *Dolby Surround*) are displayed.
+- **Dedicated Material / Web Control Subscreen**: Opens directly from the AVR Control page with `-` / `+` buttons, `0.5 dB` precision sliders (`-12.0 dB` to `+12.0 dB`), active Sound Mode display, and a 1-click *Reset All Channels (0 dB)* (`CVZRL`) button.
+- **Native Jive Menu Integration**: Adjust any channel in `+1 dB`, `+0.5 dB`, `-0.5 dB`, or `-1 dB` increments directly from SqueezePlay, iPeng, Material Skin, or hardware Squeezebox players.
+
+### 14. Multi-Language Localization
 - Complete translations in English, Dutch (Nederlands), German (Deutsch), French (Français), Spanish (Español), and Italian (Italiano).
 
 ---
@@ -154,6 +160,9 @@ perl -I MarantzDenonAVRManager t/05_stability_leaks.t
 perl -I MarantzDenonAVRManager t/06_backup_restore.t
 perl -I MarantzDenonAVRManager t/07_use_volume_control.t
 perl -I MarantzDenonAVRManager t/08_settings_persistence.t
+perl -I MarantzDenonAVRManager t/09_channel_volume.t
+perl -I MarantzDenonAVRManager t/10_multi_source_zone.t
+perl -I MarantzDenonAVRManager t/11_security_hardening.t
 ```
 
 ---
